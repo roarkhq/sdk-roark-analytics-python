@@ -15,6 +15,10 @@ __all__ = [
     "Flow",
     "FlowEdgeCaseUnionMember1",
     "FlowOverride",
+    "FlowSequence",
+    "FlowSequenceCustomer",
+    "FlowSequenceStep",
+    "FlowSequenceStepEdgeCase",
     "Metric",
     "Notification",
     "NotificationEmail",
@@ -45,6 +49,105 @@ class ComparisonArm(TypedDict, total=False):
     """
     The noise level this arm plays at, 0 to 1. The environment default is 0.1. Only
     a `BACKGROUND_NOISE` sweep may pin it.
+    """
+
+
+class FlowSequenceStepEdgeCase(TypedDict, total=False):
+    """The flow's edge case this step runs. Omitted or null runs the flow's happy path."""
+
+    id: str
+    """The edge case to run."""
+
+    slug: str
+    """
+    The Roark-curated edge case to run, by its stable slug, matched within this
+    step’s flow.
+    """
+
+
+class FlowSequenceStep(TypedDict, total=False):
+    """One step of a flow sequence: one conversation, running one flow."""
+
+    id: str
+    """The customer flow this step runs."""
+
+    edge_case: Annotated[Optional[FlowSequenceStepEdgeCase], PropertyInfo(alias="edgeCase")]
+    """The flow's edge case this step runs. Omitted or null runs the flow's happy path."""
+
+    slug: str
+    """The Roark-curated flow this step runs, by its stable slug. Use instead of `id`."""
+
+    variables: Dict[str, str]
+    """
+    `{{variable}}` values, by name. A customer's value wins over the step's, both
+    win over the plan's, and values given when the run starts win over all of them.
+    """
+
+
+class FlowSequenceCustomer(TypedDict, total=False):
+    """
+    One simulated customer of a flow sequence. Every step of their run uses this
+    persona and these values.
+    """
+
+    persona_id: Required[Annotated[str, PropertyInfo(alias="personaId")]]
+    """The persona every step of this customer runs as."""
+
+    label: Optional[str]
+    """A name for this customer in results. Omitted shows the persona's name."""
+
+    variables: Dict[str, str]
+    """
+    `{{variable}}` values, by name. A customer's value wins over the step's, both
+    win over the plan's, and values given when the run starts win over all of them.
+    """
+
+
+class FlowSequence(TypedDict, total=False):
+    """
+    Flows one simulated customer goes through in order, one conversation after
+    another.
+    """
+
+    name: Required[str]
+    """Shown on the run and in its results."""
+
+    steps: Required[Iterable[FlowSequenceStep]]
+    """
+    The flows, in the order they dial (2 to 10). A step dials only after the
+    previous step's conversation has ended.
+    """
+
+    id: str
+    """
+    The sequence's id, as a read returns it. Send it on update to keep the
+    sequence's identity.
+    """
+
+    customers: Iterable[FlowSequenceCustomer]
+    """
+    Who goes through the sequence. Each customer runs every step of one iteration as
+    their persona, from one caller number (a later iteration may use another
+    number), with their values, and runs of the same customer never overlap.
+    Different customers run in parallel up to the plan's `maxConcurrentJobs`.
+    Omitted runs as the first step's persona, one run after another.
+    """
+
+    iteration_count: Annotated[Optional[int], PropertyInfo(alias="iterationCount")]
+    """Runs per customer, instead of the plan's `iterationCount`."""
+
+    on_step_failure: Annotated[Literal["STOP", "CONTINUE"], PropertyInfo(alias="onStepFailure")]
+    """
+    What happens when a step does not complete (no answer, busy, a call that hit its
+    maximum duration, an `invalidation`, a cancel): `STOP` (default) skips the
+    remaining steps, `CONTINUE` runs them anyway. A failed check is not a step that
+    did not complete.
+    """
+
+    wait_between_steps_seconds: Annotated[int, PropertyInfo(alias="waitBetweenStepsSeconds")]
+    """
+    Seconds between one step's call ending and the next step dialling (0 to 900,
+    default 0). The sequence keeps its concurrency slot meanwhile.
     """
 
 
@@ -82,6 +185,7 @@ class FlowOverride(TypedDict, total=False):
             "INTENT_CLARITY",
             "LANGUAGE",
             "INTERRUPTION",
+            "LINE_QUALITY",
             "MEMORY_RELIABILITY",
             "RESPONSE_TIMING",
             "SPEECH_CLARITY",
@@ -221,6 +325,18 @@ class SimulationRunPlanUpdateParams(TypedDict, total=False):
     agent_endpoints: Annotated[Iterable[AgentEndpoint], PropertyInfo(alias="agentEndpoints")]
     """Agent endpoints to include in this run plan"""
 
+    calls_per_second: Annotated[Optional[float], PropertyInfo(alias="callsPerSecond")]
+    """
+    The most simulations a run starts per second (0.01-10), fractional allowed: 0.2
+    starts one every 5 seconds. Omitted or `null` starts them as fast as
+    `maxConcurrentJobs` allows. The concurrency limit still applies on top, so a run
+    holds the rate only while calls last under `maxConcurrentJobs` /
+    `callsPerSecond` seconds. A run reports the rate it achieved as
+    `dialRate.achievedCallsPerSecond`. A rate above the project's concurrency limit
+    / 30 is refused with 400: that limit could only hold it with calls under 30
+    seconds. Send `null` to remove the rate; omit to leave it unchanged.
+    """
+
     comparison_baseline: Annotated[Optional[str], PropertyInfo(alias="comparisonBaseline")]
     """
     The reference value, shown first in the results. See `POST /v1/simulation/plan`.
@@ -247,6 +363,7 @@ class SimulationRunPlanUpdateParams(TypedDict, total=False):
                 "INTENT_CLARITY",
                 "LANGUAGE",
                 "INTERRUPTION",
+                "LINE_QUALITY",
                 "MEMORY_RELIABILITY",
                 "RESPONSE_TIMING",
                 "SPEECH_CLARITY",
@@ -299,6 +416,13 @@ class SimulationRunPlanUpdateParams(TypedDict, total=False):
         Literal["PARALLEL", "SEQUENTIAL_SAME_RUN_PLAN", "SEQUENTIAL_PROJECT"], PropertyInfo(alias="executionMode")
     ]
     """Execution mode (PARALLEL or SEQUENTIAL)"""
+
+    flow_sequences: Annotated[Iterable[FlowSequence], PropertyInfo(alias="flowSequences")]
+    """
+    Replaces the plan's flow sequences. Omit to leave them unchanged; send an empty
+    array to remove them all. A sequence sent with the `id` a read returned keeps
+    its identity.
+    """
 
     flows: Iterable[Flow]
     """
@@ -370,6 +494,13 @@ class SimulationRunPlanUpdateParams(TypedDict, total=False):
 
     personas: Iterable[AgentEndpoint]
     """Personas to include in this run plan"""
+
+    ramp_up_seconds: Annotated[Optional[int], PropertyInfo(alias="rampUpSeconds")]
+    """
+    Seconds over which the rate climbs linearly from 0 to `callsPerSecond` (0-3600).
+    Omitted, `null` or 0 starts at the full rate. Only used with `callsPerSecond`.
+    Send `null` to remove the ramp; omit to leave it unchanged.
+    """
 
     scenarios: Iterable[Scenario]
     """
