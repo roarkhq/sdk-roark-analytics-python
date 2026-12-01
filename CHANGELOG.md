@@ -1,5 +1,21 @@
 # Changelog
 
+## [10.0.0](https://github.com/roarkhq/sdk-roark-analytics-python/compare/v9.8.1...v10.0.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** removes resources, methods and types from the public surface. `client.customer_profile` is now `client.customer`: `CustomerProfileResource` becomes `CustomerResource`, every method keeps its name, and each `CustomerProfile...Params` or `...Response` type is now `Customer...`.
+
+### Features
+
+* **api:** api update ([#726](https://github.com/roarkhq/sdk-roark-analytics-python/issues/726)) ([aafcdd9](https://github.com/roarkhq/sdk-roark-analytics-python/commit/aafcdd988cd499175bd4b95bc8c07be91f1d851b))
+
+
+### Chores
+
+* fold next into main ([944c8fc](https://github.com/roarkhq/sdk-roark-analytics-python/commit/944c8fc04685a416e81ec11b12e9e6a95df4837e))
+
 ## [9.8.1](https://github.com/roarkhq/sdk-roark-analytics-python/compare/v9.8.0...v9.8.1) (2026-11-18)
 
 
