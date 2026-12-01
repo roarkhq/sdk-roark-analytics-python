@@ -19,8 +19,17 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Install Rye
+        # The installer reports any failed binary download from GitHub release
+        # assets as "platform linux (x86_64) is unsupported", and those
+        # downloads fail now and then, so retry before giving up.
         run: |
-          curl -sSf https://rye.astral.sh/get | bash
+          set -o pipefail
+          for attempt in 1 2 3; do
+            curl -sSf https://rye.astral.sh/get | bash && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::rye install attempt $attempt failed; retrying"
+            sleep $((attempt * 10))
+          done
           echo "$HOME/.rye/shims" >> $GITHUB_PATH
         env:
           RYE_VERSION: '0.44.0'
