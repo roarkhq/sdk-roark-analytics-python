@@ -118,13 +118,32 @@ class LlmJudgeMetricResponse(BaseModel):
     name: str
     """Name of the metric"""
 
+    required_data: List[Literal["AGENT_TRANSCRIPT", "AGENT_TOOL_INVOCATIONS", "AGENT_RECORDING", "AGENT_TRACES"]] = (
+        FieldInfo(alias="requiredData")
+    )
+    """
+    Data this metric needs from your agent’s side of the call, which you send to
+    Roark. Empty: Roark measures it from its own side. `AGENT_TRANSCRIPT`: what your
+    agent’s speech-to-text heard during the call (the transcript it produced live,
+    not one made afterwards from the recording), with the text your agent’s language
+    model wrote for each of its own turns. The STT metrics read the caller’s turns
+    in it, the TTS metrics your agent’s turns. `AGENT_TOOL_INVOCATIONS`: your
+    agent’s tool calls. `AGENT_RECORDING`: your side’s recording of the call.
+    `AGENT_TRACES`: OpenTelemetry traces from your voice pipeline. A check or
+    formula needs everything the metrics it is built on need. Without the data, the
+    metric records `captureStatus: NOT_APPLICABLE` or `DATA_MISSING` instead of a
+    value.
+    """
+
     requires_live_conversation: bool = FieldInfo(alias="requiresLiveConversation")
     """
     True when this metric can only be scored from a live recording
     (`supportedConversationSources` is `["LIVE"]`). Selecting one of these on a
     simulation run forces live enrichment: the run waits for your recording and, if
     none arrives, the metric produces no value. Check this before a run rather than
-    discovering the wait afterwards.
+    discovering the wait afterwards. `requiredData` is the fuller version: it lists
+    everything the metric needs from your agent’s side, including metrics that run
+    on a simulation but still need your agent’s transcript.
     """
 
     scope: Literal["GLOBAL", "PER_PARTICIPANT"]
@@ -217,13 +236,32 @@ class ProviderMetricResponse(BaseModel):
     name: str
     """Name of the metric"""
 
+    required_data: List[Literal["AGENT_TRANSCRIPT", "AGENT_TOOL_INVOCATIONS", "AGENT_RECORDING", "AGENT_TRACES"]] = (
+        FieldInfo(alias="requiredData")
+    )
+    """
+    Data this metric needs from your agent’s side of the call, which you send to
+    Roark. Empty: Roark measures it from its own side. `AGENT_TRANSCRIPT`: what your
+    agent’s speech-to-text heard during the call (the transcript it produced live,
+    not one made afterwards from the recording), with the text your agent’s language
+    model wrote for each of its own turns. The STT metrics read the caller’s turns
+    in it, the TTS metrics your agent’s turns. `AGENT_TOOL_INVOCATIONS`: your
+    agent’s tool calls. `AGENT_RECORDING`: your side’s recording of the call.
+    `AGENT_TRACES`: OpenTelemetry traces from your voice pipeline. A check or
+    formula needs everything the metrics it is built on need. Without the data, the
+    metric records `captureStatus: NOT_APPLICABLE` or `DATA_MISSING` instead of a
+    value.
+    """
+
     requires_live_conversation: bool = FieldInfo(alias="requiresLiveConversation")
     """
     True when this metric can only be scored from a live recording
     (`supportedConversationSources` is `["LIVE"]`). Selecting one of these on a
     simulation run forces live enrichment: the run waits for your recording and, if
     none arrives, the metric produces no value. Check this before a run rather than
-    discovering the wait afterwards.
+    discovering the wait afterwards. `requiredData` is the fuller version: it lists
+    everything the metric needs from your agent’s side, including metrics that run
+    on a simulation but still need your agent’s transcript.
     """
 
     scope: Literal["GLOBAL", "PER_PARTICIPANT"]
@@ -338,13 +376,32 @@ class ThresholdMetricResponse(BaseModel):
     name: str
     """Name of the metric"""
 
+    required_data: List[Literal["AGENT_TRANSCRIPT", "AGENT_TOOL_INVOCATIONS", "AGENT_RECORDING", "AGENT_TRACES"]] = (
+        FieldInfo(alias="requiredData")
+    )
+    """
+    Data this metric needs from your agent’s side of the call, which you send to
+    Roark. Empty: Roark measures it from its own side. `AGENT_TRANSCRIPT`: what your
+    agent’s speech-to-text heard during the call (the transcript it produced live,
+    not one made afterwards from the recording), with the text your agent’s language
+    model wrote for each of its own turns. The STT metrics read the caller’s turns
+    in it, the TTS metrics your agent’s turns. `AGENT_TOOL_INVOCATIONS`: your
+    agent’s tool calls. `AGENT_RECORDING`: your side’s recording of the call.
+    `AGENT_TRACES`: OpenTelemetry traces from your voice pipeline. A check or
+    formula needs everything the metrics it is built on need. Without the data, the
+    metric records `captureStatus: NOT_APPLICABLE` or `DATA_MISSING` instead of a
+    value.
+    """
+
     requires_live_conversation: bool = FieldInfo(alias="requiresLiveConversation")
     """
     True when this metric can only be scored from a live recording
     (`supportedConversationSources` is `["LIVE"]`). Selecting one of these on a
     simulation run forces live enrichment: the run waits for your recording and, if
     none arrives, the metric produces no value. Check this before a run rather than
-    discovering the wait afterwards.
+    discovering the wait afterwards. `requiredData` is the fuller version: it lists
+    everything the metric needs from your agent’s side, including metrics that run
+    on a simulation but still need your agent’s transcript.
     """
 
     scope: Literal["GLOBAL", "PER_PARTICIPANT"]
@@ -455,13 +512,32 @@ class FormulaMetricResponse(BaseModel):
     name: str
     """Name of the metric"""
 
+    required_data: List[Literal["AGENT_TRANSCRIPT", "AGENT_TOOL_INVOCATIONS", "AGENT_RECORDING", "AGENT_TRACES"]] = (
+        FieldInfo(alias="requiredData")
+    )
+    """
+    Data this metric needs from your agent’s side of the call, which you send to
+    Roark. Empty: Roark measures it from its own side. `AGENT_TRANSCRIPT`: what your
+    agent’s speech-to-text heard during the call (the transcript it produced live,
+    not one made afterwards from the recording), with the text your agent’s language
+    model wrote for each of its own turns. The STT metrics read the caller’s turns
+    in it, the TTS metrics your agent’s turns. `AGENT_TOOL_INVOCATIONS`: your
+    agent’s tool calls. `AGENT_RECORDING`: your side’s recording of the call.
+    `AGENT_TRACES`: OpenTelemetry traces from your voice pipeline. A check or
+    formula needs everything the metrics it is built on need. Without the data, the
+    metric records `captureStatus: NOT_APPLICABLE` or `DATA_MISSING` instead of a
+    value.
+    """
+
     requires_live_conversation: bool = FieldInfo(alias="requiresLiveConversation")
     """
     True when this metric can only be scored from a live recording
     (`supportedConversationSources` is `["LIVE"]`). Selecting one of these on a
     simulation run forces live enrichment: the run waits for your recording and, if
     none arrives, the metric produces no value. Check this before a run rather than
-    discovering the wait afterwards.
+    discovering the wait afterwards. `requiredData` is the fuller version: it lists
+    everything the metric needs from your agent’s side, including metrics that run
+    on a simulation but still need your agent’s transcript.
     """
 
     scope: Literal["GLOBAL", "PER_PARTICIPANT"]
@@ -605,13 +681,32 @@ class PatternMetricResponse(BaseModel):
     pattern: PatternMetricResponsePattern
     """Pattern configuration."""
 
+    required_data: List[Literal["AGENT_TRANSCRIPT", "AGENT_TOOL_INVOCATIONS", "AGENT_RECORDING", "AGENT_TRACES"]] = (
+        FieldInfo(alias="requiredData")
+    )
+    """
+    Data this metric needs from your agent’s side of the call, which you send to
+    Roark. Empty: Roark measures it from its own side. `AGENT_TRANSCRIPT`: what your
+    agent’s speech-to-text heard during the call (the transcript it produced live,
+    not one made afterwards from the recording), with the text your agent’s language
+    model wrote for each of its own turns. The STT metrics read the caller’s turns
+    in it, the TTS metrics your agent’s turns. `AGENT_TOOL_INVOCATIONS`: your
+    agent’s tool calls. `AGENT_RECORDING`: your side’s recording of the call.
+    `AGENT_TRACES`: OpenTelemetry traces from your voice pipeline. A check or
+    formula needs everything the metrics it is built on need. Without the data, the
+    metric records `captureStatus: NOT_APPLICABLE` or `DATA_MISSING` instead of a
+    value.
+    """
+
     requires_live_conversation: bool = FieldInfo(alias="requiresLiveConversation")
     """
     True when this metric can only be scored from a live recording
     (`supportedConversationSources` is `["LIVE"]`). Selecting one of these on a
     simulation run forces live enrichment: the run waits for your recording and, if
     none arrives, the metric produces no value. Check this before a run rather than
-    discovering the wait afterwards.
+    discovering the wait afterwards. `requiredData` is the fuller version: it lists
+    everything the metric needs from your agent’s side, including metrics that run
+    on a simulation but still need your agent’s transcript.
     """
 
     scope: Literal["GLOBAL", "PER_PARTICIPANT"]
@@ -741,13 +836,32 @@ class HTTPRequestMetricResponse(BaseModel):
     name: str
     """Name of the metric"""
 
+    required_data: List[Literal["AGENT_TRANSCRIPT", "AGENT_TOOL_INVOCATIONS", "AGENT_RECORDING", "AGENT_TRACES"]] = (
+        FieldInfo(alias="requiredData")
+    )
+    """
+    Data this metric needs from your agent’s side of the call, which you send to
+    Roark. Empty: Roark measures it from its own side. `AGENT_TRANSCRIPT`: what your
+    agent’s speech-to-text heard during the call (the transcript it produced live,
+    not one made afterwards from the recording), with the text your agent’s language
+    model wrote for each of its own turns. The STT metrics read the caller’s turns
+    in it, the TTS metrics your agent’s turns. `AGENT_TOOL_INVOCATIONS`: your
+    agent’s tool calls. `AGENT_RECORDING`: your side’s recording of the call.
+    `AGENT_TRACES`: OpenTelemetry traces from your voice pipeline. A check or
+    formula needs everything the metrics it is built on need. Without the data, the
+    metric records `captureStatus: NOT_APPLICABLE` or `DATA_MISSING` instead of a
+    value.
+    """
+
     requires_live_conversation: bool = FieldInfo(alias="requiresLiveConversation")
     """
     True when this metric can only be scored from a live recording
     (`supportedConversationSources` is `["LIVE"]`). Selecting one of these on a
     simulation run forces live enrichment: the run waits for your recording and, if
     none arrives, the metric produces no value. Check this before a run rather than
-    discovering the wait afterwards.
+    discovering the wait afterwards. `requiredData` is the fuller version: it lists
+    everything the metric needs from your agent’s side, including metrics that run
+    on a simulation but still need your agent’s transcript.
     """
 
     scope: Literal["GLOBAL", "PER_PARTICIPANT"]
