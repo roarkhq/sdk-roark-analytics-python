@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.0.1](https://github.com/roarkhq/sdk-roark-analytics-python/compare/v10.0.0...v10.0.1) (2026-12-01)
+
+
+### Chores
+
+* fold next into main ([8c6bfa8](https://github.com/roarkhq/sdk-roark-analytics-python/commit/8c6bfa8eee84b7680ad8509cb9f59446669da25a))
+
 ## [10.0.0](https://github.com/roarkhq/sdk-roark-analytics-python/compare/v9.8.1...v10.0.0) (2026-12-01)
 
 
