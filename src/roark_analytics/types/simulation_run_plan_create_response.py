@@ -12,9 +12,14 @@ __all__ = [
     "Data",
     "DataRunPlan",
     "DataRunPlanAgentEndpoint",
+    "DataRunPlanCoreMetric",
     "DataRunPlanFlow",
     "DataRunPlanFlowEdgeCaseUnionMember1",
     "DataRunPlanFlowOverride",
+    "DataRunPlanFlowSequence",
+    "DataRunPlanFlowSequenceCustomer",
+    "DataRunPlanFlowSequenceStep",
+    "DataRunPlanFlowSequenceStepEdgeCase",
     "DataRunPlanJob",
     "DataRunPlanMetric",
     "DataRunPlanNotification",
@@ -26,6 +31,63 @@ __all__ = [
 
 class DataRunPlanAgentEndpoint(BaseModel):
     id: str
+
+
+class DataRunPlanCoreMetric(BaseModel):
+    id: str
+    """Metric definition ID"""
+
+    slug: str
+    """Stable metric slug"""
+
+
+class DataRunPlanFlowSequenceCustomer(BaseModel):
+    label: Optional[str]
+    """Null shows the persona's name."""
+
+    persona_id: str = FieldInfo(alias="personaId")
+
+    variables: Optional[Dict[str, str]] = None
+
+
+class DataRunPlanFlowSequenceStepEdgeCase(BaseModel):
+    """The edge case this step runs. Null runs the happy path."""
+
+    id: str
+
+
+class DataRunPlanFlowSequenceStep(BaseModel):
+    id: str
+    """The customer flow this step runs."""
+
+    edge_case: Optional[DataRunPlanFlowSequenceStepEdgeCase] = FieldInfo(alias="edgeCase")
+    """The edge case this step runs. Null runs the happy path."""
+
+    variables: Optional[Dict[str, str]] = None
+    """This step's `{{variable}}` values."""
+
+
+class DataRunPlanFlowSequence(BaseModel):
+    id: str
+
+    customers: List[DataRunPlanFlowSequenceCustomer]
+    """Empty when the sequence runs as its first step's persona."""
+
+    iteration_count: Optional[int] = FieldInfo(alias="iterationCount")
+    """Null follows the plan's `iterationCount`."""
+
+    name: str
+
+    on_step_failure: Literal["STOP", "CONTINUE"] = FieldInfo(alias="onStepFailure")
+    """
+    `STOP` skips the remaining steps when a step does not complete, `CONTINUE` runs
+    them anyway.
+    """
+
+    steps: List[DataRunPlanFlowSequenceStep]
+
+    wait_between_steps_seconds: int = FieldInfo(alias="waitBetweenStepsSeconds")
+    """Seconds between one step's call ending and the next step dialling."""
 
 
 class DataRunPlanFlowEdgeCaseUnionMember1(BaseModel):
@@ -61,6 +123,7 @@ class DataRunPlanFlowOverride(BaseModel):
         "INTENT_CLARITY",
         "LANGUAGE",
         "INTERRUPTION",
+        "LINE_QUALITY",
         "MEMORY_RELIABILITY",
         "RESPONSE_TIMING",
         "SPEECH_CLARITY",
@@ -176,6 +239,18 @@ class DataRunPlan(BaseModel):
     agent_endpoints: List[DataRunPlanAgentEndpoint] = FieldInfo(alias="agentEndpoints")
     """Agent endpoints included in this run plan"""
 
+    calls_per_second: Optional[float] = FieldInfo(alias="callsPerSecond")
+    """
+    The most simulations a run starts per second (0.01-10), fractional allowed: 0.2
+    starts one every 5 seconds. Omitted or `null` starts them as fast as
+    `maxConcurrentJobs` allows. The concurrency limit still applies on top, so a run
+    holds the rate only while calls last under `maxConcurrentJobs` /
+    `callsPerSecond` seconds. A run reports the rate it achieved as
+    `dialRate.achievedCallsPerSecond`. A rate above the project's concurrency limit
+    / 30 is refused with 400: that limit could only hold it with calls under 30
+    seconds.
+    """
+
     comparison_baseline: Optional[str] = FieldInfo(alias="comparisonBaseline")
     """
     The reference value of `comparisonProperty`, such as `NONE` for
@@ -197,6 +272,7 @@ class DataRunPlan(BaseModel):
             "INTENT_CLARITY",
             "LANGUAGE",
             "INTERRUPTION",
+            "LINE_QUALITY",
             "MEMORY_RELIABILITY",
             "RESPONSE_TIMING",
             "SPEECH_CLARITY",
@@ -207,6 +283,16 @@ class DataRunPlan(BaseModel):
     The property of the caller or their surroundings this plan investigates, such as
     `BACKGROUND_NOISE`. The run report compares the arms on it. `null` means the
     report works out for itself which property varies.
+    """
+
+    core_metrics: List[DataRunPlanCoreMetric] = FieldInfo(alias="coreMetrics")
+    """
+    The Core Analysis metrics every run collects on every simulation, on top of
+    `metrics`: timing, latency, turn-taking and how the call ended. Read-only: a run
+    adds them by itself, and a simulation collects only the ones that apply to it (a
+    chat skips the call-only ones). They cost nothing and never decide pass or fail.
+    To gate a run on one, add its check to `metrics`, such as
+    `agent_responsive_check`.
     """
 
     created_at: str = FieldInfo(alias="createdAt")
@@ -235,13 +321,18 @@ class DataRunPlan(BaseModel):
     )
     """Execution mode (PARALLEL or SEQUENTIAL)"""
 
+    flow_sequences: List[DataRunPlanFlowSequence] = FieldInfo(alias="flowSequences")
+    """Flow sequences in this run plan, in order. Empty for a plan without any."""
+
     flows: List[DataRunPlanFlow]
     """Customer flows included in this run plan"""
 
     include_automatic_metrics: bool = FieldInfo(alias="includeAutomaticMetrics")
     """
-    Whether this plan lets a run add metrics by itself off the attached flows, on
-    top of its own list. False means the `metrics` list is the whole answer.
+    Whether this plan lets a run add metrics by itself off the attached flows (Agent
+    Expectations, Keypad Entry), on top of its own list. False means no flow-earned
+    metrics: the run collects `metrics` plus the Core Analysis set in `coreMetrics`,
+    which every run collects whatever this is set to.
     """
 
     include_flow_metrics: bool = FieldInfo(alias="includeFlowMetrics")
@@ -298,6 +389,12 @@ class DataRunPlan(BaseModel):
 
     personas: List[DataRunPlanAgentEndpoint]
     """Personas included in this run plan. Only meaningful alongside `scenarios`."""
+
+    ramp_up_seconds: Optional[int] = FieldInfo(alias="rampUpSeconds")
+    """
+    Seconds over which the rate climbs linearly from 0 to `callsPerSecond` (0-3600).
+    Omitted, `null` or 0 starts at the full rate. Only used with `callsPerSecond`.
+    """
 
     scenarios: List[DataRunPlanScenario]
     """Deprecated: use `flows` instead. Scenarios included in this run plan."""
