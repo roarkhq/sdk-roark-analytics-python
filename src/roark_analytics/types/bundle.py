@@ -58,6 +58,9 @@ __all__ = [
     "SimulationPlanConfig",
     "SimulationPlanConfigAgentEndpoint",
     "SimulationPlanConfigFlow",
+    "SimulationPlanConfigFlowSequence",
+    "SimulationPlanConfigFlowSequenceCustomer",
+    "SimulationPlanConfigFlowSequenceStep",
     "SimulationPlanConfigNotify",
     "SimulationPlanConfigNotifySlack",
     "SimulationPlanConfigScheduleUnionMember0",
@@ -95,17 +98,30 @@ class AgentConfigEndpoint(BaseModel):
 class AgentConfigLlm(BaseModel):
     model: str
 
-    provider: Literal["OPENAI", "ANTHROPIC", "GOOGLE", "XAI", "ULTRAVOX", "AWS", "ELEVENLABS"]
+    provider: Literal[
+        "OPENAI",
+        "ANTHROPIC",
+        "GOOGLE",
+        "XAI",
+        "ULTRAVOX",
+        "AWS",
+        "ELEVENLABS",
+        "GROQ",
+        "META",
+        "RIME",
+        "PHONIC",
+        "SMALLEST",
+    ]
 
 
 class AgentConfigStt(BaseModel):
     model: str
 
-    provider: Literal["DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS"]
+    provider: Literal["DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST"]
 
 
 class AgentConfigTt(BaseModel):
-    provider: Literal["CARTESIA", "ELEVENLABS", "OPENAI", "RIME"]
+    provider: Literal["CARTESIA", "ELEVENLABS", "OPENAI", "RIME", "ASSEMBLYAI", "DEEPGRAM", "FISH_AUDIO", "SMALLEST"]
 
     voice_id: str = FieldInfo(alias="voiceId")
 
@@ -130,6 +146,8 @@ class AgentConfig(BaseModel):
     job_description: Optional[str] = FieldInfo(alias="jobDescription", default=None)
 
     llm: Optional[AgentConfigLlm] = None
+
+    modalities: Optional[List[Literal["voice", "chat", "call"]]] = None
 
     prompt: Optional[str] = None
 
@@ -172,7 +190,11 @@ class HTTPRequestDefinitionConfig(BaseModel):
 
     headers: Optional[Dict[str, str]] = None
 
+    max_attempts: Optional[int] = FieldInfo(alias="maxAttempts", default=None)
+
     method: Optional[Literal["POST", "PUT", "PATCH", "GET"]] = None
+
+    timeout_ms: Optional[int] = FieldInfo(alias="timeoutMs", default=None)
 
 
 class PersonaConfig(BaseModel):
@@ -207,7 +229,26 @@ class PersonaConfig(BaseModel):
     kind: Literal["persona"]
 
     language: Literal[
-        "EN", "ES", "DE", "HI", "FR", "NL", "AR", "EL", "IT", "ID", "TH", "JA", "TL", "MS", "ZH", "TR", "PT", "HE"
+        "EN",
+        "ES",
+        "DE",
+        "HI",
+        "FR",
+        "NL",
+        "AR",
+        "EL",
+        "IT",
+        "ID",
+        "TH",
+        "JA",
+        "TL",
+        "MS",
+        "ZH",
+        "TR",
+        "PT",
+        "HE",
+        "GU",
+        "MR",
     ]
 
     name: str
@@ -307,6 +348,8 @@ class PersonaConfig(BaseModel):
                 "TR",
                 "PT",
                 "HE",
+                "GU",
+                "MR",
             ]
         ]
     ] = FieldInfo(alias="understoodLanguages", default=None)
@@ -318,6 +361,12 @@ class ImprovFlowConfigHappyPath(BaseModel):
     persona: str
 
     expectations: Optional[List[str]] = None
+
+    hold_instructions: Optional[str] = FieldInfo(alias="holdInstructions", default=None)
+
+    hold_max_seconds: Optional[int] = FieldInfo(alias="holdMaxSeconds", default=None)
+
+    hold_mode: Optional[Literal["DEFAULT", "CUSTOM", "NEVER"]] = FieldInfo(alias="holdMode", default=None)
 
     opening_line: Optional[str] = FieldInfo(alias="openingLine", default=None)
 
@@ -332,6 +381,12 @@ class ImprovFlowConfigEdgeCase(BaseModel):
     environment: Optional[str] = None
 
     expectations: Optional[List[str]] = None
+
+    hold_instructions: Optional[str] = FieldInfo(alias="holdInstructions", default=None)
+
+    hold_max_seconds: Optional[int] = FieldInfo(alias="holdMaxSeconds", default=None)
+
+    hold_mode: Optional[Literal["DEFAULT", "CUSTOM", "NEVER"]] = FieldInfo(alias="holdMode", default=None)
 
     include_flow_expectations: Optional[bool] = FieldInfo(alias="includeFlowExpectations", default=None)
 
@@ -360,6 +415,8 @@ class ImprovFlowConfig(BaseModel):
     edge_cases: Optional[List[ImprovFlowConfigEdgeCase]] = FieldInfo(alias="edgeCases", default=None)
 
     expectations: Optional[List[str]] = None
+
+    folder: Optional[str] = None
 
     title: Optional[str] = None
 
@@ -396,6 +453,8 @@ class ScriptedFlowConfig(BaseModel):
     environment: Optional[str] = None
 
     expectations: Optional[List[str]] = None
+
+    folder: Optional[str] = None
 
     off_script: Optional[ScriptedFlowConfigOffScript] = FieldInfo(alias="offScript", default=None)
 
@@ -446,7 +505,7 @@ class CollectorConfig(BaseModel):
 
     metrics: List[Union[str, CollectorMetricConfig]]
 
-    modality: Literal["call", "chat"]
+    modality: Literal["voice", "chat", "call"]
 
     name: str
 
@@ -488,6 +547,8 @@ class MetricConfig(BaseModel):
 
     type: Literal["BOOLEAN", "SCALE", "NUMERIC", "TEXT", "CLASSIFICATION"]
 
+    applicability_condition: Optional[str] = FieldInfo(alias="applicabilityCondition", default=None)
+
     calculation_type: Optional[Literal["LLM_JUDGE"]] = FieldInfo(alias="calculationType", default=None)
 
     contexts: Optional[List[Literal["CALL", "SEGMENT", "TURN"]]] = None
@@ -522,7 +583,11 @@ class APICheckMetricConfigHTTPRequest(BaseModel):
 
     headers: Optional[Dict[str, str]] = None
 
+    max_attempts: Optional[int] = FieldInfo(alias="maxAttempts", default=None)
+
     method: Optional[Literal["GET", "POST"]] = None
+
+    timeout_ms: Optional[int] = FieldInfo(alias="timeoutMs", default=None)
 
 
 class APICheckMetricConfig(BaseModel):
@@ -585,6 +650,44 @@ class SimulationPlanConfigAgentEndpoint(BaseModel):
     value: Optional[str] = None
 
 
+class SimulationPlanMetricConfig(BaseModel):
+    metric: str
+
+    min_pass_rate: Optional[float] = FieldInfo(alias="minPassRate", default=None)
+
+
+class SimulationPlanConfigFlowSequenceStep(BaseModel):
+    edge_case: Optional[str] = FieldInfo(alias="edgeCase", default=None)
+
+    flow: Optional[str] = None
+
+    system: Optional[str] = None
+
+    variables: Optional[Dict[str, str]] = None
+
+
+class SimulationPlanConfigFlowSequenceCustomer(BaseModel):
+    persona: str
+
+    label: Optional[str] = None
+
+    variables: Optional[Dict[str, str]] = None
+
+
+class SimulationPlanConfigFlowSequence(BaseModel):
+    name: str
+
+    steps: List[SimulationPlanConfigFlowSequenceStep]
+
+    customers: Optional[List[SimulationPlanConfigFlowSequenceCustomer]] = None
+
+    iterations: Optional[int] = None
+
+    on_step_failure: Optional[Literal["stop", "continue"]] = FieldInfo(alias="onStepFailure", default=None)
+
+    wait_between_steps_seconds: Optional[int] = FieldInfo(alias="waitBetweenStepsSeconds", default=None)
+
+
 class SimulationPlanConfigFlow(BaseModel):
     edge_cases: Optional[List[str]] = FieldInfo(alias="edgeCases", default=None)
 
@@ -595,12 +698,6 @@ class SimulationPlanConfigFlow(BaseModel):
     persona_override: Optional[str] = FieldInfo(alias="personaOverride", default=None)
 
     system: Optional[str] = None
-
-
-class SimulationPlanMetricConfig(BaseModel):
-    metric: str
-
-    min_pass_rate: Optional[float] = FieldInfo(alias="minPassRate", default=None)
 
 
 class SimulationPlanConfigNotifySlack(BaseModel):
@@ -704,8 +801,6 @@ class SimulationPlanConfig(BaseModel):
 
     direction: Literal["INBOUND", "OUTBOUND"]
 
-    flows: List[SimulationPlanConfigFlow]
-
     kind: Literal["simulationPlan"]
 
     max_duration_seconds: int = FieldInfo(alias="maxDurationSeconds")
@@ -713,6 +808,8 @@ class SimulationPlanConfig(BaseModel):
     metrics: List[Union[str, SimulationPlanMetricConfig]]
 
     name: str
+
+    calls_per_second: Optional[float] = FieldInfo(alias="callsPerSecond", default=None)
 
     description: Optional[str] = None
 
@@ -725,6 +822,10 @@ class SimulationPlanConfig(BaseModel):
     execution_mode: Optional[Literal["PARALLEL", "SEQUENTIAL_SAME_RUN_PLAN", "SEQUENTIAL_PROJECT"]] = FieldInfo(
         alias="executionMode", default=None
     )
+
+    flow_sequences: Optional[List[SimulationPlanConfigFlowSequence]] = FieldInfo(alias="flowSequences", default=None)
+
+    flows: Optional[List[SimulationPlanConfigFlow]] = None
 
     include_automatic_metrics: Optional[bool] = FieldInfo(alias="includeAutomaticMetrics", default=None)
 
@@ -739,6 +840,8 @@ class SimulationPlanConfig(BaseModel):
     no_response_retry_backoff_seconds: Optional[int] = FieldInfo(alias="noResponseRetryBackoffSeconds", default=None)
 
     notify: Optional[SimulationPlanConfigNotify] = None
+
+    ramp_up_seconds: Optional[int] = FieldInfo(alias="rampUpSeconds", default=None)
 
     schedule: Optional[
         Union[
@@ -783,6 +886,8 @@ class QaSimulationPlanConfig(BaseModel):
 
     template: Literal["question-answer-check"]
 
+    calls_per_second: Optional[float] = FieldInfo(alias="callsPerSecond", default=None)
+
     description: Optional[str] = None
 
     end_call_phrases: Optional[List[str]] = FieldInfo(alias="endCallPhrases", default=None)
@@ -812,6 +917,8 @@ class QaSimulationPlanConfig(BaseModel):
     no_response_retry_backoff_seconds: Optional[int] = FieldInfo(alias="noResponseRetryBackoffSeconds", default=None)
 
     notify: Optional[SimulationPlanConfigNotify] = None
+
+    ramp_up_seconds: Optional[int] = FieldInfo(alias="rampUpSeconds", default=None)
 
     schedule: Optional[
         Union[
@@ -857,27 +964,33 @@ class SimulationGroupConfig(BaseModel):
 
 
 class AlertThresholdTrigger(BaseModel):
-    aggregation: Literal["COUNT", "RATE_PER_MINUTE", "MEAN"]
-
     metric: str
-
-    operator: Literal["GT", "GTE", "LT", "LTE"]
-
-    threshold_value: float = FieldInfo(alias="thresholdValue")
 
     type: Literal["threshold"]
 
-    window_minutes: int = FieldInfo(alias="windowMinutes")
+    aggregation: Optional[Literal["COUNT", "RATE_PER_MINUTE", "MEAN", "SUM"]] = None
 
     consecutive_open: Optional[int] = FieldInfo(alias="consecutiveOpen", default=None)
 
     consecutive_resolve: Optional[int] = FieldInfo(alias="consecutiveResolve", default=None)
+
+    evaluation: Optional[Literal["WINDOW", "EACH_CALL"]] = None
+
+    filters: Optional[List[CollectorConfigFilter]] = None
 
     grouping: Optional[Literal["NONE", "BY_AGENT"]] = None
 
     metric_variant: Optional[str] = FieldInfo(alias="metricVariant", default=None)
 
     min_sample_size: Optional[int] = FieldInfo(alias="minSampleSize", default=None)
+
+    operator: Optional[Literal["GT", "GTE", "LT", "LTE"]] = None
+
+    scope: Optional[Literal["ALL", "LIVE", "SIMULATED"]] = None
+
+    threshold_value: Optional[float] = FieldInfo(alias="thresholdValue", default=None)
+
+    window_minutes: Optional[int] = FieldInfo(alias="windowMinutes", default=None)
 
 
 class AlertEventTrigger(BaseModel):
@@ -900,6 +1013,8 @@ class AlertEventTrigger(BaseModel):
             "CHAT_ANALYSIS_FAILED",
             "ISSUE_OPENED",
             "ISSUE_RESOLVED",
+            "SIMULATION_RESOURCE_GENERATION_COMPLETED",
+            "SIMULATION_RESOURCE_GENERATION_FAILED",
         ]
     ]
 
@@ -951,11 +1066,17 @@ class ToolConfigHandlerUnionMember0(BaseModel):
 
 
 class ToolConfigHandlerUnionMember1AppointmentType(BaseModel):
-    event_type_id: int = FieldInfo(alias="eventTypeId")
-
     name: str
 
+    calendar_target: Optional[str] = FieldInfo(alias="calendarTarget", default=None)
+
     duration_minutes: Optional[int] = FieldInfo(alias="durationMinutes", default=None)
+
+    event_type_id: Optional[int] = FieldInfo(alias="eventTypeId", default=None)
+
+    event_type_uri: Optional[str] = FieldInfo(alias="eventTypeUri", default=None)
+
+    go_high_level_calendar: Optional[str] = FieldInfo(alias="goHighLevelCalendar", default=None)
 
     when_to_use: Optional[str] = FieldInfo(alias="whenToUse", default=None)
 

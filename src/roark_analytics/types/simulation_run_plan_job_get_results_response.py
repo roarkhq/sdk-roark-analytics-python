@@ -28,8 +28,13 @@ __all__ = [
     "DataDebriefReportTheme",
     "DataDebriefReportTrend",
     "DataDebriefReportTrendRow",
+    "DataFlowSequenceRun",
+    "DataFlowSequenceRunCustomer",
+    "DataFlowSequenceRunStep",
+    "DataFlowSequenceSummary",
     "DataMetric",
     "DataMetricCheck",
+    "DataMetricCustomerFlow",
     "DataMetricDistribution",
     "DataMetricNumeric",
     "DataRun",
@@ -248,6 +253,19 @@ class DataDebriefReportExecutiveSummarySection(BaseModel):
 
     heading: Optional[str]
 
+    metric_definition_ids: List[str] = FieldInfo(alias="metricDefinitionIds")
+    """
+    Ids of the checks this text names. Empty when it names none, and on reports
+    generated before references were recorded.
+    """
+
+    theme_slugs: List[str] = FieldInfo(alias="themeSlugs")
+    """
+    Slugs of the failure themes this text is about. Each matches a `slug` in
+    `themes`, which lists the calls. Empty when it is about none, and on reports
+    generated before references were recorded.
+    """
+
 
 class DataDebriefReportExecutiveSummary(BaseModel):
     paragraphs: List[str]
@@ -260,6 +278,19 @@ class DataDebriefReportKeyFinding(BaseModel):
 
     call_ids: List[str] = FieldInfo(alias="callIds")
     """The calls the finding is about."""
+
+    metric_definition_ids: List[str] = FieldInfo(alias="metricDefinitionIds")
+    """
+    Ids of the checks this text names. Empty when it names none, and on reports
+    generated before references were recorded.
+    """
+
+    theme_slugs: List[str] = FieldInfo(alias="themeSlugs")
+    """
+    Slugs of the failure themes this text is about. Each matches a `slug` in
+    `themes`, which lists the calls. Empty when it is about none, and on reports
+    generated before references were recorded.
+    """
 
     title: str
 
@@ -381,6 +412,104 @@ class DataDebrief(BaseModel):
     """
 
 
+class DataFlowSequenceRunCustomer(BaseModel):
+    """Who went through it. All null for a sequence with no customers listed."""
+
+    label: Optional[str]
+
+    persona_id: Optional[str] = FieldInfo(alias="personaId")
+
+    position: Optional[int]
+    """
+    The customer's place in the sequence's customer list, from 1. Tells apart two
+    customers with the same persona.
+    """
+
+
+class DataFlowSequenceRunStep(BaseModel):
+    outcome: Literal["WAITING", "IN_PROGRESS", "COMPLETED", "DID_NOT_COMPLETE", "SKIPPED"]
+    """
+    `WAITING` for its turn, `IN_PROGRESS`, `COMPLETED` when its conversation
+    happened (whatever its checks scored), `DID_NOT_COMPLETE` (no answer, busy, the
+    agent never spoke, the maximum duration, an invalidation, a timeout or a
+    cancel), `SKIPPED` after an earlier step did not complete under `STOP`.
+    """
+
+    simulation_job_id: str = FieldInfo(alias="simulationJobId")
+    """The step's latest attempt."""
+
+    step: int
+    """Position in the sequence, from 1."""
+
+
+class DataFlowSequenceRun(BaseModel):
+    """One customer going through one flow sequence."""
+
+    id: str
+
+    customer: DataFlowSequenceRunCustomer
+    """Who went through it. All null for a sequence with no customers listed."""
+
+    ended_at: Optional[str] = FieldInfo(alias="endedAt")
+
+    flow_sequence_id: str = FieldInfo(alias="flowSequenceId")
+    """The plan's sequence this run came from."""
+
+    iteration: int
+    """This customer's run of the sequence, from 1."""
+
+    name: str
+
+    next_step_not_before: Optional[str] = FieldInfo(alias="nextStepNotBefore")
+    """
+    While running: the earliest the next step dials (the previous call end plus the
+    wait).
+    """
+
+    started_at: Optional[str] = FieldInfo(alias="startedAt")
+    """When its first step started. Null while pending."""
+
+    status: Literal["PENDING", "RUNNING", "COMPLETED", "STOPPED", "CANCELLED"]
+    """
+    `PENDING` until its first step dials, `RUNNING`, `COMPLETED` when every step
+    ran, `STOPPED` when a step did not complete and the rest were skipped,
+    `CANCELLED` with the run.
+    """
+
+    step_count: int = FieldInfo(alias="stepCount")
+    """Steps in the sequence, skipped ones included."""
+
+    steps: List[DataFlowSequenceRunStep]
+
+    stop_reason: Optional[str] = FieldInfo(alias="stopReason")
+
+    stopped_at_step: Optional[int] = FieldInfo(alias="stoppedAtStep")
+    """The step that did not complete, from 1."""
+
+
+class DataFlowSequenceSummary(BaseModel):
+    cancelled: int
+
+    completed: int
+    """Sequence runs whose every step ran."""
+
+    pending: int
+
+    running: int
+
+    skipped_steps: int = FieldInfo(alias="skippedSteps")
+    """Steps skipped because an earlier step did not complete."""
+
+    stopped: int
+    """
+    Sequence runs that stopped because a step did not complete. Not zero means part
+    of the run was skipped, whether or not the plan has checks.
+    """
+
+    total: int
+    """Sequence runs: one per customer, iteration and agent endpoint."""
+
+
 class DataMetricCheck(BaseModel):
     """The check’s tally. Null for a metric that is not a check."""
 
@@ -392,6 +521,16 @@ class DataMetricCheck(BaseModel):
     """0-100. Null when nothing was evaluated."""
 
     passed_calls: int = FieldInfo(alias="passedCalls")
+
+
+class DataMetricCustomerFlow(BaseModel):
+    """A flow one of the run's metrics is attached to."""
+
+    id: str
+    """The flow."""
+
+    name: Optional[str]
+    """The flow as the run ran it. Null when no simulation of the run ran the flow."""
 
 
 class DataMetricDistribution(BaseModel):
@@ -421,6 +560,12 @@ class DataMetric(BaseModel):
     check: Optional[DataMetricCheck]
     """The check’s tally. Null for a metric that is not a check."""
 
+    customer_flows: Optional[List[DataMetricCustomerFlow]] = FieldInfo(alias="customerFlows")
+    """
+    The flows the metric is attached to: it is collected only on simulations of
+    these flows. Null when it is run-wide, collected on every simulation.
+    """
+
     distribution: Optional[List[DataMetricDistribution]]
     """
     How many values took each reading, for BOOLEAN, SCALE and CLASSIFICATION
@@ -429,6 +574,12 @@ class DataMetric(BaseModel):
 
     evaluated_calls: int = FieldInfo(alias="evaluatedCalls")
     """Counted simulations with at least one value."""
+
+    in_scope_calls: int = FieldInfo(alias="inScopeCalls")
+    """
+    Counted simulations the metric applies to: all of them for a run-wide metric,
+    those of `customerFlows` otherwise.
+    """
 
     is_check: bool = FieldInfo(alias="isCheck")
     """A threshold: one of the checks the run is judged on."""
@@ -780,7 +931,22 @@ class DataVerdictCheck(BaseModel):
     a threshold on one to judge it.
     """
 
+    customer_flows: Optional[List[DataMetricCustomerFlow]] = FieldInfo(alias="customerFlows")
+    """
+    The flows this check is attached to. It is evaluated only on simulations of
+    these flows, and the rest of the run is out of its scope. Null when the check is
+    run-wide: attached to the run plan, so every simulation is in scope.
+    """
+
     evaluated_sims: int = FieldInfo(alias="evaluatedSims")
+
+    in_scope_sims: int = FieldInfo(alias="inScopeSims")
+    """
+    Simulations the check applies to: every counted simulation for a run-wide check,
+    those of `customerFlows` otherwise. `evaluatedSims` can be lower: a check
+    returns no verdict on a simulation with nothing for it to grade, and that
+    simulation is left out of `passRate`.
+    """
 
     inherited: bool
     """
@@ -803,11 +969,18 @@ class DataVerdictCheck(BaseModel):
     """
 
     passed: bool
-    """`passRate >= minPassRate`."""
+    """`passRate >= minPassRate`. True for a check that was not applicable to any call."""
 
     passed_sims: int = FieldInfo(alias="passedSims")
 
     metric_name: Optional[str] = FieldInfo(alias="metricName", default=None)
+
+    not_applicable: Optional[bool] = FieldInfo(alias="notApplicable", default=None)
+    """
+    Present and `true` when every call the check graded was not applicable to it
+    (each value has `captureStatus: NOT_APPLICABLE`). It neither passes nor fails
+    the run, and `passRate` is null.
+    """
 
 
 class DataVerdictFailureUnionMember0(BaseModel):
@@ -915,6 +1088,13 @@ class DataVerdict(BaseModel):
     why a provider reading is not one.
     """
 
+    counted_sims: int = FieldInfo(alias="countedSims")
+    """
+    Every simulation of the run that counts: the most any check can have in scope.
+    Compare a check's `inScopeSims` against it to see how much of the run the check
+    covers.
+    """
+
     failures: List[
         Union[
             DataVerdictFailureUnionMember0,
@@ -966,6 +1146,18 @@ class Data(BaseModel):
     """
     The latest debrief. Null when none was generated, e.g. a run with no graded
     calls.
+    """
+
+    flow_sequence_runs: List[DataFlowSequenceRun] = FieldInfo(alias="flowSequenceRuns")
+    """
+    One entry per customer going through a flow sequence in this run. Empty for a
+    run without sequences.
+    """
+
+    flow_sequence_summary: DataFlowSequenceSummary = FieldInfo(alias="flowSequenceSummary")
+    """
+    The run's flow sequence runs by status. `stopped` above zero means steps were
+    skipped, which the `verdict` reports only when the plan has checks.
     """
 
     metrics: List[DataMetric]

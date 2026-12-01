@@ -13,6 +13,7 @@ __all__ = [
     "DataAgentEndpoint",
     "DataBackgroundNoise",
     "DataEnrichment",
+    "DataFlowSequence",
     "DataInvalidation",
     "DataPersona",
     "DataRunPlan",
@@ -32,7 +33,9 @@ class DataAgentEndpoint(BaseModel):
     phone_number: Optional[str] = FieldInfo(alias="phoneNumber")
     """Agent endpoint phone number"""
 
-    type: Literal["PHONE", "WEBSOCKET", "LIVEKIT", "SMALL_WEBRTC", "ELEVENLABS_WS", "KORE", "GOOGLE_CES", "DAILY"]
+    type: Literal[
+        "PHONE", "WEBSOCKET", "LIVEKIT", "SMALL_WEBRTC", "ELEVENLABS_WS", "KORE", "GOOGLE_CES", "DAILY", "ROARK_WEBRTC"
+    ]
     """Agent endpoint type"""
 
 
@@ -120,6 +123,20 @@ class DataEnrichment(BaseModel):
     When the run began holding open for the live conversation. Null if it never
     waited.
     """
+
+
+class DataFlowSequence(BaseModel):
+    """Where this job sits in a flow sequence. Null for a job outside one."""
+
+    flow_sequence_run_id: str = FieldInfo(alias="flowSequenceRunId")
+
+    skipped: bool
+    """
+    The step was skipped because an earlier step did not complete. Its status is
+    CANCELLED and it placed no call.
+    """
+
+    step: int
 
 
 class DataInvalidation(BaseModel):
@@ -253,13 +270,34 @@ class DataPersona(BaseModel):
     How much the persona talks over the agent while it is still speaking. OFF waits
     its turn. BACKCHANNEL makes listening noises ("mm-hm") over the agent without
     taking the floor, which tests whether the agent wrongly stops for them.
-    OCCASIONAL adds cutting in on some long agent turns, HEAVY on most of them.
-    Timing is randomised per turn, so two runs of the same persona do not interrupt
-    at identical moments.
+    OCCASIONAL also cuts in where a caller like this plausibly would, and HEAVY does
+    so readily, though never on every turn. The moments are chosen from what the
+    agent is saying, such as reading back a number or starting a long explanation,
+    not on a timer. A customer flow can also say exactly when to cut in, which
+    applies at any level.
     """
 
     language: Literal[
-        "EN", "ES", "DE", "HI", "FR", "NL", "AR", "EL", "IT", "ID", "TH", "JA", "TL", "MS", "ZH", "TR", "PT", "HE"
+        "EN",
+        "ES",
+        "DE",
+        "HI",
+        "FR",
+        "NL",
+        "AR",
+        "EL",
+        "IT",
+        "ID",
+        "TH",
+        "JA",
+        "TL",
+        "MS",
+        "ZH",
+        "TR",
+        "PT",
+        "HE",
+        "GU",
+        "MR",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -291,7 +329,26 @@ class DataPersona(BaseModel):
 
     understood_languages: List[
         Literal[
-            "EN", "ES", "DE", "HI", "FR", "NL", "AR", "EL", "IT", "ID", "TH", "JA", "TL", "MS", "ZH", "TR", "PT", "HE"
+            "EN",
+            "ES",
+            "DE",
+            "HI",
+            "FR",
+            "NL",
+            "AR",
+            "EL",
+            "IT",
+            "ID",
+            "TH",
+            "JA",
+            "TL",
+            "MS",
+            "ZH",
+            "TR",
+            "PT",
+            "HE",
+            "GU",
+            "MR",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """
@@ -388,6 +445,9 @@ class Data(BaseModel):
     or analysis). It says nothing about your agent, and the run report leaves these
     jobs out of every count.
     """
+
+    flow_sequence: Optional[DataFlowSequence] = FieldInfo(alias="flowSequence")
+    """Where this job sits in a flow sequence. Null for a job outside one."""
 
     invalidation: Optional[DataInvalidation]
     """Null while the result counts. See SimulationJobInvalidation."""

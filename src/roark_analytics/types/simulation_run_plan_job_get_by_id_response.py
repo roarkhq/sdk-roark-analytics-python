@@ -11,10 +11,16 @@ __all__ = [
     "SimulationRunPlanJobGetByIDResponse",
     "Data",
     "DataAttemptSummary",
+    "DataDialRate",
+    "DataFlowSequenceRun",
+    "DataFlowSequenceRunCustomer",
+    "DataFlowSequenceRunStep",
+    "DataFlowSequenceSummary",
     "DataPendingRetry",
     "DataSimulationJob",
     "DataSimulationJobAgentEndpoint",
     "DataSimulationJobBackgroundNoise",
+    "DataSimulationJobFlowSequence",
     "DataSimulationJobInvalidation",
     "DataSimulationJobPersona",
     "DataSimulationJobScenario",
@@ -25,6 +31,7 @@ __all__ = [
     "DataSweepAttributionValue",
     "DataVerdict",
     "DataVerdictCheck",
+    "DataVerdictCheckCustomerFlow",
     "DataVerdictFailureUnionMember0",
     "DataVerdictFailureUnionMember1",
     "DataVerdictFailureUnionMember2",
@@ -59,6 +66,104 @@ class DataAttemptSummary(BaseModel):
     Test cases in the run. Each one has a single final attempt that its result is
     read from.
     """
+
+
+class DataFlowSequenceRunCustomer(BaseModel):
+    """Who went through it. All null for a sequence with no customers listed."""
+
+    label: Optional[str]
+
+    persona_id: Optional[str] = FieldInfo(alias="personaId")
+
+    position: Optional[int]
+    """
+    The customer's place in the sequence's customer list, from 1. Tells apart two
+    customers with the same persona.
+    """
+
+
+class DataFlowSequenceRunStep(BaseModel):
+    outcome: Literal["WAITING", "IN_PROGRESS", "COMPLETED", "DID_NOT_COMPLETE", "SKIPPED"]
+    """
+    `WAITING` for its turn, `IN_PROGRESS`, `COMPLETED` when its conversation
+    happened (whatever its checks scored), `DID_NOT_COMPLETE` (no answer, busy, the
+    agent never spoke, the maximum duration, an invalidation, a timeout or a
+    cancel), `SKIPPED` after an earlier step did not complete under `STOP`.
+    """
+
+    simulation_job_id: str = FieldInfo(alias="simulationJobId")
+    """The step's latest attempt."""
+
+    step: int
+    """Position in the sequence, from 1."""
+
+
+class DataFlowSequenceRun(BaseModel):
+    """One customer going through one flow sequence."""
+
+    id: str
+
+    customer: DataFlowSequenceRunCustomer
+    """Who went through it. All null for a sequence with no customers listed."""
+
+    ended_at: Optional[str] = FieldInfo(alias="endedAt")
+
+    flow_sequence_id: str = FieldInfo(alias="flowSequenceId")
+    """The plan's sequence this run came from."""
+
+    iteration: int
+    """This customer's run of the sequence, from 1."""
+
+    name: str
+
+    next_step_not_before: Optional[str] = FieldInfo(alias="nextStepNotBefore")
+    """
+    While running: the earliest the next step dials (the previous call end plus the
+    wait).
+    """
+
+    started_at: Optional[str] = FieldInfo(alias="startedAt")
+    """When its first step started. Null while pending."""
+
+    status: Literal["PENDING", "RUNNING", "COMPLETED", "STOPPED", "CANCELLED"]
+    """
+    `PENDING` until its first step dials, `RUNNING`, `COMPLETED` when every step
+    ran, `STOPPED` when a step did not complete and the rest were skipped,
+    `CANCELLED` with the run.
+    """
+
+    step_count: int = FieldInfo(alias="stepCount")
+    """Steps in the sequence, skipped ones included."""
+
+    steps: List[DataFlowSequenceRunStep]
+
+    stop_reason: Optional[str] = FieldInfo(alias="stopReason")
+
+    stopped_at_step: Optional[int] = FieldInfo(alias="stoppedAtStep")
+    """The step that did not complete, from 1."""
+
+
+class DataFlowSequenceSummary(BaseModel):
+    cancelled: int
+
+    completed: int
+    """Sequence runs whose every step ran."""
+
+    pending: int
+
+    running: int
+
+    skipped_steps: int = FieldInfo(alias="skippedSteps")
+    """Steps skipped because an earlier step did not complete."""
+
+    stopped: int
+    """
+    Sequence runs that stopped because a step did not complete. Not zero means part
+    of the run was skipped, whether or not the plan has checks.
+    """
+
+    total: int
+    """Sequence runs: one per customer, iteration and agent endpoint."""
 
 
 class DataPendingRetry(BaseModel):
@@ -98,7 +203,9 @@ class DataSimulationJobAgentEndpoint(BaseModel):
     phone_number: Optional[str] = FieldInfo(alias="phoneNumber")
     """Agent endpoint phone number"""
 
-    type: Literal["PHONE", "WEBSOCKET", "LIVEKIT", "SMALL_WEBRTC", "ELEVENLABS_WS", "KORE", "GOOGLE_CES", "DAILY"]
+    type: Literal[
+        "PHONE", "WEBSOCKET", "LIVEKIT", "SMALL_WEBRTC", "ELEVENLABS_WS", "KORE", "GOOGLE_CES", "DAILY", "ROARK_WEBRTC"
+    ]
     """Agent endpoint type"""
 
 
@@ -137,6 +244,20 @@ class DataSimulationJobBackgroundNoise(BaseModel):
     `ENVIRONMENT` when the flow’s environment decided the bed (a sweep arm, or an
     environment with noise), `PERSONA` when the persona’s own setting did.
     """
+
+
+class DataSimulationJobFlowSequence(BaseModel):
+    """Where this job sits in a flow sequence. Null for a job outside one."""
+
+    flow_sequence_run_id: str = FieldInfo(alias="flowSequenceRunId")
+
+    skipped: bool
+    """
+    The step was skipped because an earlier step did not complete. Its status is
+    CANCELLED and it placed no call.
+    """
+
+    step: int
 
 
 class DataSimulationJobInvalidation(BaseModel):
@@ -270,13 +391,34 @@ class DataSimulationJobPersona(BaseModel):
     How much the persona talks over the agent while it is still speaking. OFF waits
     its turn. BACKCHANNEL makes listening noises ("mm-hm") over the agent without
     taking the floor, which tests whether the agent wrongly stops for them.
-    OCCASIONAL adds cutting in on some long agent turns, HEAVY on most of them.
-    Timing is randomised per turn, so two runs of the same persona do not interrupt
-    at identical moments.
+    OCCASIONAL also cuts in where a caller like this plausibly would, and HEAVY does
+    so readily, though never on every turn. The moments are chosen from what the
+    agent is saying, such as reading back a number or starting a long explanation,
+    not on a timer. A customer flow can also say exactly when to cut in, which
+    applies at any level.
     """
 
     language: Literal[
-        "EN", "ES", "DE", "HI", "FR", "NL", "AR", "EL", "IT", "ID", "TH", "JA", "TL", "MS", "ZH", "TR", "PT", "HE"
+        "EN",
+        "ES",
+        "DE",
+        "HI",
+        "FR",
+        "NL",
+        "AR",
+        "EL",
+        "IT",
+        "ID",
+        "TH",
+        "JA",
+        "TL",
+        "MS",
+        "ZH",
+        "TR",
+        "PT",
+        "HE",
+        "GU",
+        "MR",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -308,7 +450,26 @@ class DataSimulationJobPersona(BaseModel):
 
     understood_languages: List[
         Literal[
-            "EN", "ES", "DE", "HI", "FR", "NL", "AR", "EL", "IT", "ID", "TH", "JA", "TL", "MS", "ZH", "TR", "PT", "HE"
+            "EN",
+            "ES",
+            "DE",
+            "HI",
+            "FR",
+            "NL",
+            "AR",
+            "EL",
+            "IT",
+            "ID",
+            "TH",
+            "JA",
+            "TL",
+            "MS",
+            "ZH",
+            "TR",
+            "PT",
+            "HE",
+            "GU",
+            "MR",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """
@@ -373,6 +534,9 @@ class DataSimulationJob(BaseModel):
 
     created_at: str = FieldInfo(alias="createdAt")
     """When the simulation job was created"""
+
+    flow_sequence: Optional[DataSimulationJobFlowSequence] = FieldInfo(alias="flowSequence")
+    """Where this job sits in a flow sequence. Null for a job outside one."""
 
     invalidation: Optional[DataSimulationJobInvalidation]
     """
@@ -445,6 +609,26 @@ class DataSimulationJob(BaseModel):
 
     started_at: Optional[str] = FieldInfo(alias="startedAt", default=None)
     """When the simulation job started"""
+
+
+class DataDialRate(BaseModel):
+    """A paced run: the dial rate it was started with, and the rate it achieved."""
+
+    achieved_calls_per_second: Optional[float] = FieldInfo(alias="achievedCallsPerSecond")
+    """
+    Simulations started per second after the ramp, from the first start past it to
+    the last. Below the target when concurrency or phone capacity held the run back.
+    `null` until two have started.
+    """
+
+    ramp_up_seconds: Optional[int] = FieldInfo(alias="rampUpSeconds")
+    """
+    The ramp up to that rate, in seconds. `null` when the run started at the full
+    rate.
+    """
+
+    target_calls_per_second: float = FieldInfo(alias="targetCallsPerSecond")
+    """The `callsPerSecond` the plan asked for when this run started."""
 
 
 class DataSweepAttributionCheckWorseValue(BaseModel):
@@ -684,6 +868,16 @@ class DataSweepAttribution(BaseModel):
     """Every value of the swept property, baseline first."""
 
 
+class DataVerdictCheckCustomerFlow(BaseModel):
+    """A flow one of the run's metrics is attached to."""
+
+    id: str
+    """The flow."""
+
+    name: Optional[str]
+    """The flow as the run ran it. Null when no simulation of the run ran the flow."""
+
+
 class DataVerdictCheck(BaseModel):
     """
     How one check did. Present for every check the run was judged on, passing or
@@ -695,7 +889,22 @@ class DataVerdictCheck(BaseModel):
     a threshold on one to judge it.
     """
 
+    customer_flows: Optional[List[DataVerdictCheckCustomerFlow]] = FieldInfo(alias="customerFlows")
+    """
+    The flows this check is attached to. It is evaluated only on simulations of
+    these flows, and the rest of the run is out of its scope. Null when the check is
+    run-wide: attached to the run plan, so every simulation is in scope.
+    """
+
     evaluated_sims: int = FieldInfo(alias="evaluatedSims")
+
+    in_scope_sims: int = FieldInfo(alias="inScopeSims")
+    """
+    Simulations the check applies to: every counted simulation for a run-wide check,
+    those of `customerFlows` otherwise. `evaluatedSims` can be lower: a check
+    returns no verdict on a simulation with nothing for it to grade, and that
+    simulation is left out of `passRate`.
+    """
 
     inherited: bool
     """
@@ -718,11 +927,18 @@ class DataVerdictCheck(BaseModel):
     """
 
     passed: bool
-    """`passRate >= minPassRate`."""
+    """`passRate >= minPassRate`. True for a check that was not applicable to any call."""
 
     passed_sims: int = FieldInfo(alias="passedSims")
 
     metric_name: Optional[str] = FieldInfo(alias="metricName", default=None)
+
+    not_applicable: Optional[bool] = FieldInfo(alias="notApplicable", default=None)
+    """
+    Present and `true` when every call the check graded was not applicable to it
+    (each value has `captureStatus: NOT_APPLICABLE`). It neither passes nor fails
+    the run, and `passRate` is null.
+    """
 
 
 class DataVerdictFailureUnionMember0(BaseModel):
@@ -830,6 +1046,13 @@ class DataVerdict(BaseModel):
     why a provider reading is not one.
     """
 
+    counted_sims: int = FieldInfo(alias="countedSims")
+    """
+    Every simulation of the run that counts: the most any check can have in scope.
+    Compare a check's `inScopeSims` against it to see how much of the run the check
+    covers.
+    """
+
     failures: List[
         Union[
             DataVerdictFailureUnionMember0,
@@ -873,6 +1096,18 @@ class Data(BaseModel):
     created_at: str = FieldInfo(alias="createdAt")
     """When the job was created"""
 
+    flow_sequence_runs: List[DataFlowSequenceRun] = FieldInfo(alias="flowSequenceRuns")
+    """
+    One entry per customer going through a flow sequence in this run. Empty for a
+    run without sequences.
+    """
+
+    flow_sequence_summary: DataFlowSequenceSummary = FieldInfo(alias="flowSequenceSummary")
+    """
+    The run's flow sequence runs by status. `stopped` above zero means steps were
+    skipped, which the `verdict` reports only when the plan has checks.
+    """
+
     pending_retries: List[DataPendingRetry] = FieldInfo(alias="pendingRetries")
     """
     Retries waiting out their backoff, soonest first. While this is not empty the
@@ -907,6 +1142,12 @@ class Data(BaseModel):
         "ENDING_SIMULATIONS",
     ]
     """Job status"""
+
+    dial_rate: Optional[DataDialRate] = FieldInfo(alias="dialRate", default=None)
+    """
+    The dial rate this run was paced at, and the rate it achieved. `null` for a run
+    started without one.
+    """
 
     ended_at: Optional[str] = FieldInfo(alias="endedAt", default=None)
     """When the job ended"""
