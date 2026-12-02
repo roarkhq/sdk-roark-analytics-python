@@ -16,6 +16,7 @@ __all__ = [
     "HTTPRequestMetricResponseHTTPRequest",
     "LlmJudgeMetricResponse",
     "LlmJudgeMetricResponseEvidenceSource",
+    "LlmJudgeMetricResponseLimitRange",
     "LlmJudgeMetricResponseUnit",
     "PatternMetricResponse",
     "PatternMetricResponsePattern",
@@ -46,6 +47,22 @@ class LlmJudgeMetricResponseEvidenceSource(BaseModel):
     Slug of the metric whose per-turn values are the evidence behind this count or
     rate
     """
+
+
+class LlmJudgeMetricResponseLimitRange(BaseModel):
+    """
+    The range a threshold’s `value` on this metric is sensible in, in the metric’s
+    own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+    `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+    Advisory only: the API does not reject a value outside it. `null` when the
+    platform has no opinion, which includes every custom metric.
+    """
+
+    max: Optional[float]
+    """Highest sensible limit, or `null` for no upper bound"""
+
+    min: Optional[float]
+    """Lowest sensible limit, or `null` for no lower bound"""
 
 
 class LlmJudgeMetricResponseUnit(BaseModel):
@@ -102,6 +119,15 @@ class LlmJudgeMetricResponse(BaseModel):
     """
     Whether a simulation scores this metric on a call with fewer than 4 transcript
     lines or where your agent never spoke. Such calls skip every metric without it.
+    """
+
+    limit_range: Optional[LlmJudgeMetricResponseLimitRange] = FieldInfo(alias="limitRange")
+    """
+    The range a threshold’s `value` on this metric is sensible in, in the metric’s
+    own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+    `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+    Advisory only: the API does not reject a value outside it. `null` when the
+    platform has no opinion, which includes every custom metric.
     """
 
     llm_prompt: Optional[str] = FieldInfo(alias="llmPrompt")
@@ -241,6 +267,15 @@ class FormulaMetricResponse(BaseModel):
     """
     Whether a simulation scores this metric on a call with fewer than 4 transcript
     lines or where your agent never spoke. Such calls skip every metric without it.
+    """
+
+    limit_range: Optional[LlmJudgeMetricResponseLimitRange] = FieldInfo(alias="limitRange")
+    """
+    The range a threshold’s `value` on this metric is sensible in, in the metric’s
+    own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+    `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+    Advisory only: the API does not reject a value outside it. `null` when the
+    platform has no opinion, which includes every custom metric.
     """
 
     metric_id: str = FieldInfo(alias="metricId")
@@ -409,6 +444,15 @@ class PatternMetricResponse(BaseModel):
     lines or where your agent never spoke. Such calls skip every metric without it.
     """
 
+    limit_range: Optional[LlmJudgeMetricResponseLimitRange] = FieldInfo(alias="limitRange")
+    """
+    The range a threshold’s `value` on this metric is sensible in, in the metric’s
+    own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+    `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+    Advisory only: the API does not reject a value outside it. `null` when the
+    platform has no opinion, which includes every custom metric.
+    """
+
     metric_id: str = FieldInfo(alias="metricId")
     """Alias of `slug` retained for backwards compatibility. Same value as `slug`."""
 
@@ -550,6 +594,15 @@ class ThresholdMetricResponse(BaseModel):
     """
     Whether a simulation scores this metric on a call with fewer than 4 transcript
     lines or where your agent never spoke. Such calls skip every metric without it.
+    """
+
+    limit_range: Optional[LlmJudgeMetricResponseLimitRange] = FieldInfo(alias="limitRange")
+    """
+    The range a threshold’s `value` on this metric is sensible in, in the metric’s
+    own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+    `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+    Advisory only: the API does not reject a value outside it. `null` when the
+    platform has no opinion, which includes every custom metric.
     """
 
     metric_id: str = FieldInfo(alias="metricId")
@@ -709,6 +762,15 @@ class HTTPRequestMetricResponse(BaseModel):
 
     http_request: Optional[HTTPRequestMetricResponseHTTPRequest] = FieldInfo(alias="httpRequest")
     """The request this metric sends."""
+
+    limit_range: Optional[LlmJudgeMetricResponseLimitRange] = FieldInfo(alias="limitRange")
+    """
+    The range a threshold’s `value` on this metric is sensible in, in the metric’s
+    own unit (see `unit`). Outside it a threshold passes or fails nearly every call:
+    `5` on a pause measured in milliseconds is almost always 5 seconds mistyped.
+    Advisory only: the API does not reject a value outside it. `null` when the
+    platform has no opinion, which includes every custom metric.
+    """
 
     metric_id: str = FieldInfo(alias="metricId")
     """Alias of `slug` retained for backwards compatibility. Same value as `slug`."""
