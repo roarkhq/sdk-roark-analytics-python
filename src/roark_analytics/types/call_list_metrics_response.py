@@ -43,7 +43,7 @@ class StandardMetricValueEvidenceSpan(BaseModel):
     """Last segment of the span (the same as fromSegment for one line)"""
 
     reason: Optional[str] = None
-    """The judge's one-line account of what happens here"""
+    """One line on what happens in the span"""
 
 
 class StandardMetricValue(BaseModel):
@@ -91,9 +91,10 @@ class StandardMetricValue(BaseModel):
 
     evidence_spans: Optional[List[StandardMetricValueEvidenceSpan]] = FieldInfo(alias="evidenceSpans", default=None)
     """
-    For CALL-context values of LLM judge metrics that cited where their evidence is:
-    the transcript spans that decided the value, most decisive first. Omitted
-    otherwise.
+    For CALL-context values: the transcript spans the value rests on, most decisive
+    first. The lines an LLM judge cited, or the turns a timing metric was measured
+    between (the two turns either side of a pause, each slow reply, the first
+    words). Omitted when there are none.
     """
 
     from_segment: Optional[StandardMetricValueEvidenceSpanFromSegment] = FieldInfo(alias="fromSegment", default=None)
@@ -196,9 +197,10 @@ class PropertyVerificationMetricValue(BaseModel):
 
     evidence_spans: Optional[List[StandardMetricValueEvidenceSpan]] = FieldInfo(alias="evidenceSpans", default=None)
     """
-    For CALL-context values of LLM judge metrics that cited where their evidence is:
-    the transcript spans that decided the value, most decisive first. Omitted
-    otherwise.
+    For CALL-context values: the transcript spans the value rests on, most decisive
+    first. The lines an LLM judge cited, or the turns a timing metric was measured
+    between (the two turns either side of a pause, each slow reply, the first
+    words). Omitted when there are none.
     """
 
     from_segment: Optional[StandardMetricValueEvidenceSpanFromSegment] = FieldInfo(alias="fromSegment", default=None)
