@@ -676,6 +676,15 @@ class CreateRunPlanFromTemplate(TypedDict, total=False):
     ]
     """Execution mode (PARALLEL or SEQUENTIAL)"""
 
+    flow_sequences: Annotated[Iterable[CreateRunPlanFromConfigFlowSequence], PropertyInfo(alias="flowSequences")]
+    """
+    Flow sequences to run: flows one simulated customer goes through in order, in
+    the same shape a run plan takes them. Only on templates whose `flowSequences` is
+    not null in GET /v1/simulation/template. Required, with at least one sequence,
+    on `memory-across-conversations`, whose Memory Accuracy grades each conversation
+    after the first against the earlier ones. That template takes no `flows`.
+    """
+
     flows: Iterable[CreateRunPlanFromConfigFlow]
     """
     The flows to run, in the same shape a run plan takes them.
