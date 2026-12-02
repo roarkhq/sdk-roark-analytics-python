@@ -644,6 +644,7 @@ class SimulationResource(SyncAPIResource):
         enrich_with_live_conversation: bool | Omit = omit,
         environment_id: str | Omit = omit,
         execution_mode: Literal["PARALLEL", "SEQUENTIAL_SAME_RUN_PLAN", "SEQUENTIAL_PROJECT"] | Omit = omit,
+        flow_sequences: Iterable[simulation_run_params.RunSimulationFromConfigPlanFlowSequence] | Omit = omit,
         flows: Iterable[simulation_run_params.RunSimulationFromConfigPlanFlow] | Omit = omit,
         iteration_count: int | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
@@ -736,6 +737,12 @@ class SimulationResource(SyncAPIResource):
 
           execution_mode: Execution mode (PARALLEL or SEQUENTIAL)
 
+          flow_sequences: Flow sequences to run: flows one simulated customer goes through in order, in
+              the same shape a run plan takes them. Only on templates whose `flowSequences` is
+              not null in GET /v1/simulation/template. Required, with at least one sequence,
+              on `memory-across-conversations`, whose Memory Accuracy grades each conversation
+              after the first against the earlier ones. That template takes no `flows`.
+
           flows: The flows to run, in the same shape a run plan takes them. Required when the
               template lists no flows of its own: it presets what to measure, and this says
               what to measure it on. Optional when it does, where these REPLACE the ones it
@@ -827,6 +834,7 @@ class SimulationResource(SyncAPIResource):
         enrich_with_live_conversation: bool | Omit = omit,
         environment_id: str | Omit = omit,
         execution_mode: Literal["PARALLEL", "SEQUENTIAL_SAME_RUN_PLAN", "SEQUENTIAL_PROJECT"] | Omit = omit,
+        flow_sequences: Iterable[simulation_run_params.RunSimulationFromConfigPlanFlowSequence] | Omit = omit,
         flows: Iterable[simulation_run_params.RunSimulationFromConfigPlanFlow] | Omit = omit,
         iteration_count: int | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
@@ -866,6 +874,7 @@ class SimulationResource(SyncAPIResource):
                     "enrich_with_live_conversation": enrich_with_live_conversation,
                     "environment_id": environment_id,
                     "execution_mode": execution_mode,
+                    "flow_sequences": flow_sequences,
                     "flows": flows,
                     "iteration_count": iteration_count,
                     "max_concurrent_jobs": max_concurrent_jobs,
@@ -1493,6 +1502,7 @@ class AsyncSimulationResource(AsyncAPIResource):
         enrich_with_live_conversation: bool | Omit = omit,
         environment_id: str | Omit = omit,
         execution_mode: Literal["PARALLEL", "SEQUENTIAL_SAME_RUN_PLAN", "SEQUENTIAL_PROJECT"] | Omit = omit,
+        flow_sequences: Iterable[simulation_run_params.RunSimulationFromConfigPlanFlowSequence] | Omit = omit,
         flows: Iterable[simulation_run_params.RunSimulationFromConfigPlanFlow] | Omit = omit,
         iteration_count: int | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
@@ -1585,6 +1595,12 @@ class AsyncSimulationResource(AsyncAPIResource):
 
           execution_mode: Execution mode (PARALLEL or SEQUENTIAL)
 
+          flow_sequences: Flow sequences to run: flows one simulated customer goes through in order, in
+              the same shape a run plan takes them. Only on templates whose `flowSequences` is
+              not null in GET /v1/simulation/template. Required, with at least one sequence,
+              on `memory-across-conversations`, whose Memory Accuracy grades each conversation
+              after the first against the earlier ones. That template takes no `flows`.
+
           flows: The flows to run, in the same shape a run plan takes them. Required when the
               template lists no flows of its own: it presets what to measure, and this says
               what to measure it on. Optional when it does, where these REPLACE the ones it
@@ -1676,6 +1692,7 @@ class AsyncSimulationResource(AsyncAPIResource):
         enrich_with_live_conversation: bool | Omit = omit,
         environment_id: str | Omit = omit,
         execution_mode: Literal["PARALLEL", "SEQUENTIAL_SAME_RUN_PLAN", "SEQUENTIAL_PROJECT"] | Omit = omit,
+        flow_sequences: Iterable[simulation_run_params.RunSimulationFromConfigPlanFlowSequence] | Omit = omit,
         flows: Iterable[simulation_run_params.RunSimulationFromConfigPlanFlow] | Omit = omit,
         iteration_count: int | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
@@ -1715,6 +1732,7 @@ class AsyncSimulationResource(AsyncAPIResource):
                     "enrich_with_live_conversation": enrich_with_live_conversation,
                     "environment_id": environment_id,
                     "execution_mode": execution_mode,
+                    "flow_sequences": flow_sequences,
                     "flows": flows,
                     "iteration_count": iteration_count,
                     "max_concurrent_jobs": max_concurrent_jobs,
