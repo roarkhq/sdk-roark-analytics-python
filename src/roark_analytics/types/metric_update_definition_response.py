@@ -547,9 +547,23 @@ class ThresholdMetricResponseThreshold(BaseModel):
 
     count_threshold: Optional[int] = FieldInfo(alias="countThreshold")
 
+    display_name: Optional[str] = FieldInfo(alias="displayName")
+    """
+    The threshold’s name in words, without its comparison: `Agent Longest Pause` for
+    a threshold whose `name` is `Agent Longest Pause <= 5000 (Agent)`. The metric’s
+    `name` is unchanged. Null when the source metric no longer exists.
+    """
+
     operator: Literal[
         "GREATER_THAN", "GREATER_THAN_OR_EQUALS", "LESS_THAN", "LESS_THAN_OR_EQUALS", "EQUALS", "NOT_EQUALS"
     ]
+
+    rule: Optional[str]
+    """
+    What passes, in words, with the limit in the unit a person says:
+    `thresholdValue` `5000` on a metric measured in milliseconds reads `Passes at 5
+    s or less`. Null when `displayName` is null.
+    """
 
     source_metric_definition_id: str = FieldInfo(alias="sourceMetricDefinitionId")
 
