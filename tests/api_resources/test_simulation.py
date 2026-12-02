@@ -549,6 +549,36 @@ class TestSimulation:
             enrich_with_live_conversation=False,
             environment_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             execution_mode="PARALLEL",
+            flow_sequences=[
+                {
+                    "name": "Book, modify, cancel",
+                    "steps": [
+                        {
+                            "edge_case": {"id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "slug": "x"},
+                            "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                            "slug": "x",
+                            "variables": {"account_number": "10042"},
+                        },
+                        {
+                            "edge_case": {"id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "slug": "x"},
+                            "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                            "slug": "x",
+                            "variables": {"account_number": "10042"},
+                        },
+                    ],
+                    "customers": [
+                        {
+                            "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                            "label": "Emma Johnson",
+                            "variables": {"account_number": "10042"},
+                        }
+                    ],
+                    "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                    "iteration_count": 1,
+                    "on_step_failure": "STOP",
+                    "wait_between_steps_seconds": 30,
+                }
+            ],
             flows=[
                 {"slug": "sf-prompt-injection", "edge_cases": [{"slug": "data-embedded-injection"}]},
                 {"id": "3a1d5e7c-9b2f-4a6d-8c31-5f7e9d0a2b4c", "happy_path": True},
@@ -1125,6 +1155,36 @@ class TestAsyncSimulation:
             enrich_with_live_conversation=False,
             environment_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             execution_mode="PARALLEL",
+            flow_sequences=[
+                {
+                    "name": "Book, modify, cancel",
+                    "steps": [
+                        {
+                            "edge_case": {"id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "slug": "x"},
+                            "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                            "slug": "x",
+                            "variables": {"account_number": "10042"},
+                        },
+                        {
+                            "edge_case": {"id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "slug": "x"},
+                            "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                            "slug": "x",
+                            "variables": {"account_number": "10042"},
+                        },
+                    ],
+                    "customers": [
+                        {
+                            "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                            "label": "Emma Johnson",
+                            "variables": {"account_number": "10042"},
+                        }
+                    ],
+                    "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                    "iteration_count": 1,
+                    "on_step_failure": "STOP",
+                    "wait_between_steps_seconds": 30,
+                }
+            ],
             flows=[
                 {"slug": "sf-prompt-injection", "edge_cases": [{"slug": "data-embedded-injection"}]},
                 {"id": "3a1d5e7c-9b2f-4a6d-8c31-5f7e9d0a2b4c", "happy_path": True},

@@ -29,6 +29,7 @@ __all__ = [
     "DataDebriefReportTrend",
     "DataDebriefReportTrendRow",
     "DataFlowSequenceRun",
+    "DataFlowSequenceRunCheck",
     "DataFlowSequenceRunCustomer",
     "DataFlowSequenceRunStep",
     "DataFlowSequenceSummary",
@@ -412,6 +413,26 @@ class DataDebrief(BaseModel):
     """
 
 
+class DataFlowSequenceRunCheck(BaseModel):
+    """How one check of the run went over one sequence run."""
+
+    failed_steps: List[int] = FieldInfo(alias="failedSteps")
+    """The steps the check graded and failed, from 1."""
+
+    metric_definition_id: str = FieldInfo(alias="metricDefinitionId")
+
+    metric_id: str = FieldInfo(alias="metricId")
+    """The check’s slug."""
+
+    name: str
+
+    passed: Optional[bool]
+    """
+    True when every step the check graded passed it, false when any failed. Null
+    when it graded no step, e.g. Memory Accuracy, which does not grade a first step.
+    """
+
+
 class DataFlowSequenceRunCustomer(BaseModel):
     """Who went through it. All null for a sequence with no customers listed."""
 
@@ -443,9 +464,18 @@ class DataFlowSequenceRunStep(BaseModel):
 
 
 class DataFlowSequenceRun(BaseModel):
-    """One customer going through one flow sequence."""
+    """
+    One customer going through one flow sequence, with how each check went over its
+    steps.
+    """
 
     id: str
+
+    checks: List[DataFlowSequenceRunCheck]
+    """
+    Every check of the run, over this sequence run's steps: each step read off its
+    latest attempt, a step that does not count left out.
+    """
 
     customer: DataFlowSequenceRunCustomer
     """Who went through it. All null for a sequence with no customers listed."""
@@ -1150,8 +1180,8 @@ class Data(BaseModel):
 
     flow_sequence_runs: List[DataFlowSequenceRun] = FieldInfo(alias="flowSequenceRuns")
     """
-    One entry per customer going through a flow sequence in this run. Empty for a
-    run without sequences.
+    One entry per customer going through a flow sequence in this run, with how each
+    check went over its steps. Empty for a run without sequences.
     """
 
     flow_sequence_summary: DataFlowSequenceSummary = FieldInfo(alias="flowSequenceSummary")
