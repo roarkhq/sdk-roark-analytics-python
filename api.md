@@ -180,16 +180,28 @@ Types:
 ```python
 from roark_analytics.types import (
     MetricCreateDefinitionResponse,
+    MetricCreatePronunciationListResponse,
+    MetricDeletePronunciationListResponse,
+    MetricGetPronunciationListResponse,
     MetricListDefinitionsResponse,
+    MetricListPronunciationListsResponse,
+    MetricReplacePronunciationListEntriesResponse,
     MetricUpdateDefinitionResponse,
+    MetricUpdatePronunciationListResponse,
 )
 ```
 
 Methods:
 
 - <code title="post /v1/metric/definitions">client.metric.<a href="./src/roark_analytics/resources/metric.py">create_definition</a>(\*\*<a href="src/roark_analytics/types/metric_create_definition_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_create_definition_response.py">MetricCreateDefinitionResponse</a></code>
+- <code title="post /v1/metric/pronunciation-lists">client.metric.<a href="./src/roark_analytics/resources/metric.py">create_pronunciation_list</a>(\*\*<a href="src/roark_analytics/types/metric_create_pronunciation_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_create_pronunciation_list_response.py">MetricCreatePronunciationListResponse</a></code>
+- <code title="delete /v1/metric/pronunciation-lists/{listId}">client.metric.<a href="./src/roark_analytics/resources/metric.py">delete_pronunciation_list</a>(list_id) -> <a href="./src/roark_analytics/types/metric_delete_pronunciation_list_response.py">MetricDeletePronunciationListResponse</a></code>
+- <code title="get /v1/metric/pronunciation-lists/{listId}">client.metric.<a href="./src/roark_analytics/resources/metric.py">get_pronunciation_list</a>(list_id) -> <a href="./src/roark_analytics/types/metric_get_pronunciation_list_response.py">MetricGetPronunciationListResponse</a></code>
 - <code title="get /v1/metric/definitions">client.metric.<a href="./src/roark_analytics/resources/metric.py">list_definitions</a>(\*\*<a href="src/roark_analytics/types/metric_list_definitions_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_list_definitions_response.py">MetricListDefinitionsResponse</a></code>
+- <code title="get /v1/metric/pronunciation-lists">client.metric.<a href="./src/roark_analytics/resources/metric.py">list_pronunciation_lists</a>(\*\*<a href="src/roark_analytics/types/metric_list_pronunciation_lists_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_list_pronunciation_lists_response.py">MetricListPronunciationListsResponse</a></code>
+- <code title="put /v1/metric/pronunciation-lists/{listId}/entries">client.metric.<a href="./src/roark_analytics/resources/metric.py">replace_pronunciation_list_entries</a>(list_id, \*\*<a href="src/roark_analytics/types/metric_replace_pronunciation_list_entries_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_replace_pronunciation_list_entries_response.py">MetricReplacePronunciationListEntriesResponse</a></code>
 - <code title="put /v1/metric/definitions/{idOrSlug}">client.metric.<a href="./src/roark_analytics/resources/metric.py">update_definition</a>(id_or_slug, \*\*<a href="src/roark_analytics/types/metric_update_definition_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_update_definition_response.py">MetricUpdateDefinitionResponse</a></code>
+- <code title="put /v1/metric/pronunciation-lists/{listId}">client.metric.<a href="./src/roark_analytics/resources/metric.py">update_pronunciation_list</a>(list_id, \*\*<a href="src/roark_analytics/types/metric_update_pronunciation_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_update_pronunciation_list_response.py">MetricUpdatePronunciationListResponse</a></code>
 
 # MetricPolicy
 
@@ -222,6 +234,7 @@ from roark_analytics.types import (
     MetricCollectionJobCreateResponse,
     MetricCollectionJobListResponse,
     MetricCollectionJobCancelResponse,
+    MetricCollectionJobEstimateResponse,
     MetricCollectionJobGetByIDResponse,
 )
 ```
@@ -231,6 +244,7 @@ Methods:
 - <code title="post /v1/metric/collection-jobs">client.metric_collection_job.<a href="./src/roark_analytics/resources/metric_collection_job.py">create</a>(\*\*<a href="src/roark_analytics/types/metric_collection_job_create_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_collection_job_create_response.py">MetricCollectionJobCreateResponse</a></code>
 - <code title="get /v1/metric/collection-jobs">client.metric_collection_job.<a href="./src/roark_analytics/resources/metric_collection_job.py">list</a>(\*\*<a href="src/roark_analytics/types/metric_collection_job_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_collection_job_list_response.py">MetricCollectionJobListResponse</a></code>
 - <code title="post /v1/metric/collection-jobs/{jobId}/cancel">client.metric_collection_job.<a href="./src/roark_analytics/resources/metric_collection_job.py">cancel</a>(job_id) -> <a href="./src/roark_analytics/types/metric_collection_job_cancel_response.py">MetricCollectionJobCancelResponse</a></code>
+- <code title="post /v1/metric/collection-jobs/estimate">client.metric_collection_job.<a href="./src/roark_analytics/resources/metric_collection_job.py">estimate</a>(\*\*<a href="src/roark_analytics/types/metric_collection_job_estimate_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_collection_job_estimate_response.py">MetricCollectionJobEstimateResponse</a></code>
 - <code title="get /v1/metric/collection-jobs/{jobId}">client.metric_collection_job.<a href="./src/roark_analytics/resources/metric_collection_job.py">get_by_id</a>(job_id) -> <a href="./src/roark_analytics/types/metric_collection_job_get_by_id_response.py">MetricCollectionJobGetByIDResponse</a></code>
 
 # MetricVariant

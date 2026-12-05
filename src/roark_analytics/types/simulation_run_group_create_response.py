@@ -10,9 +10,10 @@ from .._models import BaseModel
 __all__ = [
     "SimulationRunGroupCreateResponse",
     "Data",
+    "DataHistory",
+    "DataHistoryAggregate",
     "DataLatestReport",
     "DataLatestReportDocument",
-    "DataLatestReportDocumentAggregate",
     "DataLatestReportDocumentExecutiveSummary",
     "DataLatestReportDocumentHeadline",
     "DataLatestReportDocumentHeadlineStatTile",
@@ -25,10 +26,11 @@ __all__ = [
     "DataLatestReportDocumentScorecard",
     "DataLatestReportDocumentWentWell",
     "DataRun",
+    "DataRunAggregate",
 ]
 
 
-class DataLatestReportDocumentAggregate(BaseModel):
+class DataHistoryAggregate(BaseModel):
     average_label: Optional[str] = FieldInfo(alias="averageLabel")
 
     evaluated_count: int = FieldInfo(alias="evaluatedCount")
@@ -41,7 +43,22 @@ class DataLatestReportDocumentAggregate(BaseModel):
 
     is_core: Optional[Literal[True]] = FieldInfo(alias="isCore", default=None)
 
+    metric_definition_id: Optional[str] = FieldInfo(alias="metricDefinitionId", default=None)
+
     non_zero_count: Optional[int] = FieldInfo(alias="nonZeroCount", default=None)
+
+    participant_role: Optional[Literal["AGENT", "CUSTOMER"]] = FieldInfo(alias="participantRole", default=None)
+
+
+class DataHistory(BaseModel):
+    aggregates: List[DataHistoryAggregate]
+    """That run's metric figures, from its latest ready group report."""
+
+    created_at: str = FieldInfo(alias="createdAt")
+    """ISO 8601"""
+
+    simulation_run_group_id: str = FieldInfo(alias="simulationRunGroupId")
+    """A run of the same saved group."""
 
 
 class DataLatestReportDocumentExecutiveSummary(BaseModel):
@@ -217,7 +234,7 @@ class DataLatestReportDocument(BaseModel):
     AI-written around those facts.
     """
 
-    aggregates: List[DataLatestReportDocumentAggregate]
+    aggregates: List[DataHistoryAggregate]
 
     executive_summary: List[DataLatestReportDocumentExecutiveSummary] = FieldInfo(alias="executiveSummary")
 
@@ -269,6 +286,18 @@ class DataLatestReport(BaseModel):
     """
 
 
+class DataRunAggregate(BaseModel):
+    """
+    One run's metric figures from its latest ready run summary: each metric's
+    average, median, 95th percentile and how many values it rests on, labelled in
+    the metric's unit.
+    """
+
+    aggregates: List[DataHistoryAggregate]
+
+    simulation_run_plan_job_id: str = FieldInfo(alias="simulationRunPlanJobId")
+
+
 class DataRun(BaseModel):
     """One run in the group, in group order."""
 
@@ -314,10 +343,23 @@ class Data(BaseModel):
     created_at: str = FieldInfo(alias="createdAt")
     """ISO 8601"""
 
+    history: List[DataHistory]
+    """
+    The saved group's runs up to and including this one (the latest 10), oldest to
+    newest, each with its latest ready report's metric figures, so a metric can be
+    compared across reruns. Empty for a group no saved group started.
+    """
+
     latest_report: Optional[DataLatestReport] = FieldInfo(alias="latestReport")
     """The latest group report in any status. Null when none has been requested."""
 
     name: str
+
+    run_aggregates: List[DataRunAggregate] = FieldInfo(alias="runAggregates")
+    """
+    Each run's metric figures, for the runs with a ready run summary, so a metric
+    can be compared run by run. A run with no ready summary is absent.
+    """
 
     run_count: int = FieldInfo(alias="runCount")
 

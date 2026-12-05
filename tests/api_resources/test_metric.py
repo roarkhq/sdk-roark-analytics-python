@@ -13,6 +13,12 @@ from roark_analytics.types import (
     MetricListDefinitionsResponse,
     MetricCreateDefinitionResponse,
     MetricUpdateDefinitionResponse,
+    MetricGetPronunciationListResponse,
+    MetricListPronunciationListsResponse,
+    MetricCreatePronunciationListResponse,
+    MetricDeletePronunciationListResponse,
+    MetricUpdatePronunciationListResponse,
+    MetricReplacePronunciationListEntriesResponse,
 )
 
 base_url = os.environ.get("TEST_API_BASE_URL", "http://127.0.0.1:4010")
@@ -321,6 +327,126 @@ class TestMetric:
         assert cast(Any, response.is_closed) is True
 
     @parametrize
+    def test_method_create_pronunciation_list(self, client: Roark) -> None:
+        metric = client.metric.create_pronunciation_list(
+            language="en-US",
+            name="Brand names",
+        )
+        assert_matches_type(MetricCreatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    def test_method_create_pronunciation_list_with_all_params(self, client: Roark) -> None:
+        metric = client.metric.create_pronunciation_list(
+            language="en-US",
+            name="Brand names",
+            description="x",
+            entries=[{"word": "Roark", "pronunciations": [{"ipa": "ɹɔːɹk"}]}],
+        )
+        assert_matches_type(MetricCreatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    def test_raw_response_create_pronunciation_list(self, client: Roark) -> None:
+        response = client.metric.with_raw_response.create_pronunciation_list(
+            language="en-US",
+            name="Brand names",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = response.parse()
+        assert_matches_type(MetricCreatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    def test_streaming_response_create_pronunciation_list(self, client: Roark) -> None:
+        with client.metric.with_streaming_response.create_pronunciation_list(
+            language="en-US",
+            name="Brand names",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = response.parse()
+            assert_matches_type(MetricCreatePronunciationListResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    def test_method_delete_pronunciation_list(self, client: Roark) -> None:
+        metric = client.metric.delete_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(MetricDeletePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    def test_raw_response_delete_pronunciation_list(self, client: Roark) -> None:
+        response = client.metric.with_raw_response.delete_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = response.parse()
+        assert_matches_type(MetricDeletePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    def test_streaming_response_delete_pronunciation_list(self, client: Roark) -> None:
+        with client.metric.with_streaming_response.delete_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = response.parse()
+            assert_matches_type(MetricDeletePronunciationListResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    def test_path_params_delete_pronunciation_list(self, client: Roark) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `list_id` but received ''"):
+            client.metric.with_raw_response.delete_pronunciation_list(
+                "",
+            )
+
+    @parametrize
+    def test_method_get_pronunciation_list(self, client: Roark) -> None:
+        metric = client.metric.get_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(MetricGetPronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    def test_raw_response_get_pronunciation_list(self, client: Roark) -> None:
+        response = client.metric.with_raw_response.get_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = response.parse()
+        assert_matches_type(MetricGetPronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    def test_streaming_response_get_pronunciation_list(self, client: Roark) -> None:
+        with client.metric.with_streaming_response.get_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = response.parse()
+            assert_matches_type(MetricGetPronunciationListResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    def test_path_params_get_pronunciation_list(self, client: Roark) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `list_id` but received ''"):
+            client.metric.with_raw_response.get_pronunciation_list(
+                "",
+            )
+
+    @parametrize
     def test_method_list_definitions(self, client: Roark) -> None:
         metric = client.metric.list_definitions()
         assert_matches_type(MetricListDefinitionsResponse, metric, path=["response"])
@@ -354,6 +480,83 @@ class TestMetric:
         assert cast(Any, response.is_closed) is True
 
     @parametrize
+    def test_method_list_pronunciation_lists(self, client: Roark) -> None:
+        metric = client.metric.list_pronunciation_lists()
+        assert_matches_type(MetricListPronunciationListsResponse, metric, path=["response"])
+
+    @parametrize
+    def test_method_list_pronunciation_lists_with_all_params(self, client: Roark) -> None:
+        metric = client.metric.list_pronunciation_lists(
+            after="after",
+            language="xx",
+            limit=1,
+            search_text="x",
+        )
+        assert_matches_type(MetricListPronunciationListsResponse, metric, path=["response"])
+
+    @parametrize
+    def test_raw_response_list_pronunciation_lists(self, client: Roark) -> None:
+        response = client.metric.with_raw_response.list_pronunciation_lists()
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = response.parse()
+        assert_matches_type(MetricListPronunciationListsResponse, metric, path=["response"])
+
+    @parametrize
+    def test_streaming_response_list_pronunciation_lists(self, client: Roark) -> None:
+        with client.metric.with_streaming_response.list_pronunciation_lists() as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = response.parse()
+            assert_matches_type(MetricListPronunciationListsResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    def test_method_replace_pronunciation_list_entries(self, client: Roark) -> None:
+        metric = client.metric.replace_pronunciation_list_entries(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            entries=[{"word": "Roark"}],
+        )
+        assert_matches_type(MetricReplacePronunciationListEntriesResponse, metric, path=["response"])
+
+    @parametrize
+    def test_raw_response_replace_pronunciation_list_entries(self, client: Roark) -> None:
+        response = client.metric.with_raw_response.replace_pronunciation_list_entries(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            entries=[{"word": "Roark"}],
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = response.parse()
+        assert_matches_type(MetricReplacePronunciationListEntriesResponse, metric, path=["response"])
+
+    @parametrize
+    def test_streaming_response_replace_pronunciation_list_entries(self, client: Roark) -> None:
+        with client.metric.with_streaming_response.replace_pronunciation_list_entries(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            entries=[{"word": "Roark"}],
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = response.parse()
+            assert_matches_type(MetricReplacePronunciationListEntriesResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    def test_path_params_replace_pronunciation_list_entries(self, client: Roark) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `list_id` but received ''"):
+            client.metric.with_raw_response.replace_pronunciation_list_entries(
+                list_id="",
+                entries=[{"word": "Roark"}],
+            )
+
+    @parametrize
     def test_method_update_definition(self, client: Roark) -> None:
         metric = client.metric.update_definition(
             id_or_slug="idOrSlug",
@@ -385,6 +588,7 @@ class TestMetric:
             max_classifications=1,
             metric_id="metricId",
             name="x",
+            operator="LESS_THAN_OR_EQUALS",
             organization_id="organizationId",
             output_type="outputType",
             participant_role="participantRole",
@@ -412,6 +616,7 @@ class TestMetric:
             ],
             supported_contexts=["CALL"],
             supports_multiple_variants="supportsMultipleVariants",
+            threshold_value="8000",
             tool_definition_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
         )
         assert_matches_type(MetricUpdateDefinitionResponse, metric, path=["response"])
@@ -445,6 +650,53 @@ class TestMetric:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id_or_slug` but received ''"):
             client.metric.with_raw_response.update_definition(
                 id_or_slug="",
+            )
+
+    @parametrize
+    def test_method_update_pronunciation_list(self, client: Roark) -> None:
+        metric = client.metric.update_pronunciation_list(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(MetricUpdatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    def test_method_update_pronunciation_list_with_all_params(self, client: Roark) -> None:
+        metric = client.metric.update_pronunciation_list(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            description="x",
+            name="x",
+        )
+        assert_matches_type(MetricUpdatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    def test_raw_response_update_pronunciation_list(self, client: Roark) -> None:
+        response = client.metric.with_raw_response.update_pronunciation_list(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = response.parse()
+        assert_matches_type(MetricUpdatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    def test_streaming_response_update_pronunciation_list(self, client: Roark) -> None:
+        with client.metric.with_streaming_response.update_pronunciation_list(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = response.parse()
+            assert_matches_type(MetricUpdatePronunciationListResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    def test_path_params_update_pronunciation_list(self, client: Roark) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `list_id` but received ''"):
+            client.metric.with_raw_response.update_pronunciation_list(
+                list_id="",
             )
 
 
@@ -753,6 +1005,126 @@ class TestAsyncMetric:
         assert cast(Any, response.is_closed) is True
 
     @parametrize
+    async def test_method_create_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        metric = await async_client.metric.create_pronunciation_list(
+            language="en-US",
+            name="Brand names",
+        )
+        assert_matches_type(MetricCreatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_method_create_pronunciation_list_with_all_params(self, async_client: AsyncRoark) -> None:
+        metric = await async_client.metric.create_pronunciation_list(
+            language="en-US",
+            name="Brand names",
+            description="x",
+            entries=[{"word": "Roark", "pronunciations": [{"ipa": "ɹɔːɹk"}]}],
+        )
+        assert_matches_type(MetricCreatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_raw_response_create_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        response = await async_client.metric.with_raw_response.create_pronunciation_list(
+            language="en-US",
+            name="Brand names",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = await response.parse()
+        assert_matches_type(MetricCreatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_streaming_response_create_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        async with async_client.metric.with_streaming_response.create_pronunciation_list(
+            language="en-US",
+            name="Brand names",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = await response.parse()
+            assert_matches_type(MetricCreatePronunciationListResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    async def test_method_delete_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        metric = await async_client.metric.delete_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(MetricDeletePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_raw_response_delete_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        response = await async_client.metric.with_raw_response.delete_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = await response.parse()
+        assert_matches_type(MetricDeletePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_streaming_response_delete_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        async with async_client.metric.with_streaming_response.delete_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = await response.parse()
+            assert_matches_type(MetricDeletePronunciationListResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    async def test_path_params_delete_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `list_id` but received ''"):
+            await async_client.metric.with_raw_response.delete_pronunciation_list(
+                "",
+            )
+
+    @parametrize
+    async def test_method_get_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        metric = await async_client.metric.get_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(MetricGetPronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_raw_response_get_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        response = await async_client.metric.with_raw_response.get_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = await response.parse()
+        assert_matches_type(MetricGetPronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_streaming_response_get_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        async with async_client.metric.with_streaming_response.get_pronunciation_list(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = await response.parse()
+            assert_matches_type(MetricGetPronunciationListResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    async def test_path_params_get_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `list_id` but received ''"):
+            await async_client.metric.with_raw_response.get_pronunciation_list(
+                "",
+            )
+
+    @parametrize
     async def test_method_list_definitions(self, async_client: AsyncRoark) -> None:
         metric = await async_client.metric.list_definitions()
         assert_matches_type(MetricListDefinitionsResponse, metric, path=["response"])
@@ -786,6 +1158,83 @@ class TestAsyncMetric:
         assert cast(Any, response.is_closed) is True
 
     @parametrize
+    async def test_method_list_pronunciation_lists(self, async_client: AsyncRoark) -> None:
+        metric = await async_client.metric.list_pronunciation_lists()
+        assert_matches_type(MetricListPronunciationListsResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_method_list_pronunciation_lists_with_all_params(self, async_client: AsyncRoark) -> None:
+        metric = await async_client.metric.list_pronunciation_lists(
+            after="after",
+            language="xx",
+            limit=1,
+            search_text="x",
+        )
+        assert_matches_type(MetricListPronunciationListsResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_raw_response_list_pronunciation_lists(self, async_client: AsyncRoark) -> None:
+        response = await async_client.metric.with_raw_response.list_pronunciation_lists()
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = await response.parse()
+        assert_matches_type(MetricListPronunciationListsResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_streaming_response_list_pronunciation_lists(self, async_client: AsyncRoark) -> None:
+        async with async_client.metric.with_streaming_response.list_pronunciation_lists() as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = await response.parse()
+            assert_matches_type(MetricListPronunciationListsResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    async def test_method_replace_pronunciation_list_entries(self, async_client: AsyncRoark) -> None:
+        metric = await async_client.metric.replace_pronunciation_list_entries(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            entries=[{"word": "Roark"}],
+        )
+        assert_matches_type(MetricReplacePronunciationListEntriesResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_raw_response_replace_pronunciation_list_entries(self, async_client: AsyncRoark) -> None:
+        response = await async_client.metric.with_raw_response.replace_pronunciation_list_entries(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            entries=[{"word": "Roark"}],
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = await response.parse()
+        assert_matches_type(MetricReplacePronunciationListEntriesResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_streaming_response_replace_pronunciation_list_entries(self, async_client: AsyncRoark) -> None:
+        async with async_client.metric.with_streaming_response.replace_pronunciation_list_entries(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            entries=[{"word": "Roark"}],
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = await response.parse()
+            assert_matches_type(MetricReplacePronunciationListEntriesResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    async def test_path_params_replace_pronunciation_list_entries(self, async_client: AsyncRoark) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `list_id` but received ''"):
+            await async_client.metric.with_raw_response.replace_pronunciation_list_entries(
+                list_id="",
+                entries=[{"word": "Roark"}],
+            )
+
+    @parametrize
     async def test_method_update_definition(self, async_client: AsyncRoark) -> None:
         metric = await async_client.metric.update_definition(
             id_or_slug="idOrSlug",
@@ -817,6 +1266,7 @@ class TestAsyncMetric:
             max_classifications=1,
             metric_id="metricId",
             name="x",
+            operator="LESS_THAN_OR_EQUALS",
             organization_id="organizationId",
             output_type="outputType",
             participant_role="participantRole",
@@ -844,6 +1294,7 @@ class TestAsyncMetric:
             ],
             supported_contexts=["CALL"],
             supports_multiple_variants="supportsMultipleVariants",
+            threshold_value="8000",
             tool_definition_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
         )
         assert_matches_type(MetricUpdateDefinitionResponse, metric, path=["response"])
@@ -877,4 +1328,51 @@ class TestAsyncMetric:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `id_or_slug` but received ''"):
             await async_client.metric.with_raw_response.update_definition(
                 id_or_slug="",
+            )
+
+    @parametrize
+    async def test_method_update_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        metric = await async_client.metric.update_pronunciation_list(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(MetricUpdatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_method_update_pronunciation_list_with_all_params(self, async_client: AsyncRoark) -> None:
+        metric = await async_client.metric.update_pronunciation_list(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            description="x",
+            name="x",
+        )
+        assert_matches_type(MetricUpdatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_raw_response_update_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        response = await async_client.metric.with_raw_response.update_pronunciation_list(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        metric = await response.parse()
+        assert_matches_type(MetricUpdatePronunciationListResponse, metric, path=["response"])
+
+    @parametrize
+    async def test_streaming_response_update_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        async with async_client.metric.with_streaming_response.update_pronunciation_list(
+            list_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            metric = await response.parse()
+            assert_matches_type(MetricUpdatePronunciationListResponse, metric, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    async def test_path_params_update_pronunciation_list(self, async_client: AsyncRoark) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `list_id` but received ''"):
+            await async_client.metric.with_raw_response.update_pronunciation_list(
+                list_id="",
             )

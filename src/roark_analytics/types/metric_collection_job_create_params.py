@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Iterable
-from typing_extensions import Required, Annotated, TypedDict
+from typing_extensions import Literal, Required, Annotated, TypedDict
 
 from .._types import SequenceNotStr
 from .._utils import PropertyInfo
@@ -43,4 +43,14 @@ class MetricCollectionJobCreateParams(TypedDict, total=False):
     default. A metric the policy runs at its default runs at its default here too.
     The policy's conditions are not applied: the listed conversations are scored as
     given. Use it to re-score past conversations after changing a policy's settings.
+    """
+
+    source_values: Annotated[Literal["STORED", "MEASURE"], PropertyInfo(alias="sourceValues")]
+    """
+    Where thresholds get the figures they compare. `MEASURE` (default) measures
+    their source metrics again in the job. `STORED` compares the figures already
+    stored for each conversation with the threshold's current limit and measures
+    nothing, so it costs nothing: use it after changing a limit. `STORED` takes
+    thresholds (and other metrics derived from another metric) only; a conversation
+    with no stored figure is skipped.
     """

@@ -14,6 +14,7 @@ __all__ = [
     "DataConditionCondition",
     "DataMetric",
     "DataMetricSetting",
+    "DataMetricSettingPronunciation",
 ]
 
 
@@ -21,7 +22,9 @@ class DataConditionCondition(BaseModel):
     condition_key: str = FieldInfo(alias="conditionKey")
     """
     Key to match against. For AGENT: the agent ID. For CALL_SOURCE: the source name.
-    For CALL_PROPERTY: the property key.
+    For CALL_PROPERTY: the property key. For CALL_DIRECTION: INBOUND or OUTBOUND.
+    For CALL_ENDED_STATUS: the ended status, such as CUSTOMER_ENDED_CALL or
+    VOICE_MAIL_REACHED. Not used for CALL_DURATION (send an empty string).
     """
 
     condition_operator: Optional[
@@ -36,20 +39,48 @@ class DataConditionCondition(BaseModel):
             "LESS_THAN_OR_EQUALS",
         ]
     ] = FieldInfo(alias="conditionOperator")
-    """Comparison operator. Required for CALL_PROPERTY conditions."""
+    """
+    Comparison operator. Required for CALL_PROPERTY and CALL_DURATION conditions.
+    CALL_DURATION takes GREATER_THAN, LESS_THAN, GREATER_THAN_OR_EQUALS or
+    LESS_THAN_OR_EQUALS.
+    """
 
-    condition_type: Literal["AGENT", "CALL_SOURCE", "CALL_PROPERTY", "INTEGRATION"] = FieldInfo(alias="conditionType")
+    condition_type: Literal[
+        "AGENT", "CALL_SOURCE", "CALL_PROPERTY", "INTEGRATION", "CALL_DURATION", "CALL_DIRECTION", "CALL_ENDED_STATUS"
+    ] = FieldInfo(alias="conditionType")
     """
     Type of condition: AGENT (match by agent ID), CALL_SOURCE (match by source e.g.
-    VAPI, RETELL), CALL_PROPERTY (match by call property key/value)
+    VAPI, RETELL), CALL_PROPERTY (match by call property key/value), INTEGRATION
+    (match by integration ID), CALL_DURATION (match by how long the call lasted),
+    CALL_DIRECTION (match INBOUND or OUTBOUND calls), CALL_ENDED_STATUS (match by
+    how the call ended). CALL_DURATION, CALL_DIRECTION and CALL_ENDED_STATUS apply
+    to call policies only.
     """
 
     condition_value: Optional[str] = FieldInfo(alias="conditionValue")
-    """Value to compare against. Required for CALL_PROPERTY conditions."""
+    """
+    Value to compare against. Required for CALL_PROPERTY and CALL_DURATION
+    conditions. For CALL_DURATION, the call length in milliseconds, such as "120000"
+    for 2 minutes.
+    """
 
 
 class DataCondition(BaseModel):
     conditions: List[DataConditionCondition]
+
+
+class DataMetricSettingPronunciation(BaseModel):
+    list_id: str = FieldInfo(alias="listId")
+    """
+    The pronunciation list to score the agent against: one of yours, or one of
+    Roark's.
+    """
+
+    strictness: Literal["STRICT", "NORMAL", "LENIENT"]
+    """
+    How close the spoken pronunciation has to be to one of the list's
+    pronunciations: STRICT, NORMAL (the default) or LENIENT.
+    """
 
 
 class DataMetricSetting(BaseModel):
@@ -58,8 +89,9 @@ class DataMetricSetting(BaseModel):
     one depends on the metric: verifiedProperties for Property Verification,
     excludedPhrases for voice consistency, voicemailScript for voicemail,
     screeningBrief for call screening, toolDefinitionIds for tool invocation,
-    knowledgeBaseDocumentIds for knowledge grounding. A field the metric doesn't
-    take is rejected with a 400.
+    knowledgeBaseDocumentIds for knowledge grounding, pronunciation for
+    pronunciation metrics (required for them). A field the metric doesn't take is
+    rejected with a 400.
     """
 
     excluded_phrases: Optional[List[str]] = FieldInfo(alias="excludedPhrases", default=None)
@@ -73,6 +105,8 @@ class DataMetricSetting(BaseModel):
     Knowledge grounding metrics: the knowledge base documents to ground against, in
     priority order. Empty or omitted uses every knowledge base in the project.
     """
+
+    pronunciation: Optional[DataMetricSettingPronunciation] = None
 
     screening_brief: Optional[str] = FieldInfo(alias="screeningBrief", default=None)
     """

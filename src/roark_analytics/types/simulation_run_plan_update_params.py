@@ -20,6 +20,8 @@ __all__ = [
     "FlowSequenceStep",
     "FlowSequenceStepEdgeCase",
     "Metric",
+    "MetricSetting",
+    "MetricSettingPronunciation",
     "Notification",
     "NotificationEmail",
     "NotificationSlack",
@@ -155,6 +157,13 @@ class FlowEdgeCaseUnionMember1(TypedDict, total=False):
     id: str
     """The edge case to run."""
 
+    persona_id: Annotated[Optional[str], PropertyInfo(alias="personaId")]
+    """
+    Alias of `personaOverrideId`, accepted for compatibility. Use
+    `personaOverrideId` for new integrations. Sending both with different values is
+    rejected.
+    """
+
     persona_override_id: Annotated[Optional[str], PropertyInfo(alias="personaOverrideId")]
     """Run this one as that persona instead of its own."""
 
@@ -228,6 +237,13 @@ class Flow(TypedDict, total=False):
     property named twice is rejected.
     """
 
+    persona_id: Annotated[Optional[str], PropertyInfo(alias="personaId")]
+    """
+    Alias of `personaOverrideId`, accepted for compatibility. Use
+    `personaOverrideId` for new integrations. Sending both with different values is
+    rejected.
+    """
+
     persona_override_id: Annotated[Optional[str], PropertyInfo(alias="personaOverrideId")]
     """Runs everything this attachment resolves as that persona instead of its own."""
 
@@ -240,6 +256,29 @@ class Flow(TypedDict, total=False):
 
     variables: Dict[str, str]
     """Values for everything it resolves."""
+
+
+class MetricSettingPronunciation(TypedDict, total=False):
+    list_id: Required[Annotated[str, PropertyInfo(alias="listId")]]
+    """
+    The pronunciation list to score the agent against: one of yours, or one of
+    Roark's.
+    """
+
+    strictness: Required[Literal["STRICT", "NORMAL", "LENIENT"]]
+    """
+    How close the spoken pronunciation has to be to one of the list's
+    pronunciations: STRICT, NORMAL (the default) or LENIENT.
+    """
+
+
+class MetricSetting(TypedDict, total=False):
+    """
+    Per-metric settings on a plan. A field the metric does not take is rejected with
+    a 400.
+    """
+
+    pronunciation: MetricSettingPronunciation
 
 
 class Metric(TypedDict, total=False):
@@ -270,6 +309,13 @@ class Metric(TypedDict, total=False):
     Applied to this check alone and never pooled: silence duration at 40 and word
     count at 80 means the run fails unless 40% of sims clear silence AND 80% clear
     word count. Omit or `null` for the 80% default.
+    """
+
+    settings: Optional[MetricSetting]
+    """
+    Optional. The metric's setting on this plan. Today only pronunciation metrics
+    take one, and they need it: `pronunciation` names the list to score against.
+    Null means none, so a plan read back from GET can be sent straight to PUT.
     """
 
     slug: str
