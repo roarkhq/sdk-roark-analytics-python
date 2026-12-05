@@ -324,6 +324,9 @@ from .metric_collection_job_cancel_response import (
 from .metric_collection_job_create_response import (
     MetricCollectionJobCreateResponse as MetricCollectionJobCreateResponse,
 )
+from .metric_collection_job_estimate_params import (
+    MetricCollectionJobEstimateParams as MetricCollectionJobEstimateParams,
+)
 from .simulation_persona_get_by_id_response import SimulationPersonaGetByIDResponse as SimulationPersonaGetByIDResponse
 from .simulation_phone_number_list_response import (
     SimulationPhoneNumberListResponse as SimulationPhoneNumberListResponse,
@@ -355,6 +358,12 @@ from .customer_flow_edge_case_promote_params import (
 )
 from .customer_flow_update_happy_path_params import (
     CustomerFlowUpdateHappyPathParams as CustomerFlowUpdateHappyPathParams,
+)
+from .metric_get_pronunciation_list_response import (
+    MetricGetPronunciationListResponse as MetricGetPronunciationListResponse,
+)
+from .metric_list_pronunciation_lists_params import (
+    MetricListPronunciationListsParams as MetricListPronunciationListsParams,
 )
 from .simulation_environment_create_response import (
     SimulationEnvironmentCreateResponse as SimulationEnvironmentCreateResponse,
@@ -395,6 +404,15 @@ from .http_request_definition_create_response import (
 )
 from .http_request_definition_update_response import (
     HTTPRequestDefinitionUpdateResponse as HTTPRequestDefinitionUpdateResponse,
+)
+from .metric_collection_job_estimate_response import (
+    MetricCollectionJobEstimateResponse as MetricCollectionJobEstimateResponse,
+)
+from .metric_create_pronunciation_list_params import (
+    MetricCreatePronunciationListParams as MetricCreatePronunciationListParams,
+)
+from .metric_update_pronunciation_list_params import (
+    MetricUpdatePronunciationListParams as MetricUpdatePronunciationListParams,
 )
 from .simulation_run_group_get_by_id_response import (
     SimulationRunGroupGetByIDResponse as SimulationRunGroupGetByIDResponse,
@@ -441,6 +459,9 @@ from .customer_flow_update_happy_path_response import (
 from .metric_collection_job_get_by_id_response import (
     MetricCollectionJobGetByIDResponse as MetricCollectionJobGetByIDResponse,
 )
+from .metric_list_pronunciation_lists_response import (
+    MetricListPronunciationListsResponse as MetricListPronunciationListsResponse,
+)
 from .simulation_run_plan_job_rescore_response import (
     SimulationRunPlanJobRescoreResponse as SimulationRunPlanJobRescoreResponse,
 )
@@ -452,6 +473,15 @@ from .agent_connection_create_backfill_response import (
 )
 from .calendar_connection_list_targets_response import (
     CalendarConnectionListTargetsResponse as CalendarConnectionListTargetsResponse,
+)
+from .metric_create_pronunciation_list_response import (
+    MetricCreatePronunciationListResponse as MetricCreatePronunciationListResponse,
+)
+from .metric_delete_pronunciation_list_response import (
+    MetricDeletePronunciationListResponse as MetricDeletePronunciationListResponse,
+)
+from .metric_update_pronunciation_list_response import (
+    MetricUpdatePronunciationListResponse as MetricUpdatePronunciationListResponse,
 )
 from .simulation_environment_get_by_id_response import (
     SimulationEnvironmentGetByIDResponse as SimulationEnvironmentGetByIDResponse,
@@ -534,6 +564,12 @@ from .simulation_run_group_regenerate_report_response import (
 from .simulation_run_plan_job_create_debrief_response import (
     SimulationRunPlanJobCreateDebriefResponse as SimulationRunPlanJobCreateDebriefResponse,
 )
+from .metric_replace_pronunciation_list_entries_params import (
+    MetricReplacePronunciationListEntriesParams as MetricReplacePronunciationListEntriesParams,
+)
 from .calendar_connection_start_calendly_oauth_response import (
     CalendarConnectionStartCalendlyOauthResponse as CalendarConnectionStartCalendlyOauthResponse,
+)
+from .metric_replace_pronunciation_list_entries_response import (
+    MetricReplacePronunciationListEntriesResponse as MetricReplacePronunciationListEntriesResponse,
 )

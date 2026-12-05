@@ -235,6 +235,7 @@ class ScriptedCustomerFlowEdgeCasePersonaOverride(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -333,6 +334,9 @@ class ScriptedCustomerFlowEdgeCasePersonaOverride(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -384,6 +388,9 @@ class ScriptedCustomerFlowEdgeCasePersonaOverride(BaseModel):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """
@@ -651,6 +658,7 @@ class ImprovCustomerFlowEdgeCaseHandoffPersona(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -749,6 +757,9 @@ class ImprovCustomerFlowEdgeCaseHandoffPersona(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -800,6 +811,9 @@ class ImprovCustomerFlowEdgeCaseHandoffPersona(BaseModel):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """

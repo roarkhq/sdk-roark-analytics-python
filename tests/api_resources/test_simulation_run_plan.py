@@ -94,6 +94,7 @@ class TestSimulationRunPlan:
                         {"property": "ACCENT", "value": "IN"},
                         {"property": "BACKGROUND_NOISE", "value": "TRAIN"},
                     ],
+                    "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "persona_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "slug": "sf-prompt-injection",
                     "variables": {"customer_name": "John Doe", "appointment_date": "2024-02-15"},
@@ -110,6 +111,9 @@ class TestSimulationRunPlan:
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "settings": {
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
+                    },
                     "slug": "x",
                 }
             ],
@@ -329,6 +333,7 @@ class TestSimulationRunPlan:
                         {"property": "ACCENT", "value": "IN"},
                         {"property": "BACKGROUND_NOISE", "value": "TRAIN"},
                     ],
+                    "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "persona_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "slug": "sf-prompt-injection",
                     "variables": {"customer_name": "John Doe", "appointment_date": "2024-02-15"},
@@ -347,6 +352,9 @@ class TestSimulationRunPlan:
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "settings": {
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
+                    },
                     "slug": "x",
                 }
             ],
@@ -587,6 +595,7 @@ class TestAsyncSimulationRunPlan:
                         {"property": "ACCENT", "value": "IN"},
                         {"property": "BACKGROUND_NOISE", "value": "TRAIN"},
                     ],
+                    "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "persona_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "slug": "sf-prompt-injection",
                     "variables": {"customer_name": "John Doe", "appointment_date": "2024-02-15"},
@@ -603,6 +612,9 @@ class TestAsyncSimulationRunPlan:
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "settings": {
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
+                    },
                     "slug": "x",
                 }
             ],
@@ -822,6 +834,7 @@ class TestAsyncSimulationRunPlan:
                         {"property": "ACCENT", "value": "IN"},
                         {"property": "BACKGROUND_NOISE", "value": "TRAIN"},
                     ],
+                    "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "persona_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "slug": "sf-prompt-injection",
                     "variables": {"customer_name": "John Doe", "appointment_date": "2024-02-15"},
@@ -840,6 +853,9 @@ class TestAsyncSimulationRunPlan:
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "settings": {
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
+                    },
                     "slug": "x",
                 }
             ],

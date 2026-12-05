@@ -148,6 +148,18 @@ class MetricUpdateDefinitionParams(TypedDict, total=False):
     name: str
     """New name (only for metrics whose name is editable)"""
 
+    operator: Literal[
+        "GREATER_THAN", "GREATER_THAN_OR_EQUALS", "LESS_THAN", "LESS_THAN_OR_EQUALS", "EQUALS", "NOT_EQUALS"
+    ]
+    """
+    New comparison (THRESHOLD only). Changes the threshold everywhere it is used:
+    every collector, run plan, flow and alert on it grades against the new rule from
+    now on. Values already recorded stay as they are. A threshold name that was
+    generated from its rule is rewritten; a name you gave it is kept. Refused with
+    403 for a Roark threshold or one managed in config as code, and 409 when another
+    threshold in the project already has the new rule.
+    """
+
     organization_id: Annotated[object, PropertyInfo(alias="organizationId")]
 
     output_type: Annotated[object, PropertyInfo(alias="outputType")]
@@ -185,6 +197,12 @@ class MetricUpdateDefinitionParams(TypedDict, total=False):
     """
 
     supports_multiple_variants: Annotated[object, PropertyInfo(alias="supportsMultipleVariants")]
+
+    threshold_value: Annotated[str, PropertyInfo(alias="thresholdValue")]
+    """
+    New limit (THRESHOLD only), in the source metric's storage unit, as in
+    `threshold.thresholdValue`. Omit `operator` to keep the current comparison.
+    """
 
     tool_definition_ids: Annotated[SequenceNotStr[str], PropertyInfo(alias="toolDefinitionIds")]
     """

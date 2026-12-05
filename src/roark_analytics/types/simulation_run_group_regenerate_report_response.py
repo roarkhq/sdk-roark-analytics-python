@@ -39,7 +39,11 @@ class DataDocumentAggregate(BaseModel):
 
     is_core: Optional[Literal[True]] = FieldInfo(alias="isCore", default=None)
 
+    metric_definition_id: Optional[str] = FieldInfo(alias="metricDefinitionId", default=None)
+
     non_zero_count: Optional[int] = FieldInfo(alias="nonZeroCount", default=None)
+
+    participant_role: Optional[Literal["AGENT", "CUSTOMER"]] = FieldInfo(alias="participantRole", default=None)
 
 
 class DataDocumentExecutiveSummary(BaseModel):

@@ -22,6 +22,8 @@ __all__ = [
     "DataRunPlanFlowSequenceStepEdgeCase",
     "DataRunPlanJob",
     "DataRunPlanMetric",
+    "DataRunPlanMetricSetting",
+    "DataRunPlanMetricSettingPronunciation",
     "DataRunPlanNotification",
     "DataRunPlanNotificationEmail",
     "DataRunPlanNotificationSlack",
@@ -93,6 +95,13 @@ class DataRunPlanFlowSequence(BaseModel):
 class DataRunPlanFlowEdgeCaseUnionMember1(BaseModel):
     id: Optional[str] = None
     """The edge case to run."""
+
+    persona_id: Optional[str] = FieldInfo(alias="personaId", default=None)
+    """
+    Alias of `personaOverrideId`, accepted for compatibility. Use
+    `personaOverrideId` for new integrations. Sending both with different values is
+    rejected.
+    """
 
     persona_override_id: Optional[str] = FieldInfo(alias="personaOverrideId", default=None)
     """Run this one as that persona instead of its own."""
@@ -167,6 +176,13 @@ class DataRunPlanFlow(BaseModel):
     property named twice is rejected.
     """
 
+    persona_id: Optional[str] = FieldInfo(alias="personaId", default=None)
+    """
+    Alias of `personaOverrideId`, accepted for compatibility. Use
+    `personaOverrideId` for new integrations. Sending both with different values is
+    rejected.
+    """
+
     persona_override_id: Optional[str] = FieldInfo(alias="personaOverrideId", default=None)
     """Runs everything this attachment resolves as that persona instead of its own."""
 
@@ -179,6 +195,29 @@ class DataRunPlanFlow(BaseModel):
 
     variables: Optional[Dict[str, str]] = None
     """Values for everything it resolves."""
+
+
+class DataRunPlanMetricSettingPronunciation(BaseModel):
+    list_id: str = FieldInfo(alias="listId")
+    """
+    The pronunciation list to score the agent against: one of yours, or one of
+    Roark's.
+    """
+
+    strictness: Literal["STRICT", "NORMAL", "LENIENT"]
+    """
+    How close the spoken pronunciation has to be to one of the list's
+    pronunciations: STRICT, NORMAL (the default) or LENIENT.
+    """
+
+
+class DataRunPlanMetricSetting(BaseModel):
+    """
+    Per-metric settings on a plan. A field the metric does not take is rejected with
+    a 400.
+    """
+
+    pronunciation: Optional[DataRunPlanMetricSettingPronunciation] = None
 
 
 class DataRunPlanMetric(BaseModel):
@@ -194,6 +233,12 @@ class DataRunPlanMetric(BaseModel):
     """
     THE BAR. The share of the run's simulations (0-100) that must pass this check.
     `null` means the 80% default.
+    """
+
+    settings: Optional[DataRunPlanMetricSetting]
+    """
+    The metric's setting on this plan, such as a pronunciation metric's list. Null
+    when it has none.
     """
 
 

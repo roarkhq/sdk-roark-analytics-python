@@ -200,6 +200,7 @@ class DataPersona(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -298,6 +299,9 @@ class DataPersona(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -349,6 +353,9 @@ class DataPersona(BaseModel):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """
