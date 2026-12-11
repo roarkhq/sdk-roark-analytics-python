@@ -11,7 +11,11 @@ __all__ = [
     "SimulationRunGroupRegenerateReportResponse",
     "Data",
     "DataDocument",
+    "DataDocumentAcknowledged",
     "DataDocumentAggregate",
+    "DataDocumentAutoOptimization",
+    "DataDocumentAutoOptimizationNotReproduced",
+    "DataDocumentAutoOptimizationRound",
     "DataDocumentExecutiveSummary",
     "DataDocumentHeadline",
     "DataDocumentHeadlineStatTile",
@@ -19,6 +23,8 @@ __all__ = [
     "DataDocumentIssueCall",
     "DataDocumentIssueEvidence",
     "DataDocumentIssueSourceTheme",
+    "DataDocumentQuestion",
+    "DataDocumentQuestionSourceQuestion",
     "DataDocumentRecommendation",
     "DataDocumentRun",
     "DataDocumentScorecard",
@@ -39,7 +45,11 @@ class DataDocumentAggregate(BaseModel):
 
     is_core: Optional[Literal[True]] = FieldInfo(alias="isCore", default=None)
 
+    metric_definition_id: Optional[str] = FieldInfo(alias="metricDefinitionId", default=None)
+
     non_zero_count: Optional[int] = FieldInfo(alias="nonZeroCount", default=None)
+
+    participant_role: Optional[Literal["AGENT", "CUSTOMER"]] = FieldInfo(alias="participantRole", default=None)
 
 
 class DataDocumentExecutiveSummary(BaseModel):
@@ -109,6 +119,8 @@ class DataDocumentIssueSourceTheme(BaseModel):
 
     slug: str
 
+    issue_id: Optional[str] = FieldInfo(alias="issueId", default=None)
+
 
 class DataDocumentIssue(BaseModel):
     affected_call_count: int = FieldInfo(alias="affectedCallCount")
@@ -134,6 +146,10 @@ class DataDocumentIssue(BaseModel):
     source_themes: List[DataDocumentIssueSourceTheme] = FieldInfo(alias="sourceThemes")
 
     title: str
+
+    missed_by_metrics: Optional[List[str]] = FieldInfo(alias="missedByMetrics", default=None)
+
+    source: Optional[Literal["CHECK", "REVIEW"]] = None
 
 
 class DataDocumentRecommendation(BaseModel):
@@ -198,11 +214,113 @@ class DataDocumentScorecard(BaseModel):
 
     run_count: int = FieldInfo(alias="runCount")
 
+    metric_definition_id: Optional[str] = FieldInfo(alias="metricDefinitionId", default=None)
+
 
 class DataDocumentWentWell(BaseModel):
     body: str
 
     evidence: List[DataDocumentIssueEvidence]
+
+    title: str
+
+
+class DataDocumentAcknowledged(BaseModel):
+    affected_call_count: int = FieldInfo(alias="affectedCallCount")
+
+    issue_id: str = FieldInfo(alias="issueId")
+
+    source_themes: List[DataDocumentIssueSourceTheme] = FieldInfo(alias="sourceThemes")
+
+    title: str
+
+
+class DataDocumentAutoOptimizationNotReproduced(BaseModel):
+    affected_call_count: int = FieldInfo(alias="affectedCallCount")
+
+    body: str
+
+    calls: List[DataDocumentIssueCall]
+
+    check_names: List[str] = FieldInfo(alias="checkNames")
+
+    evidence: List[DataDocumentIssueEvidence]
+
+    not_seen_in_round: int = FieldInfo(alias="notSeenInRound")
+
+    order: int
+
+    root_cause_channel: Optional[
+        Literal["PROMPT", "VOICE_CONFIG", "STT", "SPEECH_MODEL", "LLM_MODEL", "INFRA", "EXTERNAL"]
+    ] = FieldInfo(alias="rootCauseChannel")
+
+    run_labels: List[str] = FieldInfo(alias="runLabels")
+
+    seen_in_rounds: List[int] = FieldInfo(alias="seenInRounds")
+
+    severity: Literal["HIGH", "MEDIUM", "LOW"]
+
+    source_themes: List[DataDocumentIssueSourceTheme] = FieldInfo(alias="sourceThemes")
+
+    title: str
+
+    missed_by_metrics: Optional[List[str]] = FieldInfo(alias="missedByMetrics", default=None)
+
+    source: Optional[Literal["CHECK", "REVIEW"]] = None
+
+
+class DataDocumentAutoOptimizationRound(BaseModel):
+    aim: str
+
+    conversation_count: Optional[int] = FieldInfo(alias="conversationCount")
+
+    number: int
+
+    passed_conversation_count: Optional[int] = FieldInfo(alias="passedConversationCount")
+
+    simulation_run_plan_job_id: str = FieldInfo(alias="simulationRunPlanJobId")
+
+
+class DataDocumentAutoOptimization(BaseModel):
+    end_line: Optional[str] = FieldInfo(alias="endLine")
+
+    max_rounds: int = FieldInfo(alias="maxRounds")
+
+    not_reproduced: List[DataDocumentAutoOptimizationNotReproduced] = FieldInfo(alias="notReproduced")
+
+    rounds: List[DataDocumentAutoOptimizationRound]
+
+    simulation_auto_optimization_id: str = FieldInfo(alias="simulationAutoOptimizationId")
+
+    spend_cap_usd_micros: int = FieldInfo(alias="spendCapUsdMicros")
+
+    stopped: bool
+
+    spent_usd_micros: Optional[int] = FieldInfo(alias="spentUsdMicros", default=None)
+
+
+class DataDocumentQuestionSourceQuestion(BaseModel):
+    simulation_run_plan_job_id: str = FieldInfo(alias="simulationRunPlanJobId")
+
+    slug: str
+
+
+class DataDocumentQuestion(BaseModel):
+    affected_call_count: int = FieldInfo(alias="affectedCallCount")
+
+    body: str
+
+    calls: List[DataDocumentIssueCall]
+
+    impact: Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+
+    order: int
+
+    question: str
+
+    run_labels: List[str] = FieldInfo(alias="runLabels")
+
+    source_questions: List[DataDocumentQuestionSourceQuestion] = FieldInfo(alias="sourceQuestions")
 
     title: str
 
@@ -242,6 +360,12 @@ class DataDocument(BaseModel):
     version: Literal[1]
 
     went_well: List[DataDocumentWentWell] = FieldInfo(alias="wentWell")
+
+    acknowledged: Optional[List[DataDocumentAcknowledged]] = None
+
+    auto_optimization: Optional[DataDocumentAutoOptimization] = FieldInfo(alias="autoOptimization", default=None)
+
+    questions: Optional[List[DataDocumentQuestion]] = None
 
 
 class Data(BaseModel):

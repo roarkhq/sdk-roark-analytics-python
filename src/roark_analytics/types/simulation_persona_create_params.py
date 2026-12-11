@@ -37,6 +37,7 @@ class SimulationPersonaCreateParams(TypedDict, total=False):
             "TR",
             "PT",
             "IL",
+            "VN",
         ]
     ]
     """
@@ -69,6 +70,9 @@ class SimulationPersonaCreateParams(TypedDict, total=False):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ]
     """Primary language ISO 639-1 code for the persona"""
@@ -216,6 +220,9 @@ class SimulationPersonaCreateParams(TypedDict, total=False):
                 "HE",
                 "GU",
                 "MR",
+                "TA",
+                "TE",
+                "VI",
             ]
         ],
         PropertyInfo(alias="understoodLanguages"),

@@ -24,8 +24,10 @@ __all__ = [
     "AlertThresholdTrigger",
     "CollectorConfig",
     "CollectorConfigFilter",
-    "CollectorConfigFilterCondition",
+    "CollectorConfigFilterConditionUnionMember0",
+    "CollectorConfigFilterConditionUnionMember1",
     "CollectorMetricConfig",
+    "CollectorMetricConfigPronunciation",
     "DashboardConfig",
     "DashboardConfigFilter",
     "DashboardConfigTimeRangeUnionMember0",
@@ -49,6 +51,9 @@ __all__ = [
     "PersonaConfig",
     "ProjectConfig",
     "ProjectConfigMember",
+    "PronunciationListConfig",
+    "PronunciationListConfigEntryUnionMember1",
+    "PronunciationListConfigEntryUnionMember1Pronunciation",
     "QaSimulationPlanConfig",
     "QaSimulationPlanConfigQuestion",
     "ScriptedFlowConfig",
@@ -100,6 +105,7 @@ class AgentConfigLlm(BaseModel):
 
     provider: Literal[
         "OPENAI",
+        "AZURE",
         "ANTHROPIC",
         "GOOGLE",
         "XAI",
@@ -117,7 +123,9 @@ class AgentConfigLlm(BaseModel):
 class AgentConfigStt(BaseModel):
     model: str
 
-    provider: Literal["DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST"]
+    provider: Literal[
+        "DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST", "AIRCAPS"
+    ]
 
 
 class AgentConfigTt(BaseModel):
@@ -222,6 +230,7 @@ class PersonaConfig(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
 
     gender: Literal["MALE", "FEMALE"]
@@ -249,6 +258,9 @@ class PersonaConfig(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
 
     name: str
@@ -350,6 +362,9 @@ class PersonaConfig(BaseModel):
                 "HE",
                 "GU",
                 "MR",
+                "TA",
+                "TE",
+                "VI",
             ]
         ]
     ] = FieldInfo(alias="understoodLanguages", default=None)
@@ -463,10 +478,18 @@ class ScriptedFlowConfig(BaseModel):
     title: Optional[str] = None
 
 
+class CollectorMetricConfigPronunciation(BaseModel):
+    list: str
+
+    strictness: Optional[Literal["STRICT", "NORMAL", "LENIENT"]] = None
+
+
 class CollectorMetricConfig(BaseModel):
     metric: str
 
     excluded_phrases: Optional[List[str]] = FieldInfo(alias="excludedPhrases", default=None)
+
+    pronunciation: Optional[CollectorMetricConfigPronunciation] = None
 
     screening_brief: Optional[str] = FieldInfo(alias="screeningBrief", default=None)
 
@@ -475,10 +498,10 @@ class CollectorMetricConfig(BaseModel):
     voicemail_script: Optional[str] = FieldInfo(alias="voicemailScript", default=None)
 
 
-class CollectorConfigFilterCondition(BaseModel):
+class CollectorConfigFilterConditionUnionMember0(BaseModel):
     key: str
 
-    type: Literal["AGENT", "CALL_SOURCE", "CALL_PROPERTY", "INTEGRATION"]
+    type: Literal["AGENT", "CALL_SOURCE", "CALL_PROPERTY", "INTEGRATION", "CALL_DIRECTION", "CALL_ENDED_STATUS"]
 
     operator: Optional[
         Literal[
@@ -496,8 +519,16 @@ class CollectorConfigFilterCondition(BaseModel):
     value: Optional[str] = None
 
 
+class CollectorConfigFilterConditionUnionMember1(BaseModel):
+    operator: Literal["GREATER_THAN", "LESS_THAN", "GREATER_THAN_OR_EQUALS", "LESS_THAN_OR_EQUALS"]
+
+    type: Literal["CALL_DURATION"]
+
+    value: str
+
+
 class CollectorConfigFilter(BaseModel):
-    conditions: List[CollectorConfigFilterCondition]
+    conditions: List[Union[CollectorConfigFilterConditionUnionMember0, CollectorConfigFilterConditionUnionMember1]]
 
 
 class CollectorConfig(BaseModel):
@@ -654,6 +685,8 @@ class SimulationPlanMetricConfig(BaseModel):
     metric: str
 
     min_pass_rate: Optional[float] = FieldInfo(alias="minPassRate", default=None)
+
+    pronunciation: Optional[CollectorMetricConfigPronunciation] = None
 
 
 class SimulationPlanConfigFlowSequenceStep(BaseModel):
@@ -835,6 +868,8 @@ class SimulationPlanConfig(BaseModel):
 
     max_concurrent_jobs: Optional[int] = FieldInfo(alias="maxConcurrentJobs", default=None)
 
+    max_invalidated_retries: Optional[int] = FieldInfo(alias="maxInvalidatedRetries", default=None)
+
     max_no_response_retries: Optional[int] = FieldInfo(alias="maxNoResponseRetries", default=None)
 
     no_response_retry_backoff_seconds: Optional[int] = FieldInfo(alias="noResponseRetryBackoffSeconds", default=None)
@@ -909,6 +944,8 @@ class QaSimulationPlanConfig(BaseModel):
     iterations: Optional[int] = None
 
     max_concurrent_jobs: Optional[int] = FieldInfo(alias="maxConcurrentJobs", default=None)
+
+    max_invalidated_retries: Optional[int] = FieldInfo(alias="maxInvalidatedRetries", default=None)
 
     max_no_response_retries: Optional[int] = FieldInfo(alias="maxNoResponseRetries", default=None)
 
@@ -985,6 +1022,8 @@ class AlertThresholdTrigger(BaseModel):
     min_sample_size: Optional[int] = FieldInfo(alias="minSampleSize", default=None)
 
     operator: Optional[Literal["GT", "GTE", "LT", "LTE"]] = None
+
+    resolve_when: Optional[Literal["CHECKS_PASS", "NO_FAILURES_FOR"]] = FieldInfo(alias="resolveWhen", default=None)
 
     scope: Optional[Literal["ALL", "LIVE", "SIMULATED"]] = None
 
@@ -1361,6 +1400,30 @@ class LiveReportConfig(BaseModel):
     timezone: Optional[str] = None
 
 
+class PronunciationListConfigEntryUnionMember1Pronunciation(BaseModel):
+    ipa: str
+
+
+class PronunciationListConfigEntryUnionMember1(BaseModel):
+    word: str
+
+    pronunciations: Optional[List[PronunciationListConfigEntryUnionMember1Pronunciation]] = None
+
+
+class PronunciationListConfig(BaseModel):
+    kind: Literal["pronunciationList"]
+
+    language: str
+
+    name: str
+
+    description: Optional[str] = None
+
+    display_name: Optional[str] = FieldInfo(alias="displayName", default=None)
+
+    entries: Optional[List[Union[str, PronunciationListConfigEntryUnionMember1]]] = None
+
+
 class ProjectConfigMember(BaseModel):
     email: str
 
@@ -1415,6 +1478,7 @@ class ProjectConfig(BaseModel):
                 ToolConfig,
                 DashboardConfig,
                 LiveReportConfig,
+                PronunciationListConfig,
             ]
         ]
     ] = None
@@ -1440,6 +1504,7 @@ class Bundle(BaseModel):
                 ToolConfig,
                 DashboardConfig,
                 LiveReportConfig,
+                PronunciationListConfig,
             ],
             ProjectConfig,
         ]

@@ -21,3 +21,10 @@ class AgentEndpointUpdateParams(TypedDict, total=False):
 
     outbound_dial_type: Annotated[Literal["NONE", "HTTP_REQUEST"], PropertyInfo(alias="outboundDialType")]
     """Outbound dial type: NONE or HTTP_REQUEST"""
+
+    value: str
+    """
+    A new phone number in E.164 format (e.g., +12345678900). Changing the number
+    replaces the endpoint: the response has a new id, saved simulation run plans
+    move to it, and past conversations stay on the old endpoint.
+    """
