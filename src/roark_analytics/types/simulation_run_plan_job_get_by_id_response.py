@@ -43,14 +43,14 @@ __all__ = [
 class DataAttemptSummary(BaseModel):
     """
     The run’s simulations against its test cases. Differs from a plain job count
-    only when the plan retries simulations your agent never spoke on.
+    only when the run retried invalidated simulations.
     """
 
     attempt_count: int = FieldInfo(alias="attemptCount")
     """Every simulation placed, retries included. Each is a separate, billed call."""
 
     retry_count: int = FieldInfo(alias="retryCount")
-    """Simulations placed as a retry of one your agent never spoke on."""
+    """Simulations placed as a retry of an earlier attempt that was invalidated."""
 
     silent_attempt_count: int = FieldInfo(alias="silentAttemptCount")
     """Simulations your agent never spoke on, including the ones a retry replaced."""
@@ -168,8 +168,8 @@ class DataFlowSequenceSummary(BaseModel):
 
 class DataPendingRetry(BaseModel):
     """
-    A retry of a simulation your agent never spoke on, waiting out its backoff
-    before it dials.
+    A retry of an invalidated simulation, waiting to dial. One whose agent never
+    spoke waits out the plan’s `noResponseRetryBackoffSeconds` first.
     """
 
     attempt_number: int = FieldInfo(alias="attemptNumber")
@@ -178,7 +178,7 @@ class DataPendingRetry(BaseModel):
     max_attempts: int = FieldInfo(alias="maxAttempts")
     """
     The most attempts a test case can get on this run: the plan’s
-    `maxNoResponseRetries` plus 1.
+    `maxInvalidatedRetries` plus 1.
     """
 
     scheduled_at: Optional[str] = FieldInfo(alias="scheduledAt")
@@ -262,14 +262,13 @@ class DataSimulationJobFlowSequence(BaseModel):
 
 class DataSimulationJobInvalidation(BaseModel):
     """
-    Present when the run was invalidated: the call ended before a step its flow
-    requires for a valid run, or a strict flow went off script at a step whose
-    policy invalidates the run. It keeps its transcript and recording, but nothing
-    scored it and it is excluded from every run total.
+    Present when the simulation was invalidated: its result does not count. `reason`
+    says why. It keeps its transcript and recording, but nothing scores it and it is
+    left out of every run total.
     """
 
     invalidated_at: str = FieldInfo(alias="invalidatedAt")
-    """When the run was invalidated."""
+    """When the simulation was invalidated."""
 
     reason: Literal[
         "SCRIPT_DIVERGED",
@@ -277,16 +276,20 @@ class DataSimulationJobInvalidation(BaseModel):
         "REQUIRED_STAGE_INCOMPLETE",
         "CALLER_NEVER_TOOK_OVER",
         "AGENT_NEVER_SPOKE",
+        "ROARK_ISSUE",
     ]
     """
-    Why the result does not count. `SCRIPT_DIVERGED`: a strict flow went off script
-    at a step whose off-script policy is HANG_UP_INVALIDATE.
+    Why the simulation was invalidated. `SCRIPT_DIVERGED`: a strict flow went off
+    script at a step whose off-script policy is HANG_UP_INVALIDATE.
     `REQUIRED_STAGE_INCOMPLETE`: the call ended before it got through a stage its
-    flow requires. `CALLER_NEVER_TOOK_OVER`: the call opened on the persona of a
-    preceding flow, which never handed the phone to the persona under test, so none
-    of that persona's properties were exercised. `AGENT_NEVER_SPOKE`: your agent
-    answered and never said a word (it hung up within seconds, or the line stayed
-    silent until our caller gave up), so there was nothing to grade.
+    flow requires. `AGENT_NEVER_SPOKE`: your agent answered and never said a word
+    (it hung up within seconds, or the line stayed silent until the simulated caller
+    gave up), so there was nothing to grade. `ROARK_ISSUE`: something on Roark’s
+    side (our simulated caller, its speech recognition or our platform) affected the
+    call. Not counted against your agent. Not charged on current billing plans.
+    `CALLER_NEVER_TOOK_OVER`: the flow’s opening persona never handed the phone to
+    the persona under test, an issue on Roark’s side. Not charged on current billing
+    plans.
     """
 
     detail: Optional[str] = None
@@ -321,6 +324,7 @@ class DataSimulationJobPersona(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -419,6 +423,9 @@ class DataSimulationJobPersona(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -470,6 +477,9 @@ class DataSimulationJobPersona(BaseModel):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """
@@ -520,8 +530,8 @@ class DataSimulationJob(BaseModel):
     attempt_number: int = FieldInfo(alias="attemptNumber")
     """
     This simulation’s place among its test case’s attempts: 1 for the first, 2 for
-    the first retry. Above 1 only when the plan retries simulations your agent never
-    spoke on.
+    the first retry. Above 1 only when an earlier attempt was retried: your agent
+    never spoke on it, or it was invalidated for an issue on Roark’s side.
     """
 
     background_noise: DataSimulationJobBackgroundNoise = FieldInfo(alias="backgroundNoise")
@@ -540,8 +550,8 @@ class DataSimulationJob(BaseModel):
 
     invalidation: Optional[DataSimulationJobInvalidation]
     """
-    Present when the result does not count (a strict flow went off script and its
-    policy invalidated the run); null otherwise.
+    Present when the simulation was invalidated, so its result does not count
+    (`reason` says why); null otherwise.
     """
 
     persona: DataSimulationJobPersona
@@ -563,8 +573,8 @@ class DataSimulationJob(BaseModel):
 
     retry_of_simulation_job_id: Optional[str] = FieldInfo(alias="retryOfSimulationJobId")
     """
-    The simulation this one retries, because your agent never spoke on it. Null on a
-    test case’s first attempt.
+    The simulation this one retries: one your agent never spoke on, or one
+    invalidated for an issue on Roark’s side. Null on a test case’s first attempt.
     """
 
     scenario: DataSimulationJobScenario
@@ -588,8 +598,9 @@ class DataSimulationJob(BaseModel):
         "RETRY_SCHEDULED",
     ]
     """
-    Job status. `RETRY_SCHEDULED` is a retry of a simulation your agent never spoke
-    on, waiting out the plan’s `noResponseRetryBackoffSeconds` before it dials.
+    Job status. `RETRY_SCHEDULED` is the retry of an invalidated simulation, waiting
+    to dial (for the plan’s `noResponseRetryBackoffSeconds` when your agent never
+    spoke on the simulation it retries).
     """
 
     call_id: Optional[str] = FieldInfo(alias="callId", default=None)
@@ -1002,8 +1013,8 @@ class DataVerdictFailureUnionMember2(BaseModel):
     silent_attempts: Optional[int] = FieldInfo(alias="silentAttempts", default=None)
     """
     Every simulation your agent never spoke on, including the ones a retry replaced.
-    Above `neverSpokeCalls` only when the plan retries silent simulations
-    (`maxNoResponseRetries`).
+    Above `neverSpokeCalls` only when the plan retries invalidated simulations
+    (`maxInvalidatedRetries`).
     """
 
 
@@ -1090,7 +1101,7 @@ class Data(BaseModel):
     attempt_summary: DataAttemptSummary = FieldInfo(alias="attemptSummary")
     """
     The run’s simulations against its test cases. Differs from a plain job count
-    only when the plan retries simulations your agent never spoke on.
+    only when the run retried invalidated simulations.
     """
 
     created_at: str = FieldInfo(alias="createdAt")
@@ -1117,8 +1128,8 @@ class Data(BaseModel):
 
     simulation_jobs: List[DataSimulationJob] = FieldInfo(alias="simulationJobs")
     """
-    List of simulation jobs (calls) in this run plan job, every attempt included: a
-    simulation your agent never spoke on stays listed after a retry replaces it.
+    List of simulation jobs (calls) in this run plan job, every attempt included: an
+    attempt a retry replaced stays listed.
     """
 
     simulation_run_plan_id: str = FieldInfo(alias="simulationRunPlanId")

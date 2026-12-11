@@ -20,6 +20,8 @@ __all__ = [
     "DataFlowSequenceStep",
     "DataFlowSequenceStepEdgeCase",
     "DataMetric",
+    "DataMetricSetting",
+    "DataMetricSettingPronunciation",
     "DataNotification",
     "DataNotificationEmail",
     "DataNotificationSlack",
@@ -92,6 +94,13 @@ class DataFlowSequence(BaseModel):
 class DataFlowEdgeCaseUnionMember1(BaseModel):
     id: Optional[str] = None
     """The edge case to run."""
+
+    persona_id: Optional[str] = FieldInfo(alias="personaId", default=None)
+    """
+    Alias of `personaOverrideId`, accepted for compatibility. Use
+    `personaOverrideId` for new integrations. Sending both with different values is
+    rejected.
+    """
 
     persona_override_id: Optional[str] = FieldInfo(alias="personaOverrideId", default=None)
     """Run this one as that persona instead of its own."""
@@ -166,6 +175,13 @@ class DataFlow(BaseModel):
     property named twice is rejected.
     """
 
+    persona_id: Optional[str] = FieldInfo(alias="personaId", default=None)
+    """
+    Alias of `personaOverrideId`, accepted for compatibility. Use
+    `personaOverrideId` for new integrations. Sending both with different values is
+    rejected.
+    """
+
     persona_override_id: Optional[str] = FieldInfo(alias="personaOverrideId", default=None)
     """Runs everything this attachment resolves as that persona instead of its own."""
 
@@ -178,6 +194,29 @@ class DataFlow(BaseModel):
 
     variables: Optional[Dict[str, str]] = None
     """Values for everything it resolves."""
+
+
+class DataMetricSettingPronunciation(BaseModel):
+    list_id: str = FieldInfo(alias="listId")
+    """
+    The pronunciation list to score the agent against: one of yours, or one of
+    Roark's.
+    """
+
+    strictness: Literal["STRICT", "NORMAL", "LENIENT"]
+    """
+    How close the spoken pronunciation has to be to one of the list's
+    pronunciations: STRICT, NORMAL (the default) or LENIENT.
+    """
+
+
+class DataMetricSetting(BaseModel):
+    """
+    Per-metric settings on a plan. A field the metric does not take is rejected with
+    a 400.
+    """
+
+    pronunciation: Optional[DataMetricSettingPronunciation] = None
 
 
 class DataMetric(BaseModel):
@@ -193,6 +232,12 @@ class DataMetric(BaseModel):
     """
     THE BAR. The share of the run's simulations (0-100) that must pass this check.
     `null` means the 80% default.
+    """
+
+    settings: Optional[DataMetricSetting]
+    """
+    The metric's setting on this plan, such as a pronunciation metric's list. Null
+    when it has none.
     """
 
 
@@ -353,17 +398,25 @@ class Data(BaseModel):
     max_concurrent_jobs: int = FieldInfo(alias="maxConcurrentJobs")
     """Maximum number of concurrent simulation jobs"""
 
+    max_invalidated_retries: int = FieldInfo(alias="maxInvalidatedRetries")
+    """
+    How many more times to run a test case when an attempt is invalidated (0-3). 0
+    turns retries off. An attempt is invalidated when it cannot be scored: your
+    agent never responded, a strict flow went off script at a step that invalidates
+    the call, the call ended before a stage its flow requires, or an issue on
+    Roark’s side affected it. Failed checks are never retried.
+    Each retry is a separate attempt, so a plan retrying N times can place up to N +
+    1 calls per test case. A retry is billed like any other attempt, except that
+    calls invalidated by an issue on Roark’s side are never charged. A retry after
+    your agent never responded waits `noResponseRetryBackoffSeconds`; any other
+    retry starts straight away. Every invalidated attempt stays on the run with its
+    own call, and the run settles once each test case has a final attempt. A flow
+    sequence step is retried only when your agent never responded: the sequence
+    decides a step as soon as its call ends.
+    """
+
     max_no_response_retries: int = FieldInfo(alias="maxNoResponseRetries")
-    """
-    How many more times to run a test case when the agent under test never responds:
-    it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-    off. Failed checks and failures on Roark’s side are never retried.
-    Each retry is a separate attempt, billed like any other, so a plan retrying N
-    times can place up to N + 1 calls per test case. Every silent attempt stays on
-    the run with its own call; the run settles once each test case has a final
-    attempt, and the agent never spoke verdict is judged on each test case’s last
-    attempt.
-    """
+    """Deprecated: the same value as `maxInvalidatedRetries`, which replaced it."""
 
     max_simulation_duration_seconds: int = FieldInfo(alias="maxSimulationDurationSeconds")
     """Maximum duration in seconds for each simulation"""
@@ -376,8 +429,9 @@ class Data(BaseModel):
 
     no_response_retry_backoff_seconds: int = FieldInfo(alias="noResponseRetryBackoffSeconds")
     """
-    Seconds a retry waits before it dials (30-600). Only used when
-    `maxNoResponseRetries` is above 0.
+    Seconds the retry of an attempt your agent never responded on waits before it
+    dials (30-600). Any other retry starts straight away. Only used when
+    `maxInvalidatedRetries` is above 0.
     """
 
     notifications: DataNotification

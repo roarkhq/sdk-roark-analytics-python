@@ -23,6 +23,8 @@ __all__ = [
     "RunSimulationFromConfigPlanFlowSequenceStep",
     "RunSimulationFromConfigPlanFlowSequenceStepEdgeCase",
     "RunSimulationFromConfigPlanMetric",
+    "RunSimulationFromConfigPlanMetricSetting",
+    "RunSimulationFromConfigPlanMetricSettingPronunciation",
     "RunSimulationFromConfigPlanScenario",
     "RunSimulationFromConfigVariableUnionMember1",
     "RunSimulationFromConfigVariableUnionMember2",
@@ -160,6 +162,13 @@ class RunSimulationFromConfigPlanFlowEdgeCaseUnionMember1(TypedDict, total=False
     id: str
     """The edge case to run."""
 
+    persona_id: Annotated[Optional[str], PropertyInfo(alias="personaId")]
+    """
+    Alias of `personaOverrideId`, accepted for compatibility. Use
+    `personaOverrideId` for new integrations. Sending both with different values is
+    rejected.
+    """
+
     persona_override_id: Annotated[Optional[str], PropertyInfo(alias="personaOverrideId")]
     """Run this one as that persona instead of its own."""
 
@@ -236,6 +245,13 @@ class RunSimulationFromConfigPlanFlow(TypedDict, total=False):
     property named twice is rejected.
     """
 
+    persona_id: Annotated[Optional[str], PropertyInfo(alias="personaId")]
+    """
+    Alias of `personaOverrideId`, accepted for compatibility. Use
+    `personaOverrideId` for new integrations. Sending both with different values is
+    rejected.
+    """
+
     persona_override_id: Annotated[Optional[str], PropertyInfo(alias="personaOverrideId")]
     """Runs everything this attachment resolves as that persona instead of its own."""
 
@@ -248,6 +264,29 @@ class RunSimulationFromConfigPlanFlow(TypedDict, total=False):
 
     variables: Dict[str, str]
     """Values for everything it resolves."""
+
+
+class RunSimulationFromConfigPlanMetricSettingPronunciation(TypedDict, total=False):
+    list_id: Required[Annotated[str, PropertyInfo(alias="listId")]]
+    """
+    The pronunciation list to score the agent against: one of yours, or one of
+    Roark's.
+    """
+
+    strictness: Required[Literal["STRICT", "NORMAL", "LENIENT"]]
+    """
+    How close the spoken pronunciation has to be to one of the list's
+    pronunciations: STRICT, NORMAL (the default) or LENIENT.
+    """
+
+
+class RunSimulationFromConfigPlanMetricSetting(TypedDict, total=False):
+    """
+    Per-metric settings on a plan. A field the metric does not take is rejected with
+    a 400.
+    """
+
+    pronunciation: RunSimulationFromConfigPlanMetricSettingPronunciation
 
 
 class RunSimulationFromConfigPlanMetric(TypedDict, total=False):
@@ -278,6 +317,13 @@ class RunSimulationFromConfigPlanMetric(TypedDict, total=False):
     Applied to this check alone and never pooled: silence duration at 40 and word
     count at 80 means the run fails unless 40% of sims clear silence AND 80% clear
     word count. Omit or `null` for the 80% default.
+    """
+
+    settings: Optional[RunSimulationFromConfigPlanMetricSetting]
+    """
+    Optional. The metric's setting on this plan. Today only pronunciation metrics
+    take one, and they need it: `pronunciation` names the list to score against.
+    Null means none, so a plan read back from GET can be sent straight to PUT.
     """
 
     slug: str
@@ -478,16 +524,30 @@ class RunSimulationFromConfigPlan(TypedDict, total=False):
     max_concurrent_jobs: Annotated[int, PropertyInfo(alias="maxConcurrentJobs")]
     """Maximum number of concurrent simulation jobs"""
 
+    max_invalidated_retries: Annotated[int, PropertyInfo(alias="maxInvalidatedRetries")]
+    """
+    How many more times to run a test case when an attempt is invalidated (0-3). 0
+    turns retries off. An attempt is invalidated when it cannot be scored: your
+    agent never responded, a strict flow went off script at a step that invalidates
+    the call, the call ended before a stage its flow requires, or an issue on
+    Roark’s side affected it. Failed checks are never retried.
+    Each retry is a separate attempt, so a plan retrying N times can place up to N +
+    1 calls per test case. A retry is billed like any other attempt, except that
+    calls invalidated by an issue on Roark’s side are never charged. A retry after
+    your agent never responded waits `noResponseRetryBackoffSeconds`; any other
+    retry starts straight away. Every invalidated attempt stays on the run with its
+    own call, and the run settles once each test case has a final attempt. A flow
+    sequence step is retried only when your agent never responded: the sequence
+    decides a step as soon as its call ends.
+    Defaults to 0.
+    """
+
     max_no_response_retries: Annotated[int, PropertyInfo(alias="maxNoResponseRetries")]
     """
-    How many more times to run a test case when the agent under test never responds:
-    it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-    off. Failed checks and failures on Roark’s side are never retried.
-    Each retry is a separate attempt, billed like any other, so a plan retrying N
-    times can place up to N + 1 calls per test case. Every silent attempt stays on
-    the run with its own call; the run settles once each test case has a final
-    attempt, and the agent never spoke verdict is judged on each test case’s last
-    attempt.
+    Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
+    attempt, not only those your agent never responded on. Still accepted (0-10) and
+    read as `maxInvalidatedRetries`, capped at 3; ignored when
+    `maxInvalidatedRetries` is given.
     """
 
     metrics: Iterable[RunSimulationFromConfigPlanMetric]
@@ -508,8 +568,9 @@ class RunSimulationFromConfigPlan(TypedDict, total=False):
 
     no_response_retry_backoff_seconds: Annotated[int, PropertyInfo(alias="noResponseRetryBackoffSeconds")]
     """
-    Seconds a retry waits before it dials (30-600). Only used when
-    `maxNoResponseRetries` is above 0.
+    Seconds the retry of an attempt your agent never responded on waits before it
+    dials (30-600). Any other retry starts straight away. Only used when
+    `maxInvalidatedRetries` is above 0.
     """
 
     personas: Iterable[RunSimulationFromConfigPlanAgentEndpoint]
@@ -712,6 +773,12 @@ class RunSimulationFromTemplate(TypedDict, total=False):
     seconds.
     """
 
+    code_switching: Annotated[bool, PropertyInfo(alias="codeSwitching")]
+    """
+    For `multilingual`: callers who mix each language with English, in place of
+    native speakers.
+    """
+
     comparison_baseline: Annotated[Optional[str], PropertyInfo(alias="comparisonBaseline")]
     """
     The sweep's reference value, shown first in the results. Defaults to the
@@ -801,19 +868,45 @@ class RunSimulationFromTemplate(TypedDict, total=False):
     iterations) to compare its values, and a lower count is refused with 400.
     """
 
+    knowledge_base_document_ids: Annotated[SequenceNotStr[str], PropertyInfo(alias="knowledgeBaseDocumentIds")]
+    """
+    For `knowledge-base-grounding`: the knowledge base documents to ground against.
+    Left out, the whole project knowledge base.
+    """
+
+    languages: SequenceNotStr[str]
+    """
+    For `multilingual`: the languages to test, as persona language codes. Every flow
+    runs once per language, placed by that language’s caller.
+    """
+
     max_concurrent_jobs: Annotated[int, PropertyInfo(alias="maxConcurrentJobs")]
     """Maximum number of concurrent simulation jobs"""
 
+    max_invalidated_retries: Annotated[int, PropertyInfo(alias="maxInvalidatedRetries")]
+    """
+    How many more times to run a test case when an attempt is invalidated (0-3). 0
+    turns retries off. An attempt is invalidated when it cannot be scored: your
+    agent never responded, a strict flow went off script at a step that invalidates
+    the call, the call ended before a stage its flow requires, or an issue on
+    Roark’s side affected it. Failed checks are never retried.
+    Each retry is a separate attempt, so a plan retrying N times can place up to N +
+    1 calls per test case. A retry is billed like any other attempt, except that
+    calls invalidated by an issue on Roark’s side are never charged. A retry after
+    your agent never responded waits `noResponseRetryBackoffSeconds`; any other
+    retry starts straight away. Every invalidated attempt stays on the run with its
+    own call, and the run settles once each test case has a final attempt. A flow
+    sequence step is retried only when your agent never responded: the sequence
+    decides a step as soon as its call ends.
+    Defaults to 0.
+    """
+
     max_no_response_retries: Annotated[int, PropertyInfo(alias="maxNoResponseRetries")]
     """
-    How many more times to run a test case when the agent under test never responds:
-    it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-    off. Failed checks and failures on Roark’s side are never retried.
-    Each retry is a separate attempt, billed like any other, so a plan retrying N
-    times can place up to N + 1 calls per test case. Every silent attempt stays on
-    the run with its own call; the run settles once each test case has a final
-    attempt, and the agent never spoke verdict is judged on each test case’s last
-    attempt.
+    Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
+    attempt, not only those your agent never responded on. Still accepted (0-10) and
+    read as `maxInvalidatedRetries`, capped at 3; ignored when
+    `maxInvalidatedRetries` is given.
     """
 
     max_simulation_duration_seconds: Annotated[int, PropertyInfo(alias="maxSimulationDurationSeconds")]
@@ -830,8 +923,9 @@ class RunSimulationFromTemplate(TypedDict, total=False):
 
     no_response_retry_backoff_seconds: Annotated[int, PropertyInfo(alias="noResponseRetryBackoffSeconds")]
     """
-    Seconds a retry waits before it dials (30-600). Only used when
-    `maxNoResponseRetries` is above 0.
+    Seconds the retry of an attempt your agent never responded on waits before it
+    dials (30-600). Any other retry starts straight away. Only used when
+    `maxInvalidatedRetries` is above 0.
     """
 
     persona_id: Annotated[str, PropertyInfo(alias="personaId")]
@@ -855,8 +949,20 @@ class RunSimulationFromTemplate(TypedDict, total=False):
     /v1/simulation/plan and re-runnable with `planId`. Requires `name`.
     """
 
+    screening_expected_responses: Annotated[str, PropertyInfo(alias="screeningExpectedResponses")]
+    """
+    For `call-screening`: what the agent should say when a screener asks who is
+    calling and why.
+    """
+
     silence_timeout_seconds: Annotated[int, PropertyInfo(alias="silenceTimeoutSeconds")]
     """Timeout in seconds for silence detection"""
+
+    tool_definition_ids: Annotated[SequenceNotStr[str], PropertyInfo(alias="toolDefinitionIds")]
+    """
+    For `tool-call-accuracy`: the tools to grade, by tool definition id. Left out,
+    every tool the agent has is graded.
+    """
 
     variables: Union[Dict[str, str], Iterable[RunSimulationFromConfigVariableUnionMember1]]
     """
@@ -866,6 +972,9 @@ class RunSimulationFromTemplate(TypedDict, total=False):
     The scenario-scoped form the other variants accept is not valid here: a template
     run is always flow-based, so there would be no scenario for it to reach.
     """
+
+    voicemail_expected_script: Annotated[str, PropertyInfo(alias="voicemailExpectedScript")]
+    """For `voicemail-testing`: the message the agent should leave."""
 
 
 SimulationRunParams: TypeAlias = Union[

@@ -19,19 +19,20 @@ class AutoPick(TypedDict, total=False):
     area_code: Annotated[str, PropertyInfo(alias="areaCode")]
     """
     Three-digit area code, or a toll-free prefix such as 800. When it has no
-    numbers, nearby ones are returned instead, flagged bestEffort.
+    numbers, nearby ones are returned instead, flagged bestEffort. Not accepted for
+    Malta.
     """
 
     contains: str
     """Digits or letters the number must contain (1 to 7, * matches any digit)"""
 
-    country: Literal["US", "CA"]
-    """ISO 3166-1 alpha-2 country of the number: US or CA"""
+    country: Literal["US", "CA", "MT"]
+    """ISO 3166-1 alpha-2 country of the number: US, CA or MT"""
 
     number_type: Annotated[Literal["LOCAL", "TOLL_FREE"], PropertyInfo(alias="numberType")]
     """
-    LOCAL for a number in an area code, TOLL_FREE for one from the shared US and
-    Canada toll-free pool
+    LOCAL for a number in an area code (any Maltese number), TOLL_FREE for one from
+    the shared US and Canada toll-free pool
     """
 
 
@@ -42,7 +43,7 @@ class PhoneNumberCreateParams(TypedDict, total=False):
     auto_pick: Annotated[AutoPick, PropertyInfo(alias="autoPick")]
     """Let Roark pick a matching number instead of naming one. Give this or e164."""
 
-    country: Literal["US", "CA"]
+    country: Literal["US", "CA", "MT"]
     """
     The country of the number given by e164 (default: US). An auto-picked number
     uses autoPick.country.

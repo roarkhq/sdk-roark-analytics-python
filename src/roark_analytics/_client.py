@@ -71,6 +71,7 @@ if TYPE_CHECKING:
         customer_flow_folder,
         simulation_run_group,
         metric_collection_job,
+        phone_number_end_user,
         simulation_audio_clip,
         simulation_environment,
         customer_flow_edge_case,
@@ -119,6 +120,7 @@ if TYPE_CHECKING:
     from .resources.customer_flow_folder import CustomerFlowFolderResource, AsyncCustomerFlowFolderResource
     from .resources.simulation_run_group import SimulationRunGroupResource, AsyncSimulationRunGroupResource
     from .resources.metric_collection_job import MetricCollectionJobResource, AsyncMetricCollectionJobResource
+    from .resources.phone_number_end_user import PhoneNumberEndUserResource, AsyncPhoneNumberEndUserResource
     from .resources.simulation_audio_clip import SimulationAudioClipResource, AsyncSimulationAudioClipResource
     from .resources.simulation_environment import SimulationEnvironmentResource, AsyncSimulationEnvironmentResource
     from .resources.customer_flow_edge_case import CustomerFlowEdgeCaseResource, AsyncCustomerFlowEdgeCaseResource
@@ -407,6 +409,12 @@ class Roark(SyncAPIClient):
         from .resources.phone_number import PhoneNumberResource
 
         return PhoneNumberResource(self)
+
+    @cached_property
+    def phone_number_end_user(self) -> PhoneNumberEndUserResource:
+        from .resources.phone_number_end_user import PhoneNumberEndUserResource
+
+        return PhoneNumberEndUserResource(self)
 
     @cached_property
     def agent_prompt(self) -> AgentPromptResource:
@@ -885,6 +893,12 @@ class AsyncRoark(AsyncAPIClient):
         return AsyncPhoneNumberResource(self)
 
     @cached_property
+    def phone_number_end_user(self) -> AsyncPhoneNumberEndUserResource:
+        from .resources.phone_number_end_user import AsyncPhoneNumberEndUserResource
+
+        return AsyncPhoneNumberEndUserResource(self)
+
+    @cached_property
     def agent_prompt(self) -> AsyncAgentPromptResource:
         from .resources.agent_prompt import AsyncAgentPromptResource
 
@@ -1300,6 +1314,12 @@ class RoarkWithRawResponse:
         return PhoneNumberResourceWithRawResponse(self._client.phone_number)
 
     @cached_property
+    def phone_number_end_user(self) -> phone_number_end_user.PhoneNumberEndUserResourceWithRawResponse:
+        from .resources.phone_number_end_user import PhoneNumberEndUserResourceWithRawResponse
+
+        return PhoneNumberEndUserResourceWithRawResponse(self._client.phone_number_end_user)
+
+    @cached_property
     def agent_prompt(self) -> agent_prompt.AgentPromptResourceWithRawResponse:
         from .resources.agent_prompt import AgentPromptResourceWithRawResponse
 
@@ -1589,6 +1609,12 @@ class AsyncRoarkWithRawResponse:
         return AsyncPhoneNumberResourceWithRawResponse(self._client.phone_number)
 
     @cached_property
+    def phone_number_end_user(self) -> phone_number_end_user.AsyncPhoneNumberEndUserResourceWithRawResponse:
+        from .resources.phone_number_end_user import AsyncPhoneNumberEndUserResourceWithRawResponse
+
+        return AsyncPhoneNumberEndUserResourceWithRawResponse(self._client.phone_number_end_user)
+
+    @cached_property
     def agent_prompt(self) -> agent_prompt.AsyncAgentPromptResourceWithRawResponse:
         from .resources.agent_prompt import AsyncAgentPromptResourceWithRawResponse
 
@@ -1876,6 +1902,12 @@ class RoarkWithStreamedResponse:
         from .resources.phone_number import PhoneNumberResourceWithStreamingResponse
 
         return PhoneNumberResourceWithStreamingResponse(self._client.phone_number)
+
+    @cached_property
+    def phone_number_end_user(self) -> phone_number_end_user.PhoneNumberEndUserResourceWithStreamingResponse:
+        from .resources.phone_number_end_user import PhoneNumberEndUserResourceWithStreamingResponse
+
+        return PhoneNumberEndUserResourceWithStreamingResponse(self._client.phone_number_end_user)
 
     @cached_property
     def agent_prompt(self) -> agent_prompt.AgentPromptResourceWithStreamingResponse:
@@ -2171,6 +2203,12 @@ class AsyncRoarkWithStreamedResponse:
         from .resources.phone_number import AsyncPhoneNumberResourceWithStreamingResponse
 
         return AsyncPhoneNumberResourceWithStreamingResponse(self._client.phone_number)
+
+    @cached_property
+    def phone_number_end_user(self) -> phone_number_end_user.AsyncPhoneNumberEndUserResourceWithStreamingResponse:
+        from .resources.phone_number_end_user import AsyncPhoneNumberEndUserResourceWithStreamingResponse
+
+        return AsyncPhoneNumberEndUserResourceWithStreamingResponse(self._client.phone_number_end_user)
 
     @cached_property
     def agent_prompt(self) -> agent_prompt.AsyncAgentPromptResourceWithStreamingResponse:

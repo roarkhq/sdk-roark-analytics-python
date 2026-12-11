@@ -7,7 +7,15 @@ from typing_extensions import Literal
 
 import httpx
 
-from ..types import metric_list_definitions_params, metric_create_definition_params, metric_update_definition_params
+from ..types import (
+    metric_list_definitions_params,
+    metric_create_definition_params,
+    metric_update_definition_params,
+    metric_list_pronunciation_lists_params,
+    metric_create_pronunciation_list_params,
+    metric_update_pronunciation_list_params,
+    metric_replace_pronunciation_list_entries_params,
+)
 from .._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
 from .._utils import required_args, maybe_transform, async_maybe_transform
 from .._compat import cached_property
@@ -22,6 +30,12 @@ from .._base_client import make_request_options
 from ..types.metric_list_definitions_response import MetricListDefinitionsResponse
 from ..types.metric_create_definition_response import MetricCreateDefinitionResponse
 from ..types.metric_update_definition_response import MetricUpdateDefinitionResponse
+from ..types.metric_get_pronunciation_list_response import MetricGetPronunciationListResponse
+from ..types.metric_list_pronunciation_lists_response import MetricListPronunciationListsResponse
+from ..types.metric_create_pronunciation_list_response import MetricCreatePronunciationListResponse
+from ..types.metric_delete_pronunciation_list_response import MetricDeletePronunciationListResponse
+from ..types.metric_update_pronunciation_list_response import MetricUpdatePronunciationListResponse
+from ..types.metric_replace_pronunciation_list_entries_response import MetricReplacePronunciationListEntriesResponse
 
 __all__ = ["MetricResource", "AsyncMetricResource"]
 
@@ -430,6 +444,140 @@ class MetricResource(SyncAPIResource):
             cast_to=MetricCreateDefinitionResponse,
         )
 
+    def create_pronunciation_list(
+        self,
+        *,
+        language: str,
+        name: str,
+        description: Optional[str] | Omit = omit,
+        entries: Iterable[metric_create_pronunciation_list_params.Entry] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricCreatePronunciationListResponse:
+        """
+        Creates a pronunciation list for your organization, optionally with its words.
+        Every project in the organization can use it. Point a pronunciation metric at it
+        with `settings.pronunciation` on a metric policy or run plan metric. An entry
+        can list several accepted pronunciations in `pronunciations`, each `{ "ipa":
+        "..." }`, and the agent passes if it matches any of them. An entry sent without
+        `pronunciations` (or with an empty array) keeps the pronunciations its word
+        already has in the list, or gets one suggested for the list language; the
+        response shows what was filled in, so check it and send your own
+        `pronunciations` where it is wrong. A word is only scored once it has a
+        pronunciation.
+
+        Args:
+          language: BCP 47 language tag, such as en-US, en-GB or hi-IN. Fixed once the list exists:
+              make a separate list per language or accent.
+
+          name: Name, unique in the organization
+
+          description: Optional note on what the list covers
+
+          entries: The words and phrases to score, at most 500, in the order to show them. Each can
+              be listed once (case does not matter).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        return self._post(
+            "/v1/metric/pronunciation-lists",
+            body=maybe_transform(
+                {
+                    "language": language,
+                    "name": name,
+                    "description": description,
+                    "entries": entries,
+                },
+                metric_create_pronunciation_list_params.MetricCreatePronunciationListParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricCreatePronunciationListResponse,
+        )
+
+    def delete_pronunciation_list(
+        self,
+        list_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricDeletePronunciationListResponse:
+        """Deletes a list and its words.
+
+        Refused with 409 `resource_in_use`, naming them,
+        while a metric policy, run plan or customer flow still scores a pronunciation
+        metric against it: point those at another list first. Roark's SYSTEM lists can't
+        be changed (403). A list managed by config as code (`configManaged: true`)
+        returns 409: change it in the config file that declares it.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not list_id:
+            raise ValueError(f"Expected a non-empty value for `list_id` but received {list_id!r}")
+        return self._delete(
+            f"/v1/metric/pronunciation-lists/{list_id}",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricDeletePronunciationListResponse,
+        )
+
+    def get_pronunciation_list(
+        self,
+        list_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricGetPronunciationListResponse:
+        """
+        Returns one pronunciation list with its words and their accepted pronunciations
+        in IPA.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not list_id:
+            raise ValueError(f"Expected a non-empty value for `list_id` but received {list_id!r}")
+        return self._get(
+            f"/v1/metric/pronunciation-lists/{list_id}",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricGetPronunciationListResponse,
+        )
+
     def list_definitions(
         self,
         *,
@@ -474,6 +622,106 @@ class MetricResource(SyncAPIResource):
             cast_to=MetricListDefinitionsResponse,
         )
 
+    def list_pronunciation_lists(
+        self,
+        *,
+        after: str | Omit = omit,
+        language: str | Omit = omit,
+        limit: int | Omit = omit,
+        search_text: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricListPronunciationListsResponse:
+        """
+        Returns a page of the pronunciation lists this project can use, newest first:
+        your organization's own (CUSTOM) and the ones Roark provides (SYSTEM). Words are
+        left out; get a list by id for them.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        return self._get(
+            "/v1/metric/pronunciation-lists",
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {
+                        "after": after,
+                        "language": language,
+                        "limit": limit,
+                        "search_text": search_text,
+                    },
+                    metric_list_pronunciation_lists_params.MetricListPronunciationListsParams,
+                ),
+            ),
+            cast_to=MetricListPronunciationListsResponse,
+        )
+
+    def replace_pronunciation_list_entries(
+        self,
+        list_id: str,
+        *,
+        entries: Iterable[metric_replace_pronunciation_list_entries_params.Entry],
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricReplacePronunciationListEntriesResponse:
+        """
+        Replaces every word in the list with the ones sent, in one step: send the whole
+        list, not a change. An empty array clears it. Lists belong to the organization,
+        so this changes scoring for every project that uses the list. An entry can list
+        several accepted pronunciations in `pronunciations`, each `{ "ipa": "..." }`,
+        and the agent passes if it matches any of them. An entry sent without
+        `pronunciations` (or with an empty array) keeps the pronunciations its word
+        already has in the list, or gets one suggested for the list language; the
+        response shows what was filled in, so check it and send your own
+        `pronunciations` where it is wrong. A word is only scored once it has a
+        pronunciation. Roark's SYSTEM lists can't be changed (403). A list managed by
+        config as code (`configManaged: true`) returns 409: change it in the config file
+        that declares it.
+
+        Args:
+          entries: The words and phrases to score, at most 500, in the order to show them. Each can
+              be listed once (case does not matter).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not list_id:
+            raise ValueError(f"Expected a non-empty value for `list_id` but received {list_id!r}")
+        return self._put(
+            f"/v1/metric/pronunciation-lists/{list_id}/entries",
+            body=maybe_transform(
+                {"entries": entries},
+                metric_replace_pronunciation_list_entries_params.MetricReplacePronunciationListEntriesParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricReplacePronunciationListEntriesResponse,
+        )
+
     def update_definition(
         self,
         id_or_slug: str,
@@ -492,6 +740,10 @@ class MetricResource(SyncAPIResource):
         max_classifications: int | Omit = omit,
         metric_id: object | Omit = omit,
         name: str | Omit = omit,
+        operator: Literal[
+            "GREATER_THAN", "GREATER_THAN_OR_EQUALS", "LESS_THAN", "LESS_THAN_OR_EQUALS", "EQUALS", "NOT_EQUALS"
+        ]
+        | Omit = omit,
         organization_id: object | Omit = omit,
         output_type: object | Omit = omit,
         participant_role: object | Omit = omit,
@@ -505,6 +757,7 @@ class MetricResource(SyncAPIResource):
         sources: Iterable[metric_update_definition_params.Source] | Omit = omit,
         supported_contexts: List[Literal["CALL", "SEGMENT", "TURN"]] | Omit = omit,
         supports_multiple_variants: object | Omit = omit,
+        threshold_value: str | Omit = omit,
         tool_definition_ids: SequenceNotStr[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -519,7 +772,9 @@ class MetricResource(SyncAPIResource):
         left unchanged. Every update creates a new immutable version; the response
         carries the advanced `versionId`. Immutable fields (scope, outputType, calcType,
         …) are rejected, and which fields are editable depends on the metric (e.g.
-        derived metrics only allow `name`). Roark's own metrics are rejected here: this
+        derived metrics only allow `name`). A threshold also takes a new `operator` and
+        `thresholdValue`: the threshold keeps its id, and everything that uses it grades
+        against the new limit from then on. Roark's own metrics are rejected here: this
         endpoint edits the shared definition, which every workspace sees. To change one
         for your workspace alone, edit its variant with PUT
         /v1/metric/definitions/{idOrSlug}/variants/{variantId}, which forks it for you
@@ -560,6 +815,13 @@ class MetricResource(SyncAPIResource):
 
           name: New name (only for metrics whose name is editable)
 
+          operator: New comparison (THRESHOLD only). Changes the threshold everywhere it is used:
+              every collector, run plan, flow and alert on it grades against the new rule from
+              now on. Values already recorded stay as they are. A threshold name that was
+              generated from its rule is rewritten; a name you gave it is kept. Refused with
+              403 for a Roark threshold or one managed in config as code, and 409 when another
+              threshold in the project already has the new rule.
+
           scale_labels: Replacement set of scale-range labels (SCALE output only)
 
           scale_max: New scale maximum (SCALE output only)
@@ -572,6 +834,9 @@ class MetricResource(SyncAPIResource):
           supported_contexts: Replacement set of supported contexts. Omit to leave unchanged. Scope and
               participantRole cannot change after create, so moving to SEGMENT or TURN grading
               only works on a PER_PARTICIPANT metric (see create).
+
+          threshold_value: New limit (THRESHOLD only), in the source metric's storage unit, as in
+              `threshold.thresholdValue`. Omit `operator` to keep the current comparison.
 
           tool_definition_ids: Replacement set of scoped tool-definition ids (only for metrics whose tool
               scoping is editable)
@@ -604,6 +869,7 @@ class MetricResource(SyncAPIResource):
                     "max_classifications": max_classifications,
                     "metric_id": metric_id,
                     "name": name,
+                    "operator": operator,
                     "organization_id": organization_id,
                     "output_type": output_type,
                     "participant_role": participant_role,
@@ -617,6 +883,7 @@ class MetricResource(SyncAPIResource):
                     "sources": sources,
                     "supported_contexts": supported_contexts,
                     "supports_multiple_variants": supports_multiple_variants,
+                    "threshold_value": threshold_value,
                     "tool_definition_ids": tool_definition_ids,
                 },
                 metric_update_definition_params.MetricUpdateDefinitionParams,
@@ -625,6 +892,58 @@ class MetricResource(SyncAPIResource):
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
             cast_to=MetricUpdateDefinitionResponse,
+        )
+
+    def update_pronunciation_list(
+        self,
+        list_id: str,
+        *,
+        description: Optional[str] | Omit = omit,
+        name: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricUpdatePronunciationListResponse:
+        """Renames a list or changes its description.
+
+        Omitted fields stay as they are. The
+        language can't change: make a new list for another language. Words are replaced
+        with PUT /v1/metric/pronunciation-lists/{listId}/entries. A name another list in
+        the organization has is a 409. Roark's SYSTEM lists can't be changed (403). A
+        list managed by config as code (`configManaged: true`) returns 409: change it in
+        the config file that declares it.
+
+        Args:
+          description: New description. Omit to keep it, or send null to clear it.
+
+          name: New name. Omit to keep it.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not list_id:
+            raise ValueError(f"Expected a non-empty value for `list_id` but received {list_id!r}")
+        return self._put(
+            f"/v1/metric/pronunciation-lists/{list_id}",
+            body=maybe_transform(
+                {
+                    "description": description,
+                    "name": name,
+                },
+                metric_update_pronunciation_list_params.MetricUpdatePronunciationListParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricUpdatePronunciationListResponse,
         )
 
 
@@ -1032,6 +1351,140 @@ class AsyncMetricResource(AsyncAPIResource):
             cast_to=MetricCreateDefinitionResponse,
         )
 
+    async def create_pronunciation_list(
+        self,
+        *,
+        language: str,
+        name: str,
+        description: Optional[str] | Omit = omit,
+        entries: Iterable[metric_create_pronunciation_list_params.Entry] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricCreatePronunciationListResponse:
+        """
+        Creates a pronunciation list for your organization, optionally with its words.
+        Every project in the organization can use it. Point a pronunciation metric at it
+        with `settings.pronunciation` on a metric policy or run plan metric. An entry
+        can list several accepted pronunciations in `pronunciations`, each `{ "ipa":
+        "..." }`, and the agent passes if it matches any of them. An entry sent without
+        `pronunciations` (or with an empty array) keeps the pronunciations its word
+        already has in the list, or gets one suggested for the list language; the
+        response shows what was filled in, so check it and send your own
+        `pronunciations` where it is wrong. A word is only scored once it has a
+        pronunciation.
+
+        Args:
+          language: BCP 47 language tag, such as en-US, en-GB or hi-IN. Fixed once the list exists:
+              make a separate list per language or accent.
+
+          name: Name, unique in the organization
+
+          description: Optional note on what the list covers
+
+          entries: The words and phrases to score, at most 500, in the order to show them. Each can
+              be listed once (case does not matter).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        return await self._post(
+            "/v1/metric/pronunciation-lists",
+            body=await async_maybe_transform(
+                {
+                    "language": language,
+                    "name": name,
+                    "description": description,
+                    "entries": entries,
+                },
+                metric_create_pronunciation_list_params.MetricCreatePronunciationListParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricCreatePronunciationListResponse,
+        )
+
+    async def delete_pronunciation_list(
+        self,
+        list_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricDeletePronunciationListResponse:
+        """Deletes a list and its words.
+
+        Refused with 409 `resource_in_use`, naming them,
+        while a metric policy, run plan or customer flow still scores a pronunciation
+        metric against it: point those at another list first. Roark's SYSTEM lists can't
+        be changed (403). A list managed by config as code (`configManaged: true`)
+        returns 409: change it in the config file that declares it.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not list_id:
+            raise ValueError(f"Expected a non-empty value for `list_id` but received {list_id!r}")
+        return await self._delete(
+            f"/v1/metric/pronunciation-lists/{list_id}",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricDeletePronunciationListResponse,
+        )
+
+    async def get_pronunciation_list(
+        self,
+        list_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricGetPronunciationListResponse:
+        """
+        Returns one pronunciation list with its words and their accepted pronunciations
+        in IPA.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not list_id:
+            raise ValueError(f"Expected a non-empty value for `list_id` but received {list_id!r}")
+        return await self._get(
+            f"/v1/metric/pronunciation-lists/{list_id}",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricGetPronunciationListResponse,
+        )
+
     async def list_definitions(
         self,
         *,
@@ -1076,6 +1529,106 @@ class AsyncMetricResource(AsyncAPIResource):
             cast_to=MetricListDefinitionsResponse,
         )
 
+    async def list_pronunciation_lists(
+        self,
+        *,
+        after: str | Omit = omit,
+        language: str | Omit = omit,
+        limit: int | Omit = omit,
+        search_text: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricListPronunciationListsResponse:
+        """
+        Returns a page of the pronunciation lists this project can use, newest first:
+        your organization's own (CUSTOM) and the ones Roark provides (SYSTEM). Words are
+        left out; get a list by id for them.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        return await self._get(
+            "/v1/metric/pronunciation-lists",
+            options=make_request_options(
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {
+                        "after": after,
+                        "language": language,
+                        "limit": limit,
+                        "search_text": search_text,
+                    },
+                    metric_list_pronunciation_lists_params.MetricListPronunciationListsParams,
+                ),
+            ),
+            cast_to=MetricListPronunciationListsResponse,
+        )
+
+    async def replace_pronunciation_list_entries(
+        self,
+        list_id: str,
+        *,
+        entries: Iterable[metric_replace_pronunciation_list_entries_params.Entry],
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricReplacePronunciationListEntriesResponse:
+        """
+        Replaces every word in the list with the ones sent, in one step: send the whole
+        list, not a change. An empty array clears it. Lists belong to the organization,
+        so this changes scoring for every project that uses the list. An entry can list
+        several accepted pronunciations in `pronunciations`, each `{ "ipa": "..." }`,
+        and the agent passes if it matches any of them. An entry sent without
+        `pronunciations` (or with an empty array) keeps the pronunciations its word
+        already has in the list, or gets one suggested for the list language; the
+        response shows what was filled in, so check it and send your own
+        `pronunciations` where it is wrong. A word is only scored once it has a
+        pronunciation. Roark's SYSTEM lists can't be changed (403). A list managed by
+        config as code (`configManaged: true`) returns 409: change it in the config file
+        that declares it.
+
+        Args:
+          entries: The words and phrases to score, at most 500, in the order to show them. Each can
+              be listed once (case does not matter).
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not list_id:
+            raise ValueError(f"Expected a non-empty value for `list_id` but received {list_id!r}")
+        return await self._put(
+            f"/v1/metric/pronunciation-lists/{list_id}/entries",
+            body=await async_maybe_transform(
+                {"entries": entries},
+                metric_replace_pronunciation_list_entries_params.MetricReplacePronunciationListEntriesParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricReplacePronunciationListEntriesResponse,
+        )
+
     async def update_definition(
         self,
         id_or_slug: str,
@@ -1094,6 +1647,10 @@ class AsyncMetricResource(AsyncAPIResource):
         max_classifications: int | Omit = omit,
         metric_id: object | Omit = omit,
         name: str | Omit = omit,
+        operator: Literal[
+            "GREATER_THAN", "GREATER_THAN_OR_EQUALS", "LESS_THAN", "LESS_THAN_OR_EQUALS", "EQUALS", "NOT_EQUALS"
+        ]
+        | Omit = omit,
         organization_id: object | Omit = omit,
         output_type: object | Omit = omit,
         participant_role: object | Omit = omit,
@@ -1107,6 +1664,7 @@ class AsyncMetricResource(AsyncAPIResource):
         sources: Iterable[metric_update_definition_params.Source] | Omit = omit,
         supported_contexts: List[Literal["CALL", "SEGMENT", "TURN"]] | Omit = omit,
         supports_multiple_variants: object | Omit = omit,
+        threshold_value: str | Omit = omit,
         tool_definition_ids: SequenceNotStr[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -1121,7 +1679,9 @@ class AsyncMetricResource(AsyncAPIResource):
         left unchanged. Every update creates a new immutable version; the response
         carries the advanced `versionId`. Immutable fields (scope, outputType, calcType,
         …) are rejected, and which fields are editable depends on the metric (e.g.
-        derived metrics only allow `name`). Roark's own metrics are rejected here: this
+        derived metrics only allow `name`). A threshold also takes a new `operator` and
+        `thresholdValue`: the threshold keeps its id, and everything that uses it grades
+        against the new limit from then on. Roark's own metrics are rejected here: this
         endpoint edits the shared definition, which every workspace sees. To change one
         for your workspace alone, edit its variant with PUT
         /v1/metric/definitions/{idOrSlug}/variants/{variantId}, which forks it for you
@@ -1162,6 +1722,13 @@ class AsyncMetricResource(AsyncAPIResource):
 
           name: New name (only for metrics whose name is editable)
 
+          operator: New comparison (THRESHOLD only). Changes the threshold everywhere it is used:
+              every collector, run plan, flow and alert on it grades against the new rule from
+              now on. Values already recorded stay as they are. A threshold name that was
+              generated from its rule is rewritten; a name you gave it is kept. Refused with
+              403 for a Roark threshold or one managed in config as code, and 409 when another
+              threshold in the project already has the new rule.
+
           scale_labels: Replacement set of scale-range labels (SCALE output only)
 
           scale_max: New scale maximum (SCALE output only)
@@ -1174,6 +1741,9 @@ class AsyncMetricResource(AsyncAPIResource):
           supported_contexts: Replacement set of supported contexts. Omit to leave unchanged. Scope and
               participantRole cannot change after create, so moving to SEGMENT or TURN grading
               only works on a PER_PARTICIPANT metric (see create).
+
+          threshold_value: New limit (THRESHOLD only), in the source metric's storage unit, as in
+              `threshold.thresholdValue`. Omit `operator` to keep the current comparison.
 
           tool_definition_ids: Replacement set of scoped tool-definition ids (only for metrics whose tool
               scoping is editable)
@@ -1206,6 +1776,7 @@ class AsyncMetricResource(AsyncAPIResource):
                     "max_classifications": max_classifications,
                     "metric_id": metric_id,
                     "name": name,
+                    "operator": operator,
                     "organization_id": organization_id,
                     "output_type": output_type,
                     "participant_role": participant_role,
@@ -1219,6 +1790,7 @@ class AsyncMetricResource(AsyncAPIResource):
                     "sources": sources,
                     "supported_contexts": supported_contexts,
                     "supports_multiple_variants": supports_multiple_variants,
+                    "threshold_value": threshold_value,
                     "tool_definition_ids": tool_definition_ids,
                 },
                 metric_update_definition_params.MetricUpdateDefinitionParams,
@@ -1229,6 +1801,58 @@ class AsyncMetricResource(AsyncAPIResource):
             cast_to=MetricUpdateDefinitionResponse,
         )
 
+    async def update_pronunciation_list(
+        self,
+        list_id: str,
+        *,
+        description: Optional[str] | Omit = omit,
+        name: str | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricUpdatePronunciationListResponse:
+        """Renames a list or changes its description.
+
+        Omitted fields stay as they are. The
+        language can't change: make a new list for another language. Words are replaced
+        with PUT /v1/metric/pronunciation-lists/{listId}/entries. A name another list in
+        the organization has is a 409. Roark's SYSTEM lists can't be changed (403). A
+        list managed by config as code (`configManaged: true`) returns 409: change it in
+        the config file that declares it.
+
+        Args:
+          description: New description. Omit to keep it, or send null to clear it.
+
+          name: New name. Omit to keep it.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not list_id:
+            raise ValueError(f"Expected a non-empty value for `list_id` but received {list_id!r}")
+        return await self._put(
+            f"/v1/metric/pronunciation-lists/{list_id}",
+            body=await async_maybe_transform(
+                {
+                    "description": description,
+                    "name": name,
+                },
+                metric_update_pronunciation_list_params.MetricUpdatePronunciationListParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricUpdatePronunciationListResponse,
+        )
+
 
 class MetricResourceWithRawResponse:
     def __init__(self, metric: MetricResource) -> None:
@@ -1237,11 +1861,29 @@ class MetricResourceWithRawResponse:
         self.create_definition = to_raw_response_wrapper(
             metric.create_definition,
         )
+        self.create_pronunciation_list = to_raw_response_wrapper(
+            metric.create_pronunciation_list,
+        )
+        self.delete_pronunciation_list = to_raw_response_wrapper(
+            metric.delete_pronunciation_list,
+        )
+        self.get_pronunciation_list = to_raw_response_wrapper(
+            metric.get_pronunciation_list,
+        )
         self.list_definitions = to_raw_response_wrapper(
             metric.list_definitions,
         )
+        self.list_pronunciation_lists = to_raw_response_wrapper(
+            metric.list_pronunciation_lists,
+        )
+        self.replace_pronunciation_list_entries = to_raw_response_wrapper(
+            metric.replace_pronunciation_list_entries,
+        )
         self.update_definition = to_raw_response_wrapper(
             metric.update_definition,
+        )
+        self.update_pronunciation_list = to_raw_response_wrapper(
+            metric.update_pronunciation_list,
         )
 
 
@@ -1252,11 +1894,29 @@ class AsyncMetricResourceWithRawResponse:
         self.create_definition = async_to_raw_response_wrapper(
             metric.create_definition,
         )
+        self.create_pronunciation_list = async_to_raw_response_wrapper(
+            metric.create_pronunciation_list,
+        )
+        self.delete_pronunciation_list = async_to_raw_response_wrapper(
+            metric.delete_pronunciation_list,
+        )
+        self.get_pronunciation_list = async_to_raw_response_wrapper(
+            metric.get_pronunciation_list,
+        )
         self.list_definitions = async_to_raw_response_wrapper(
             metric.list_definitions,
         )
+        self.list_pronunciation_lists = async_to_raw_response_wrapper(
+            metric.list_pronunciation_lists,
+        )
+        self.replace_pronunciation_list_entries = async_to_raw_response_wrapper(
+            metric.replace_pronunciation_list_entries,
+        )
         self.update_definition = async_to_raw_response_wrapper(
             metric.update_definition,
+        )
+        self.update_pronunciation_list = async_to_raw_response_wrapper(
+            metric.update_pronunciation_list,
         )
 
 
@@ -1267,11 +1927,29 @@ class MetricResourceWithStreamingResponse:
         self.create_definition = to_streamed_response_wrapper(
             metric.create_definition,
         )
+        self.create_pronunciation_list = to_streamed_response_wrapper(
+            metric.create_pronunciation_list,
+        )
+        self.delete_pronunciation_list = to_streamed_response_wrapper(
+            metric.delete_pronunciation_list,
+        )
+        self.get_pronunciation_list = to_streamed_response_wrapper(
+            metric.get_pronunciation_list,
+        )
         self.list_definitions = to_streamed_response_wrapper(
             metric.list_definitions,
         )
+        self.list_pronunciation_lists = to_streamed_response_wrapper(
+            metric.list_pronunciation_lists,
+        )
+        self.replace_pronunciation_list_entries = to_streamed_response_wrapper(
+            metric.replace_pronunciation_list_entries,
+        )
         self.update_definition = to_streamed_response_wrapper(
             metric.update_definition,
+        )
+        self.update_pronunciation_list = to_streamed_response_wrapper(
+            metric.update_pronunciation_list,
         )
 
 
@@ -1282,9 +1960,27 @@ class AsyncMetricResourceWithStreamingResponse:
         self.create_definition = async_to_streamed_response_wrapper(
             metric.create_definition,
         )
+        self.create_pronunciation_list = async_to_streamed_response_wrapper(
+            metric.create_pronunciation_list,
+        )
+        self.delete_pronunciation_list = async_to_streamed_response_wrapper(
+            metric.delete_pronunciation_list,
+        )
+        self.get_pronunciation_list = async_to_streamed_response_wrapper(
+            metric.get_pronunciation_list,
+        )
         self.list_definitions = async_to_streamed_response_wrapper(
             metric.list_definitions,
         )
+        self.list_pronunciation_lists = async_to_streamed_response_wrapper(
+            metric.list_pronunciation_lists,
+        )
+        self.replace_pronunciation_list_entries = async_to_streamed_response_wrapper(
+            metric.replace_pronunciation_list_entries,
+        )
         self.update_definition = async_to_streamed_response_wrapper(
             metric.update_definition,
+        )
+        self.update_pronunciation_list = async_to_streamed_response_wrapper(
+            metric.update_pronunciation_list,
         )

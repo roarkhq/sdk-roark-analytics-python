@@ -312,6 +312,14 @@ from .metric_collection_job import (
     MetricCollectionJobResourceWithStreamingResponse,
     AsyncMetricCollectionJobResourceWithStreamingResponse,
 )
+from .phone_number_end_user import (
+    PhoneNumberEndUserResource,
+    AsyncPhoneNumberEndUserResource,
+    PhoneNumberEndUserResourceWithRawResponse,
+    AsyncPhoneNumberEndUserResourceWithRawResponse,
+    PhoneNumberEndUserResourceWithStreamingResponse,
+    AsyncPhoneNumberEndUserResourceWithStreamingResponse,
+)
 from .simulation_audio_clip import (
     SimulationAudioClipResource,
     AsyncSimulationAudioClipResource,
@@ -588,6 +596,12 @@ __all__ = [
     "AsyncPhoneNumberResourceWithRawResponse",
     "PhoneNumberResourceWithStreamingResponse",
     "AsyncPhoneNumberResourceWithStreamingResponse",
+    "PhoneNumberEndUserResource",
+    "AsyncPhoneNumberEndUserResource",
+    "PhoneNumberEndUserResourceWithRawResponse",
+    "AsyncPhoneNumberEndUserResourceWithRawResponse",
+    "PhoneNumberEndUserResourceWithStreamingResponse",
+    "AsyncPhoneNumberEndUserResourceWithStreamingResponse",
     "AgentPromptResource",
     "AsyncAgentPromptResource",
     "AgentPromptResourceWithRawResponse",

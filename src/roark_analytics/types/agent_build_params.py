@@ -19,6 +19,7 @@ class Llm(TypedDict, total=False):
     provider: Required[
         Literal[
             "OPENAI",
+            "AZURE",
             "ANTHROPIC",
             "GOOGLE",
             "XAI",
@@ -42,7 +43,9 @@ class Stt(TypedDict, total=False):
     """The provider's model id, for example nova-3"""
 
     provider: Required[
-        Literal["DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST"]
+        Literal[
+            "DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST", "AIRCAPS"
+        ]
     ]
     """Speech-to-text provider, for example DEEPGRAM"""
 

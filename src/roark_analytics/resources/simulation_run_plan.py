@@ -95,6 +95,7 @@ class SimulationRunPlanResource(SyncAPIResource):
         include_flow_metrics: bool | Omit = omit,
         iteration_count: int | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
+        max_invalidated_retries: int | Omit = omit,
         max_no_response_retries: int | Omit = omit,
         metrics: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigMetric] | Omit = omit,
         no_response_retry_backoff_seconds: int | Omit = omit,
@@ -237,13 +238,24 @@ class SimulationRunPlanResource(SyncAPIResource):
 
           max_concurrent_jobs: Maximum number of concurrent simulation jobs
 
-          max_no_response_retries: How many more times to run a test case when the agent under test never responds:
-              it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-              off. Failed checks and failures on Roark’s side are never retried. Each retry is
-              a separate attempt, billed like any other, so a plan retrying N times can place
-              up to N + 1 calls per test case. Every silent attempt stays on the run with its
-              own call; the run settles once each test case has a final attempt, and the agent
-              never spoke verdict is judged on each test case’s last attempt.
+          max_invalidated_retries: How many more times to run a test case when an attempt is invalidated (0-3). 0
+              turns retries off. An attempt is invalidated when it cannot be scored: your
+              agent never responded, a strict flow went off script at a step that invalidates
+              the call, the call ended before a stage its flow requires, or an issue on
+              Roark’s side affected it. Failed checks are never retried. Each retry is a
+              separate attempt, so a plan retrying N times can place up to N + 1 calls per
+              test case. A retry is billed like any other attempt, except that calls
+              invalidated by an issue on Roark’s side are never charged. A retry after your
+              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
+              starts straight away. Every invalidated attempt stays on the run with its own
+              call, and the run settles once each test case has a final attempt. A flow
+              sequence step is retried only when your agent never responded: the sequence
+              decides a step as soon as its call ends. Defaults to 0.
+
+          max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
+              attempt, not only those your agent never responded on. Still accepted (0-10) and
+              read as `maxInvalidatedRetries`, capped at 3; ignored when
+              `maxInvalidatedRetries` is given.
 
           metrics: Metric definitions to include in this run plan. Reference each by `id` (UUID) or
               `slug`. Optional when the attached `flows` carry the grading: metrics a flow
@@ -252,8 +264,9 @@ class SimulationRunPlanResource(SyncAPIResource):
               entries (with `includeAutomaticMetrics`). A plan with nothing to grade is
               rejected with a 400.
 
-          no_response_retry_backoff_seconds: Seconds a retry waits before it dials (30-600). Only used when
-              `maxNoResponseRetries` is above 0.
+          no_response_retry_backoff_seconds: Seconds the retry of an attempt your agent never responded on waits before it
+              dials (30-600). Any other retry starts straight away. Only used when
+              `maxInvalidatedRetries` is above 0.
 
           notifications: Email and/or Slack delivery of each run's report once it is ready, with the
               report PDF attached. Each run announces once, off its first report. Omitted: no
@@ -289,6 +302,7 @@ class SimulationRunPlanResource(SyncAPIResource):
         template: str,
         additional_metrics: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigMetric] | Omit = omit,
         calls_per_second: Optional[float] | Omit = omit,
+        code_switching: bool | Omit = omit,
         comparison_baseline: Optional[str] | Omit = omit,
         comparison_values: List[Union[str, simulation_run_plan_create_params.ComparisonArm]] | Omit = omit,
         end_call_phrases: SequenceNotStr[str] | Omit = omit,
@@ -299,7 +313,10 @@ class SimulationRunPlanResource(SyncAPIResource):
         flow_sequences: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigFlowSequence] | Omit = omit,
         flows: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigFlow] | Omit = omit,
         iteration_count: int | Omit = omit,
+        knowledge_base_document_ids: SequenceNotStr[str] | Omit = omit,
+        languages: SequenceNotStr[str] | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
+        max_invalidated_retries: int | Omit = omit,
         max_no_response_retries: int | Omit = omit,
         max_simulation_duration_seconds: int | Omit = omit,
         name: str | Omit = omit,
@@ -308,7 +325,10 @@ class SimulationRunPlanResource(SyncAPIResource):
         persona_id: str | Omit = omit,
         questions: Iterable[simulation_run_plan_create_params.CreateRunPlanFromTemplateQuestion] | Omit = omit,
         ramp_up_seconds: Optional[int] | Omit = omit,
+        screening_expected_responses: str | Omit = omit,
         silence_timeout_seconds: int | Omit = omit,
+        tool_definition_ids: SequenceNotStr[str] | Omit = omit,
+        voicemail_expected_script: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -347,6 +367,9 @@ class SimulationRunPlanResource(SyncAPIResource):
               `dialRate.achievedCallsPerSecond`. A rate above the project's concurrency limit
               / 30 is refused with 400: that limit could only hold it with calls under 30
               seconds.
+
+          code_switching: For `multilingual`: callers who mix each language with English, in place of
+              native speakers.
 
           comparison_baseline: The sweep's reference value, shown first in the results. Defaults to the
               template's own baseline, as returned by GET /v1/simulation/template. Whether a
@@ -407,23 +430,41 @@ class SimulationRunPlanResource(SyncAPIResource):
               a property. A sweep needs at least 5 calls per value (test cases per value times
               iterations) to compare its values, and a lower count is refused with 400.
 
+          knowledge_base_document_ids: For `knowledge-base-grounding`: the knowledge base documents to ground against.
+              Left out, the whole project knowledge base.
+
+          languages: For `multilingual`: the languages to test, as persona language codes. Every flow
+              runs once per language, placed by that language’s caller.
+
           max_concurrent_jobs: Maximum number of concurrent simulation jobs
 
-          max_no_response_retries: How many more times to run a test case when the agent under test never responds:
-              it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-              off. Failed checks and failures on Roark’s side are never retried. Each retry is
-              a separate attempt, billed like any other, so a plan retrying N times can place
-              up to N + 1 calls per test case. Every silent attempt stays on the run with its
-              own call; the run settles once each test case has a final attempt, and the agent
-              never spoke verdict is judged on each test case’s last attempt.
+          max_invalidated_retries: How many more times to run a test case when an attempt is invalidated (0-3). 0
+              turns retries off. An attempt is invalidated when it cannot be scored: your
+              agent never responded, a strict flow went off script at a step that invalidates
+              the call, the call ended before a stage its flow requires, or an issue on
+              Roark’s side affected it. Failed checks are never retried. Each retry is a
+              separate attempt, so a plan retrying N times can place up to N + 1 calls per
+              test case. A retry is billed like any other attempt, except that calls
+              invalidated by an issue on Roark’s side are never charged. A retry after your
+              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
+              starts straight away. Every invalidated attempt stays on the run with its own
+              call, and the run settles once each test case has a final attempt. A flow
+              sequence step is retried only when your agent never responded: the sequence
+              decides a step as soon as its call ends. Defaults to 0.
+
+          max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
+              attempt, not only those your agent never responded on. Still accepted (0-10) and
+              read as `maxInvalidatedRetries`, capped at 3; ignored when
+              `maxInvalidatedRetries` is given.
 
           max_simulation_duration_seconds: Defaults to the template's `defaultMaxSimulationDurationSeconds`, as returned by
               GET /v1/simulation/template.
 
           name: Name of the run plan. Defaults to the template's name and the date.
 
-          no_response_retry_backoff_seconds: Seconds a retry waits before it dials (30-600). Only used when
-              `maxNoResponseRetries` is above 0.
+          no_response_retry_backoff_seconds: Seconds the retry of an attempt your agent never responded on waits before it
+              dials (30-600). Any other retry starts straight away. Only used when
+              `maxInvalidatedRetries` is above 0.
 
           notifications: Email and/or Slack delivery of each run's report once it is ready, with the
               report PDF attached. Each run announces once, off its first report. Omitted: no
@@ -437,7 +478,15 @@ class SimulationRunPlanResource(SyncAPIResource):
           ramp_up_seconds: Seconds over which the rate climbs linearly from 0 to `callsPerSecond` (0-3600).
               Omitted, `null` or 0 starts at the full rate. Only used with `callsPerSecond`.
 
+          screening_expected_responses: For `call-screening`: what the agent should say when a screener asks who is
+              calling and why.
+
           silence_timeout_seconds: Timeout in seconds for silence detection
+
+          tool_definition_ids: For `tool-call-accuracy`: the tools to grade, by tool definition id. Left out,
+              every tool the agent has is graded.
+
+          voicemail_expected_script: For `voicemail-testing`: the message the agent should leave.
 
           extra_headers: Send extra headers
 
@@ -495,6 +544,7 @@ class SimulationRunPlanResource(SyncAPIResource):
         include_flow_metrics: bool | Omit = omit,
         iteration_count: int | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
+        max_invalidated_retries: int | Omit = omit,
         max_no_response_retries: int | Omit = omit,
         metrics: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigMetric] | Omit = omit,
         no_response_retry_backoff_seconds: int | Omit = omit,
@@ -505,9 +555,15 @@ class SimulationRunPlanResource(SyncAPIResource):
         silence_timeout_seconds: int | Omit = omit,
         template: str | Omit = omit,
         additional_metrics: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigMetric] | Omit = omit,
+        code_switching: bool | Omit = omit,
         environment_id: str | Omit = omit,
+        knowledge_base_document_ids: SequenceNotStr[str] | Omit = omit,
+        languages: SequenceNotStr[str] | Omit = omit,
         persona_id: str | Omit = omit,
         questions: Iterable[simulation_run_plan_create_params.CreateRunPlanFromTemplateQuestion] | Omit = omit,
+        screening_expected_responses: str | Omit = omit,
+        tool_definition_ids: SequenceNotStr[str] | Omit = omit,
+        voicemail_expected_script: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -539,6 +595,7 @@ class SimulationRunPlanResource(SyncAPIResource):
                     "include_flow_metrics": include_flow_metrics,
                     "iteration_count": iteration_count,
                     "max_concurrent_jobs": max_concurrent_jobs,
+                    "max_invalidated_retries": max_invalidated_retries,
                     "max_no_response_retries": max_no_response_retries,
                     "metrics": metrics,
                     "no_response_retry_backoff_seconds": no_response_retry_backoff_seconds,
@@ -549,9 +606,15 @@ class SimulationRunPlanResource(SyncAPIResource):
                     "silence_timeout_seconds": silence_timeout_seconds,
                     "template": template,
                     "additional_metrics": additional_metrics,
+                    "code_switching": code_switching,
                     "environment_id": environment_id,
+                    "knowledge_base_document_ids": knowledge_base_document_ids,
+                    "languages": languages,
                     "persona_id": persona_id,
                     "questions": questions,
+                    "screening_expected_responses": screening_expected_responses,
+                    "tool_definition_ids": tool_definition_ids,
+                    "voicemail_expected_script": voicemail_expected_script,
                 },
                 simulation_run_plan_create_params.SimulationRunPlanCreateParams,
             ),
@@ -602,6 +665,7 @@ class SimulationRunPlanResource(SyncAPIResource):
         is_hidden: bool | Omit = omit,
         iteration_count: int | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
+        max_invalidated_retries: int | Omit = omit,
         max_no_response_retries: int | Omit = omit,
         max_simulation_duration_seconds: int | Omit = omit,
         metrics: Iterable[simulation_run_plan_update_params.Metric] | Omit = omit,
@@ -692,13 +756,24 @@ class SimulationRunPlanResource(SyncAPIResource):
 
           max_concurrent_jobs: Maximum number of concurrent simulation jobs
 
-          max_no_response_retries: How many more times to run a test case when the agent under test never responds:
-              it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-              off. Failed checks and failures on Roark’s side are never retried. Each retry is
-              a separate attempt, billed like any other, so a plan retrying N times can place
-              up to N + 1 calls per test case. Every silent attempt stays on the run with its
-              own call; the run settles once each test case has a final attempt, and the agent
-              never spoke verdict is judged on each test case’s last attempt.
+          max_invalidated_retries: How many more times to run a test case when an attempt is invalidated (0-3). 0
+              turns retries off. An attempt is invalidated when it cannot be scored: your
+              agent never responded, a strict flow went off script at a step that invalidates
+              the call, the call ended before a stage its flow requires, or an issue on
+              Roark’s side affected it. Failed checks are never retried. Each retry is a
+              separate attempt, so a plan retrying N times can place up to N + 1 calls per
+              test case. A retry is billed like any other attempt, except that calls
+              invalidated by an issue on Roark’s side are never charged. A retry after your
+              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
+              starts straight away. Every invalidated attempt stays on the run with its own
+              call, and the run settles once each test case has a final attempt. A flow
+              sequence step is retried only when your agent never responded: the sequence
+              decides a step as soon as its call ends.
+
+          max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
+              attempt, not only those your agent never responded on. Still accepted (0-10) and
+              read as `maxInvalidatedRetries`, capped at 3; ignored when
+              `maxInvalidatedRetries` is given.
 
           max_simulation_duration_seconds: Maximum duration in seconds for each simulation
 
@@ -707,8 +782,9 @@ class SimulationRunPlanResource(SyncAPIResource):
 
           name: Name of the run plan
 
-          no_response_retry_backoff_seconds: Seconds a retry waits before it dials (30-600). Only used when
-              `maxNoResponseRetries` is above 0.
+          no_response_retry_backoff_seconds: Seconds the retry of an attempt your agent never responded on waits before it
+              dials (30-600). Any other retry starts straight away. Only used when
+              `maxInvalidatedRetries` is above 0.
 
           notifications: Replaces where each run's report is sent, as a whole. `null` turns notifications
               off. Omitted keeps them. A run whose report already went out is not sent again.
@@ -757,6 +833,7 @@ class SimulationRunPlanResource(SyncAPIResource):
                     "is_hidden": is_hidden,
                     "iteration_count": iteration_count,
                     "max_concurrent_jobs": max_concurrent_jobs,
+                    "max_invalidated_retries": max_invalidated_retries,
                     "max_no_response_retries": max_no_response_retries,
                     "max_simulation_duration_seconds": max_simulation_duration_seconds,
                     "metrics": metrics,
@@ -962,6 +1039,7 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
         include_flow_metrics: bool | Omit = omit,
         iteration_count: int | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
+        max_invalidated_retries: int | Omit = omit,
         max_no_response_retries: int | Omit = omit,
         metrics: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigMetric] | Omit = omit,
         no_response_retry_backoff_seconds: int | Omit = omit,
@@ -1104,13 +1182,24 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
 
           max_concurrent_jobs: Maximum number of concurrent simulation jobs
 
-          max_no_response_retries: How many more times to run a test case when the agent under test never responds:
-              it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-              off. Failed checks and failures on Roark’s side are never retried. Each retry is
-              a separate attempt, billed like any other, so a plan retrying N times can place
-              up to N + 1 calls per test case. Every silent attempt stays on the run with its
-              own call; the run settles once each test case has a final attempt, and the agent
-              never spoke verdict is judged on each test case’s last attempt.
+          max_invalidated_retries: How many more times to run a test case when an attempt is invalidated (0-3). 0
+              turns retries off. An attempt is invalidated when it cannot be scored: your
+              agent never responded, a strict flow went off script at a step that invalidates
+              the call, the call ended before a stage its flow requires, or an issue on
+              Roark’s side affected it. Failed checks are never retried. Each retry is a
+              separate attempt, so a plan retrying N times can place up to N + 1 calls per
+              test case. A retry is billed like any other attempt, except that calls
+              invalidated by an issue on Roark’s side are never charged. A retry after your
+              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
+              starts straight away. Every invalidated attempt stays on the run with its own
+              call, and the run settles once each test case has a final attempt. A flow
+              sequence step is retried only when your agent never responded: the sequence
+              decides a step as soon as its call ends. Defaults to 0.
+
+          max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
+              attempt, not only those your agent never responded on. Still accepted (0-10) and
+              read as `maxInvalidatedRetries`, capped at 3; ignored when
+              `maxInvalidatedRetries` is given.
 
           metrics: Metric definitions to include in this run plan. Reference each by `id` (UUID) or
               `slug`. Optional when the attached `flows` carry the grading: metrics a flow
@@ -1119,8 +1208,9 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
               entries (with `includeAutomaticMetrics`). A plan with nothing to grade is
               rejected with a 400.
 
-          no_response_retry_backoff_seconds: Seconds a retry waits before it dials (30-600). Only used when
-              `maxNoResponseRetries` is above 0.
+          no_response_retry_backoff_seconds: Seconds the retry of an attempt your agent never responded on waits before it
+              dials (30-600). Any other retry starts straight away. Only used when
+              `maxInvalidatedRetries` is above 0.
 
           notifications: Email and/or Slack delivery of each run's report once it is ready, with the
               report PDF attached. Each run announces once, off its first report. Omitted: no
@@ -1156,6 +1246,7 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
         template: str,
         additional_metrics: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigMetric] | Omit = omit,
         calls_per_second: Optional[float] | Omit = omit,
+        code_switching: bool | Omit = omit,
         comparison_baseline: Optional[str] | Omit = omit,
         comparison_values: List[Union[str, simulation_run_plan_create_params.ComparisonArm]] | Omit = omit,
         end_call_phrases: SequenceNotStr[str] | Omit = omit,
@@ -1166,7 +1257,10 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
         flow_sequences: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigFlowSequence] | Omit = omit,
         flows: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigFlow] | Omit = omit,
         iteration_count: int | Omit = omit,
+        knowledge_base_document_ids: SequenceNotStr[str] | Omit = omit,
+        languages: SequenceNotStr[str] | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
+        max_invalidated_retries: int | Omit = omit,
         max_no_response_retries: int | Omit = omit,
         max_simulation_duration_seconds: int | Omit = omit,
         name: str | Omit = omit,
@@ -1175,7 +1269,10 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
         persona_id: str | Omit = omit,
         questions: Iterable[simulation_run_plan_create_params.CreateRunPlanFromTemplateQuestion] | Omit = omit,
         ramp_up_seconds: Optional[int] | Omit = omit,
+        screening_expected_responses: str | Omit = omit,
         silence_timeout_seconds: int | Omit = omit,
+        tool_definition_ids: SequenceNotStr[str] | Omit = omit,
+        voicemail_expected_script: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -1214,6 +1311,9 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
               `dialRate.achievedCallsPerSecond`. A rate above the project's concurrency limit
               / 30 is refused with 400: that limit could only hold it with calls under 30
               seconds.
+
+          code_switching: For `multilingual`: callers who mix each language with English, in place of
+              native speakers.
 
           comparison_baseline: The sweep's reference value, shown first in the results. Defaults to the
               template's own baseline, as returned by GET /v1/simulation/template. Whether a
@@ -1274,23 +1374,41 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
               a property. A sweep needs at least 5 calls per value (test cases per value times
               iterations) to compare its values, and a lower count is refused with 400.
 
+          knowledge_base_document_ids: For `knowledge-base-grounding`: the knowledge base documents to ground against.
+              Left out, the whole project knowledge base.
+
+          languages: For `multilingual`: the languages to test, as persona language codes. Every flow
+              runs once per language, placed by that language’s caller.
+
           max_concurrent_jobs: Maximum number of concurrent simulation jobs
 
-          max_no_response_retries: How many more times to run a test case when the agent under test never responds:
-              it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-              off. Failed checks and failures on Roark’s side are never retried. Each retry is
-              a separate attempt, billed like any other, so a plan retrying N times can place
-              up to N + 1 calls per test case. Every silent attempt stays on the run with its
-              own call; the run settles once each test case has a final attempt, and the agent
-              never spoke verdict is judged on each test case’s last attempt.
+          max_invalidated_retries: How many more times to run a test case when an attempt is invalidated (0-3). 0
+              turns retries off. An attempt is invalidated when it cannot be scored: your
+              agent never responded, a strict flow went off script at a step that invalidates
+              the call, the call ended before a stage its flow requires, or an issue on
+              Roark’s side affected it. Failed checks are never retried. Each retry is a
+              separate attempt, so a plan retrying N times can place up to N + 1 calls per
+              test case. A retry is billed like any other attempt, except that calls
+              invalidated by an issue on Roark’s side are never charged. A retry after your
+              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
+              starts straight away. Every invalidated attempt stays on the run with its own
+              call, and the run settles once each test case has a final attempt. A flow
+              sequence step is retried only when your agent never responded: the sequence
+              decides a step as soon as its call ends. Defaults to 0.
+
+          max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
+              attempt, not only those your agent never responded on. Still accepted (0-10) and
+              read as `maxInvalidatedRetries`, capped at 3; ignored when
+              `maxInvalidatedRetries` is given.
 
           max_simulation_duration_seconds: Defaults to the template's `defaultMaxSimulationDurationSeconds`, as returned by
               GET /v1/simulation/template.
 
           name: Name of the run plan. Defaults to the template's name and the date.
 
-          no_response_retry_backoff_seconds: Seconds a retry waits before it dials (30-600). Only used when
-              `maxNoResponseRetries` is above 0.
+          no_response_retry_backoff_seconds: Seconds the retry of an attempt your agent never responded on waits before it
+              dials (30-600). Any other retry starts straight away. Only used when
+              `maxInvalidatedRetries` is above 0.
 
           notifications: Email and/or Slack delivery of each run's report once it is ready, with the
               report PDF attached. Each run announces once, off its first report. Omitted: no
@@ -1304,7 +1422,15 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
           ramp_up_seconds: Seconds over which the rate climbs linearly from 0 to `callsPerSecond` (0-3600).
               Omitted, `null` or 0 starts at the full rate. Only used with `callsPerSecond`.
 
+          screening_expected_responses: For `call-screening`: what the agent should say when a screener asks who is
+              calling and why.
+
           silence_timeout_seconds: Timeout in seconds for silence detection
+
+          tool_definition_ids: For `tool-call-accuracy`: the tools to grade, by tool definition id. Left out,
+              every tool the agent has is graded.
+
+          voicemail_expected_script: For `voicemail-testing`: the message the agent should leave.
 
           extra_headers: Send extra headers
 
@@ -1362,6 +1488,7 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
         include_flow_metrics: bool | Omit = omit,
         iteration_count: int | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
+        max_invalidated_retries: int | Omit = omit,
         max_no_response_retries: int | Omit = omit,
         metrics: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigMetric] | Omit = omit,
         no_response_retry_backoff_seconds: int | Omit = omit,
@@ -1372,9 +1499,15 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
         silence_timeout_seconds: int | Omit = omit,
         template: str | Omit = omit,
         additional_metrics: Iterable[simulation_run_plan_create_params.CreateRunPlanFromConfigMetric] | Omit = omit,
+        code_switching: bool | Omit = omit,
         environment_id: str | Omit = omit,
+        knowledge_base_document_ids: SequenceNotStr[str] | Omit = omit,
+        languages: SequenceNotStr[str] | Omit = omit,
         persona_id: str | Omit = omit,
         questions: Iterable[simulation_run_plan_create_params.CreateRunPlanFromTemplateQuestion] | Omit = omit,
+        screening_expected_responses: str | Omit = omit,
+        tool_definition_ids: SequenceNotStr[str] | Omit = omit,
+        voicemail_expected_script: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -1406,6 +1539,7 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
                     "include_flow_metrics": include_flow_metrics,
                     "iteration_count": iteration_count,
                     "max_concurrent_jobs": max_concurrent_jobs,
+                    "max_invalidated_retries": max_invalidated_retries,
                     "max_no_response_retries": max_no_response_retries,
                     "metrics": metrics,
                     "no_response_retry_backoff_seconds": no_response_retry_backoff_seconds,
@@ -1416,9 +1550,15 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
                     "silence_timeout_seconds": silence_timeout_seconds,
                     "template": template,
                     "additional_metrics": additional_metrics,
+                    "code_switching": code_switching,
                     "environment_id": environment_id,
+                    "knowledge_base_document_ids": knowledge_base_document_ids,
+                    "languages": languages,
                     "persona_id": persona_id,
                     "questions": questions,
+                    "screening_expected_responses": screening_expected_responses,
+                    "tool_definition_ids": tool_definition_ids,
+                    "voicemail_expected_script": voicemail_expected_script,
                 },
                 simulation_run_plan_create_params.SimulationRunPlanCreateParams,
             ),
@@ -1469,6 +1609,7 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
         is_hidden: bool | Omit = omit,
         iteration_count: int | Omit = omit,
         max_concurrent_jobs: int | Omit = omit,
+        max_invalidated_retries: int | Omit = omit,
         max_no_response_retries: int | Omit = omit,
         max_simulation_duration_seconds: int | Omit = omit,
         metrics: Iterable[simulation_run_plan_update_params.Metric] | Omit = omit,
@@ -1559,13 +1700,24 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
 
           max_concurrent_jobs: Maximum number of concurrent simulation jobs
 
-          max_no_response_retries: How many more times to run a test case when the agent under test never responds:
-              it never speaks on a call or never replies in a chat (0-10). 0 turns retries
-              off. Failed checks and failures on Roark’s side are never retried. Each retry is
-              a separate attempt, billed like any other, so a plan retrying N times can place
-              up to N + 1 calls per test case. Every silent attempt stays on the run with its
-              own call; the run settles once each test case has a final attempt, and the agent
-              never spoke verdict is judged on each test case’s last attempt.
+          max_invalidated_retries: How many more times to run a test case when an attempt is invalidated (0-3). 0
+              turns retries off. An attempt is invalidated when it cannot be scored: your
+              agent never responded, a strict flow went off script at a step that invalidates
+              the call, the call ended before a stage its flow requires, or an issue on
+              Roark’s side affected it. Failed checks are never retried. Each retry is a
+              separate attempt, so a plan retrying N times can place up to N + 1 calls per
+              test case. A retry is billed like any other attempt, except that calls
+              invalidated by an issue on Roark’s side are never charged. A retry after your
+              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
+              starts straight away. Every invalidated attempt stays on the run with its own
+              call, and the run settles once each test case has a final attempt. A flow
+              sequence step is retried only when your agent never responded: the sequence
+              decides a step as soon as its call ends.
+
+          max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
+              attempt, not only those your agent never responded on. Still accepted (0-10) and
+              read as `maxInvalidatedRetries`, capped at 3; ignored when
+              `maxInvalidatedRetries` is given.
 
           max_simulation_duration_seconds: Maximum duration in seconds for each simulation
 
@@ -1574,8 +1726,9 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
 
           name: Name of the run plan
 
-          no_response_retry_backoff_seconds: Seconds a retry waits before it dials (30-600). Only used when
-              `maxNoResponseRetries` is above 0.
+          no_response_retry_backoff_seconds: Seconds the retry of an attempt your agent never responded on waits before it
+              dials (30-600). Any other retry starts straight away. Only used when
+              `maxInvalidatedRetries` is above 0.
 
           notifications: Replaces where each run's report is sent, as a whole. `null` turns notifications
               off. Omitted keeps them. A run whose report already went out is not sent again.
@@ -1624,6 +1777,7 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
                     "is_hidden": is_hidden,
                     "iteration_count": iteration_count,
                     "max_concurrent_jobs": max_concurrent_jobs,
+                    "max_invalidated_retries": max_invalidated_retries,
                     "max_no_response_retries": max_no_response_retries,
                     "max_simulation_duration_seconds": max_simulation_duration_seconds,
                     "metrics": metrics,

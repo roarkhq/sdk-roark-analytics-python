@@ -497,9 +497,17 @@ class DataDocumentTheme(BaseModel):
 
     checks: Optional[List[DataDocumentThemeCheck]] = None
 
+    issue_id: Optional[str] = FieldInfo(alias="issueId", default=None)
+
     member_calls: Optional[List[DataDocumentExecutiveSummaryKeyFindingCall]] = FieldInfo(
         alias="memberCalls", default=None
     )
+
+    missed_by_metrics: Optional[List[str]] = FieldInfo(alias="missedByMetrics", default=None)
+
+    review_finding_id: Optional[str] = FieldInfo(alias="reviewFindingId", default=None)
+
+    source: Optional[Literal["CHECK", "REVIEW"]] = None
 
     supported_by_transcript: Optional[bool] = FieldInfo(alias="supportedByTranscript", default=None)
 

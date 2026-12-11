@@ -235,6 +235,7 @@ class ScriptedCustomerFlowEdgeCasePersonaOverride(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -333,6 +334,9 @@ class ScriptedCustomerFlowEdgeCasePersonaOverride(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -384,6 +388,9 @@ class ScriptedCustomerFlowEdgeCasePersonaOverride(BaseModel):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """
@@ -540,7 +547,7 @@ class ScriptedCustomerFlowOffScriptPolicy(BaseModel):
     without moving on, or SAY `sayLine`), and `then` runs when attempts reach
     `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
     call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-    and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+    and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
     advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
     stay silent, 3 attempts, hang up. The default for every agent step; an
     AGENT_TURN step can carry its own.
@@ -651,6 +658,7 @@ class ImprovCustomerFlowEdgeCaseHandoffPersona(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -749,6 +757,9 @@ class ImprovCustomerFlowEdgeCaseHandoffPersona(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -800,6 +811,9 @@ class ImprovCustomerFlowEdgeCaseHandoffPersona(BaseModel):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """
