@@ -50,6 +50,7 @@ class AgentCascadeModelConfigLlm(BaseModel):
 
     provider: Literal[
         "OPENAI",
+        "AZURE",
         "ANTHROPIC",
         "GOOGLE",
         "XAI",
@@ -79,7 +80,9 @@ class AgentCascadeModelConfigStt(BaseModel):
     model: str
     """Any transcriber model id the provider accepts."""
 
-    provider: Literal["DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST"]
+    provider: Literal[
+        "DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST", "AIRCAPS"
+    ]
 
     smart_format: Optional[bool] = FieldInfo(alias="smartFormat")
 
@@ -141,6 +144,7 @@ class AgentSpeechToSpeechModelConfigSpeechToSpeech(BaseModel):
 
     provider: Literal[
         "OPENAI",
+        "AZURE",
         "ANTHROPIC",
         "GOOGLE",
         "XAI",

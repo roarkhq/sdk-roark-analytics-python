@@ -58,9 +58,11 @@ if TYPE_CHECKING:
         customer_flow,
         metric_policy,
         agent_endpoint,
+        agent_timeline,
         metric_variant,
         simulation_job,
         autoimprove_job,
+        model_migration,
         agent_connection,
         simulation_group,
         agent_conversation,
@@ -71,14 +73,18 @@ if TYPE_CHECKING:
         customer_flow_folder,
         simulation_run_group,
         metric_collection_job,
+        phone_number_end_user,
         simulation_audio_clip,
         simulation_environment,
+        agent_autoimprove_suite,
         customer_flow_edge_case,
         http_request_definition,
         simulation_phone_number,
         simulation_run_plan_job,
         simulation_tool_fixture,
         simulation_job_tool_mock,
+        model_migration_replay_set,
+        simulation_auto_optimization,
     )
     from .resources.me import MeResource, AsyncMeResource
     from .resources.call import CallResource, AsyncCallResource
@@ -106,9 +112,11 @@ if TYPE_CHECKING:
     from .resources.customer_flow import CustomerFlowResource, AsyncCustomerFlowResource
     from .resources.metric_policy import MetricPolicyResource, AsyncMetricPolicyResource
     from .resources.agent_endpoint import AgentEndpointResource, AsyncAgentEndpointResource
+    from .resources.agent_timeline import AgentTimelineResource, AsyncAgentTimelineResource
     from .resources.metric_variant import MetricVariantResource, AsyncMetricVariantResource
     from .resources.simulation_job import SimulationJobResource, AsyncSimulationJobResource
     from .resources.autoimprove_job import AutoimproveJobResource, AsyncAutoimproveJobResource
+    from .resources.model_migration import ModelMigrationResource, AsyncModelMigrationResource
     from .resources.agent_connection import AgentConnectionResource, AsyncAgentConnectionResource
     from .resources.simulation_group import SimulationGroupResource, AsyncSimulationGroupResource
     from .resources.agent_conversation import AgentConversationResource, AsyncAgentConversationResource
@@ -119,14 +127,24 @@ if TYPE_CHECKING:
     from .resources.customer_flow_folder import CustomerFlowFolderResource, AsyncCustomerFlowFolderResource
     from .resources.simulation_run_group import SimulationRunGroupResource, AsyncSimulationRunGroupResource
     from .resources.metric_collection_job import MetricCollectionJobResource, AsyncMetricCollectionJobResource
+    from .resources.phone_number_end_user import PhoneNumberEndUserResource, AsyncPhoneNumberEndUserResource
     from .resources.simulation_audio_clip import SimulationAudioClipResource, AsyncSimulationAudioClipResource
     from .resources.simulation_environment import SimulationEnvironmentResource, AsyncSimulationEnvironmentResource
+    from .resources.agent_autoimprove_suite import AgentAutoimproveSuiteResource, AsyncAgentAutoimproveSuiteResource
     from .resources.customer_flow_edge_case import CustomerFlowEdgeCaseResource, AsyncCustomerFlowEdgeCaseResource
     from .resources.http_request_definition import HTTPRequestDefinitionResource, AsyncHTTPRequestDefinitionResource
     from .resources.simulation_phone_number import SimulationPhoneNumberResource, AsyncSimulationPhoneNumberResource
     from .resources.simulation_run_plan_job import SimulationRunPlanJobResource, AsyncSimulationRunPlanJobResource
     from .resources.simulation_tool_fixture import SimulationToolFixtureResource, AsyncSimulationToolFixtureResource
     from .resources.simulation_job_tool_mock import SimulationJobToolMockResource, AsyncSimulationJobToolMockResource
+    from .resources.model_migration_replay_set import (
+        ModelMigrationReplaySetResource,
+        AsyncModelMigrationReplaySetResource,
+    )
+    from .resources.simulation_auto_optimization import (
+        SimulationAutoOptimizationResource,
+        AsyncSimulationAutoOptimizationResource,
+    )
 
 __all__ = ["Timeout", "Transport", "ProxiesTypes", "RequestOptions", "Roark", "AsyncRoark", "Client", "AsyncClient"]
 
@@ -337,6 +355,12 @@ class Roark(SyncAPIClient):
         return SimulationRunPlanJobResource(self)
 
     @cached_property
+    def simulation_auto_optimization(self) -> SimulationAutoOptimizationResource:
+        from .resources.simulation_auto_optimization import SimulationAutoOptimizationResource
+
+        return SimulationAutoOptimizationResource(self)
+
+    @cached_property
     def simulation_persona(self) -> SimulationPersonaResource:
         from .resources.simulation_persona import SimulationPersonaResource
 
@@ -371,6 +395,18 @@ class Roark(SyncAPIClient):
         from .resources.autoimprove_job import AutoimproveJobResource
 
         return AutoimproveJobResource(self)
+
+    @cached_property
+    def model_migration(self) -> ModelMigrationResource:
+        from .resources.model_migration import ModelMigrationResource
+
+        return ModelMigrationResource(self)
+
+    @cached_property
+    def model_migration_replay_set(self) -> ModelMigrationReplaySetResource:
+        from .resources.model_migration_replay_set import ModelMigrationReplaySetResource
+
+        return ModelMigrationReplaySetResource(self)
 
     @cached_property
     def customer_flow(self) -> CustomerFlowResource:
@@ -409,10 +445,28 @@ class Roark(SyncAPIClient):
         return PhoneNumberResource(self)
 
     @cached_property
+    def phone_number_end_user(self) -> PhoneNumberEndUserResource:
+        from .resources.phone_number_end_user import PhoneNumberEndUserResource
+
+        return PhoneNumberEndUserResource(self)
+
+    @cached_property
     def agent_prompt(self) -> AgentPromptResource:
         from .resources.agent_prompt import AgentPromptResource
 
         return AgentPromptResource(self)
+
+    @cached_property
+    def agent_timeline(self) -> AgentTimelineResource:
+        from .resources.agent_timeline import AgentTimelineResource
+
+        return AgentTimelineResource(self)
+
+    @cached_property
+    def agent_autoimprove_suite(self) -> AgentAutoimproveSuiteResource:
+        from .resources.agent_autoimprove_suite import AgentAutoimproveSuiteResource
+
+        return AgentAutoimproveSuiteResource(self)
 
     @cached_property
     def agent_version(self) -> AgentVersionResource:
@@ -813,6 +867,12 @@ class AsyncRoark(AsyncAPIClient):
         return AsyncSimulationRunPlanJobResource(self)
 
     @cached_property
+    def simulation_auto_optimization(self) -> AsyncSimulationAutoOptimizationResource:
+        from .resources.simulation_auto_optimization import AsyncSimulationAutoOptimizationResource
+
+        return AsyncSimulationAutoOptimizationResource(self)
+
+    @cached_property
     def simulation_persona(self) -> AsyncSimulationPersonaResource:
         from .resources.simulation_persona import AsyncSimulationPersonaResource
 
@@ -847,6 +907,18 @@ class AsyncRoark(AsyncAPIClient):
         from .resources.autoimprove_job import AsyncAutoimproveJobResource
 
         return AsyncAutoimproveJobResource(self)
+
+    @cached_property
+    def model_migration(self) -> AsyncModelMigrationResource:
+        from .resources.model_migration import AsyncModelMigrationResource
+
+        return AsyncModelMigrationResource(self)
+
+    @cached_property
+    def model_migration_replay_set(self) -> AsyncModelMigrationReplaySetResource:
+        from .resources.model_migration_replay_set import AsyncModelMigrationReplaySetResource
+
+        return AsyncModelMigrationReplaySetResource(self)
 
     @cached_property
     def customer_flow(self) -> AsyncCustomerFlowResource:
@@ -885,10 +957,28 @@ class AsyncRoark(AsyncAPIClient):
         return AsyncPhoneNumberResource(self)
 
     @cached_property
+    def phone_number_end_user(self) -> AsyncPhoneNumberEndUserResource:
+        from .resources.phone_number_end_user import AsyncPhoneNumberEndUserResource
+
+        return AsyncPhoneNumberEndUserResource(self)
+
+    @cached_property
     def agent_prompt(self) -> AsyncAgentPromptResource:
         from .resources.agent_prompt import AsyncAgentPromptResource
 
         return AsyncAgentPromptResource(self)
+
+    @cached_property
+    def agent_timeline(self) -> AsyncAgentTimelineResource:
+        from .resources.agent_timeline import AsyncAgentTimelineResource
+
+        return AsyncAgentTimelineResource(self)
+
+    @cached_property
+    def agent_autoimprove_suite(self) -> AsyncAgentAutoimproveSuiteResource:
+        from .resources.agent_autoimprove_suite import AsyncAgentAutoimproveSuiteResource
+
+        return AsyncAgentAutoimproveSuiteResource(self)
 
     @cached_property
     def agent_version(self) -> AsyncAgentVersionResource:
@@ -1228,6 +1318,14 @@ class RoarkWithRawResponse:
         return SimulationRunPlanJobResourceWithRawResponse(self._client.simulation_run_plan_job)
 
     @cached_property
+    def simulation_auto_optimization(
+        self,
+    ) -> simulation_auto_optimization.SimulationAutoOptimizationResourceWithRawResponse:
+        from .resources.simulation_auto_optimization import SimulationAutoOptimizationResourceWithRawResponse
+
+        return SimulationAutoOptimizationResourceWithRawResponse(self._client.simulation_auto_optimization)
+
+    @cached_property
     def simulation_persona(self) -> simulation_persona.SimulationPersonaResourceWithRawResponse:
         from .resources.simulation_persona import SimulationPersonaResourceWithRawResponse
 
@@ -1262,6 +1360,18 @@ class RoarkWithRawResponse:
         from .resources.autoimprove_job import AutoimproveJobResourceWithRawResponse
 
         return AutoimproveJobResourceWithRawResponse(self._client.autoimprove_job)
+
+    @cached_property
+    def model_migration(self) -> model_migration.ModelMigrationResourceWithRawResponse:
+        from .resources.model_migration import ModelMigrationResourceWithRawResponse
+
+        return ModelMigrationResourceWithRawResponse(self._client.model_migration)
+
+    @cached_property
+    def model_migration_replay_set(self) -> model_migration_replay_set.ModelMigrationReplaySetResourceWithRawResponse:
+        from .resources.model_migration_replay_set import ModelMigrationReplaySetResourceWithRawResponse
+
+        return ModelMigrationReplaySetResourceWithRawResponse(self._client.model_migration_replay_set)
 
     @cached_property
     def customer_flow(self) -> customer_flow.CustomerFlowResourceWithRawResponse:
@@ -1300,10 +1410,28 @@ class RoarkWithRawResponse:
         return PhoneNumberResourceWithRawResponse(self._client.phone_number)
 
     @cached_property
+    def phone_number_end_user(self) -> phone_number_end_user.PhoneNumberEndUserResourceWithRawResponse:
+        from .resources.phone_number_end_user import PhoneNumberEndUserResourceWithRawResponse
+
+        return PhoneNumberEndUserResourceWithRawResponse(self._client.phone_number_end_user)
+
+    @cached_property
     def agent_prompt(self) -> agent_prompt.AgentPromptResourceWithRawResponse:
         from .resources.agent_prompt import AgentPromptResourceWithRawResponse
 
         return AgentPromptResourceWithRawResponse(self._client.agent_prompt)
+
+    @cached_property
+    def agent_timeline(self) -> agent_timeline.AgentTimelineResourceWithRawResponse:
+        from .resources.agent_timeline import AgentTimelineResourceWithRawResponse
+
+        return AgentTimelineResourceWithRawResponse(self._client.agent_timeline)
+
+    @cached_property
+    def agent_autoimprove_suite(self) -> agent_autoimprove_suite.AgentAutoimproveSuiteResourceWithRawResponse:
+        from .resources.agent_autoimprove_suite import AgentAutoimproveSuiteResourceWithRawResponse
+
+        return AgentAutoimproveSuiteResourceWithRawResponse(self._client.agent_autoimprove_suite)
 
     @cached_property
     def agent_version(self) -> agent_version.AgentVersionResourceWithRawResponse:
@@ -1517,6 +1645,14 @@ class AsyncRoarkWithRawResponse:
         return AsyncSimulationRunPlanJobResourceWithRawResponse(self._client.simulation_run_plan_job)
 
     @cached_property
+    def simulation_auto_optimization(
+        self,
+    ) -> simulation_auto_optimization.AsyncSimulationAutoOptimizationResourceWithRawResponse:
+        from .resources.simulation_auto_optimization import AsyncSimulationAutoOptimizationResourceWithRawResponse
+
+        return AsyncSimulationAutoOptimizationResourceWithRawResponse(self._client.simulation_auto_optimization)
+
+    @cached_property
     def simulation_persona(self) -> simulation_persona.AsyncSimulationPersonaResourceWithRawResponse:
         from .resources.simulation_persona import AsyncSimulationPersonaResourceWithRawResponse
 
@@ -1551,6 +1687,20 @@ class AsyncRoarkWithRawResponse:
         from .resources.autoimprove_job import AsyncAutoimproveJobResourceWithRawResponse
 
         return AsyncAutoimproveJobResourceWithRawResponse(self._client.autoimprove_job)
+
+    @cached_property
+    def model_migration(self) -> model_migration.AsyncModelMigrationResourceWithRawResponse:
+        from .resources.model_migration import AsyncModelMigrationResourceWithRawResponse
+
+        return AsyncModelMigrationResourceWithRawResponse(self._client.model_migration)
+
+    @cached_property
+    def model_migration_replay_set(
+        self,
+    ) -> model_migration_replay_set.AsyncModelMigrationReplaySetResourceWithRawResponse:
+        from .resources.model_migration_replay_set import AsyncModelMigrationReplaySetResourceWithRawResponse
+
+        return AsyncModelMigrationReplaySetResourceWithRawResponse(self._client.model_migration_replay_set)
 
     @cached_property
     def customer_flow(self) -> customer_flow.AsyncCustomerFlowResourceWithRawResponse:
@@ -1589,10 +1739,28 @@ class AsyncRoarkWithRawResponse:
         return AsyncPhoneNumberResourceWithRawResponse(self._client.phone_number)
 
     @cached_property
+    def phone_number_end_user(self) -> phone_number_end_user.AsyncPhoneNumberEndUserResourceWithRawResponse:
+        from .resources.phone_number_end_user import AsyncPhoneNumberEndUserResourceWithRawResponse
+
+        return AsyncPhoneNumberEndUserResourceWithRawResponse(self._client.phone_number_end_user)
+
+    @cached_property
     def agent_prompt(self) -> agent_prompt.AsyncAgentPromptResourceWithRawResponse:
         from .resources.agent_prompt import AsyncAgentPromptResourceWithRawResponse
 
         return AsyncAgentPromptResourceWithRawResponse(self._client.agent_prompt)
+
+    @cached_property
+    def agent_timeline(self) -> agent_timeline.AsyncAgentTimelineResourceWithRawResponse:
+        from .resources.agent_timeline import AsyncAgentTimelineResourceWithRawResponse
+
+        return AsyncAgentTimelineResourceWithRawResponse(self._client.agent_timeline)
+
+    @cached_property
+    def agent_autoimprove_suite(self) -> agent_autoimprove_suite.AsyncAgentAutoimproveSuiteResourceWithRawResponse:
+        from .resources.agent_autoimprove_suite import AsyncAgentAutoimproveSuiteResourceWithRawResponse
+
+        return AsyncAgentAutoimproveSuiteResourceWithRawResponse(self._client.agent_autoimprove_suite)
 
     @cached_property
     def agent_version(self) -> agent_version.AsyncAgentVersionResourceWithRawResponse:
@@ -1806,6 +1974,14 @@ class RoarkWithStreamedResponse:
         return SimulationRunPlanJobResourceWithStreamingResponse(self._client.simulation_run_plan_job)
 
     @cached_property
+    def simulation_auto_optimization(
+        self,
+    ) -> simulation_auto_optimization.SimulationAutoOptimizationResourceWithStreamingResponse:
+        from .resources.simulation_auto_optimization import SimulationAutoOptimizationResourceWithStreamingResponse
+
+        return SimulationAutoOptimizationResourceWithStreamingResponse(self._client.simulation_auto_optimization)
+
+    @cached_property
     def simulation_persona(self) -> simulation_persona.SimulationPersonaResourceWithStreamingResponse:
         from .resources.simulation_persona import SimulationPersonaResourceWithStreamingResponse
 
@@ -1840,6 +2016,20 @@ class RoarkWithStreamedResponse:
         from .resources.autoimprove_job import AutoimproveJobResourceWithStreamingResponse
 
         return AutoimproveJobResourceWithStreamingResponse(self._client.autoimprove_job)
+
+    @cached_property
+    def model_migration(self) -> model_migration.ModelMigrationResourceWithStreamingResponse:
+        from .resources.model_migration import ModelMigrationResourceWithStreamingResponse
+
+        return ModelMigrationResourceWithStreamingResponse(self._client.model_migration)
+
+    @cached_property
+    def model_migration_replay_set(
+        self,
+    ) -> model_migration_replay_set.ModelMigrationReplaySetResourceWithStreamingResponse:
+        from .resources.model_migration_replay_set import ModelMigrationReplaySetResourceWithStreamingResponse
+
+        return ModelMigrationReplaySetResourceWithStreamingResponse(self._client.model_migration_replay_set)
 
     @cached_property
     def customer_flow(self) -> customer_flow.CustomerFlowResourceWithStreamingResponse:
@@ -1878,10 +2068,28 @@ class RoarkWithStreamedResponse:
         return PhoneNumberResourceWithStreamingResponse(self._client.phone_number)
 
     @cached_property
+    def phone_number_end_user(self) -> phone_number_end_user.PhoneNumberEndUserResourceWithStreamingResponse:
+        from .resources.phone_number_end_user import PhoneNumberEndUserResourceWithStreamingResponse
+
+        return PhoneNumberEndUserResourceWithStreamingResponse(self._client.phone_number_end_user)
+
+    @cached_property
     def agent_prompt(self) -> agent_prompt.AgentPromptResourceWithStreamingResponse:
         from .resources.agent_prompt import AgentPromptResourceWithStreamingResponse
 
         return AgentPromptResourceWithStreamingResponse(self._client.agent_prompt)
+
+    @cached_property
+    def agent_timeline(self) -> agent_timeline.AgentTimelineResourceWithStreamingResponse:
+        from .resources.agent_timeline import AgentTimelineResourceWithStreamingResponse
+
+        return AgentTimelineResourceWithStreamingResponse(self._client.agent_timeline)
+
+    @cached_property
+    def agent_autoimprove_suite(self) -> agent_autoimprove_suite.AgentAutoimproveSuiteResourceWithStreamingResponse:
+        from .resources.agent_autoimprove_suite import AgentAutoimproveSuiteResourceWithStreamingResponse
+
+        return AgentAutoimproveSuiteResourceWithStreamingResponse(self._client.agent_autoimprove_suite)
 
     @cached_property
     def agent_version(self) -> agent_version.AgentVersionResourceWithStreamingResponse:
@@ -2101,6 +2309,14 @@ class AsyncRoarkWithStreamedResponse:
         return AsyncSimulationRunPlanJobResourceWithStreamingResponse(self._client.simulation_run_plan_job)
 
     @cached_property
+    def simulation_auto_optimization(
+        self,
+    ) -> simulation_auto_optimization.AsyncSimulationAutoOptimizationResourceWithStreamingResponse:
+        from .resources.simulation_auto_optimization import AsyncSimulationAutoOptimizationResourceWithStreamingResponse
+
+        return AsyncSimulationAutoOptimizationResourceWithStreamingResponse(self._client.simulation_auto_optimization)
+
+    @cached_property
     def simulation_persona(self) -> simulation_persona.AsyncSimulationPersonaResourceWithStreamingResponse:
         from .resources.simulation_persona import AsyncSimulationPersonaResourceWithStreamingResponse
 
@@ -2135,6 +2351,20 @@ class AsyncRoarkWithStreamedResponse:
         from .resources.autoimprove_job import AsyncAutoimproveJobResourceWithStreamingResponse
 
         return AsyncAutoimproveJobResourceWithStreamingResponse(self._client.autoimprove_job)
+
+    @cached_property
+    def model_migration(self) -> model_migration.AsyncModelMigrationResourceWithStreamingResponse:
+        from .resources.model_migration import AsyncModelMigrationResourceWithStreamingResponse
+
+        return AsyncModelMigrationResourceWithStreamingResponse(self._client.model_migration)
+
+    @cached_property
+    def model_migration_replay_set(
+        self,
+    ) -> model_migration_replay_set.AsyncModelMigrationReplaySetResourceWithStreamingResponse:
+        from .resources.model_migration_replay_set import AsyncModelMigrationReplaySetResourceWithStreamingResponse
+
+        return AsyncModelMigrationReplaySetResourceWithStreamingResponse(self._client.model_migration_replay_set)
 
     @cached_property
     def customer_flow(self) -> customer_flow.AsyncCustomerFlowResourceWithStreamingResponse:
@@ -2173,10 +2403,30 @@ class AsyncRoarkWithStreamedResponse:
         return AsyncPhoneNumberResourceWithStreamingResponse(self._client.phone_number)
 
     @cached_property
+    def phone_number_end_user(self) -> phone_number_end_user.AsyncPhoneNumberEndUserResourceWithStreamingResponse:
+        from .resources.phone_number_end_user import AsyncPhoneNumberEndUserResourceWithStreamingResponse
+
+        return AsyncPhoneNumberEndUserResourceWithStreamingResponse(self._client.phone_number_end_user)
+
+    @cached_property
     def agent_prompt(self) -> agent_prompt.AsyncAgentPromptResourceWithStreamingResponse:
         from .resources.agent_prompt import AsyncAgentPromptResourceWithStreamingResponse
 
         return AsyncAgentPromptResourceWithStreamingResponse(self._client.agent_prompt)
+
+    @cached_property
+    def agent_timeline(self) -> agent_timeline.AsyncAgentTimelineResourceWithStreamingResponse:
+        from .resources.agent_timeline import AsyncAgentTimelineResourceWithStreamingResponse
+
+        return AsyncAgentTimelineResourceWithStreamingResponse(self._client.agent_timeline)
+
+    @cached_property
+    def agent_autoimprove_suite(
+        self,
+    ) -> agent_autoimprove_suite.AsyncAgentAutoimproveSuiteResourceWithStreamingResponse:
+        from .resources.agent_autoimprove_suite import AsyncAgentAutoimproveSuiteResourceWithStreamingResponse
+
+        return AsyncAgentAutoimproveSuiteResourceWithStreamingResponse(self._client.agent_autoimprove_suite)
 
     @cached_property
     def agent_version(self) -> agent_version.AsyncAgentVersionResourceWithStreamingResponse:

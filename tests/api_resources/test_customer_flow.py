@@ -334,6 +334,7 @@ class TestCustomerFlow:
     def test_method_list_with_all_params(self, client: Roark) -> None:
         customer_flow = client.customer_flow.list(
             after="after",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             folder_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             include_subfolders="true",
             include_system="true",
@@ -995,6 +996,7 @@ class TestAsyncCustomerFlow:
     async def test_method_list_with_all_params(self, async_client: AsyncRoark) -> None:
         customer_flow = await async_client.customer_flow.list(
             after="after",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             folder_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             include_subfolders="true",
             include_system="true",

@@ -16,6 +16,7 @@ from roark_analytics.types import (
     AutoimproveJobDismissResponse,
     AutoimproveJobGetByIDResponse,
     AutoimproveJobPromoteResponse,
+    AutoimproveJobRollbackResponse,
     AutoimproveJobSendGuidanceResponse,
     AutoimproveJobAnswerQuestionResponse,
 )
@@ -30,8 +31,6 @@ class TestAutoimproveJob:
     def test_method_create(self, client: Roark) -> None:
         autoimprove_job = client.autoimprove_job.create(
             agent_id="b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
-            objective_label="Consent collection should pass",
-            objective_metric_definition_id="f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
         )
         assert_matches_type(AutoimproveJobCreateResponse, autoimprove_job, path=["response"])
 
@@ -39,11 +38,12 @@ class TestAutoimproveJob:
     def test_method_create_with_all_params(self, client: Roark) -> None:
         autoimprove_job = client.autoimprove_job.create(
             agent_id="b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
-            objective_label="Consent collection should pass",
-            objective_metric_definition_id="f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
             customer_integration_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            issue_id="a1f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
             max_iterations=1,
             max_sim_calls=1,
+            objective_label="Consent collection should pass",
+            objective_metric_definition_id="f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
             staging_agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             target_value=90,
             validation_run_plan_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
@@ -54,8 +54,6 @@ class TestAutoimproveJob:
     def test_raw_response_create(self, client: Roark) -> None:
         response = client.autoimprove_job.with_raw_response.create(
             agent_id="b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
-            objective_label="Consent collection should pass",
-            objective_metric_definition_id="f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
         )
 
         assert response.is_closed is True
@@ -67,8 +65,6 @@ class TestAutoimproveJob:
     def test_streaming_response_create(self, client: Roark) -> None:
         with client.autoimprove_job.with_streaming_response.create(
             agent_id="b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
-            objective_label="Consent collection should pass",
-            objective_metric_definition_id="f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -186,14 +182,23 @@ class TestAutoimproveJob:
     @parametrize
     def test_method_dismiss(self, client: Roark) -> None:
         autoimprove_job = client.autoimprove_job.dismiss(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            job_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(AutoimproveJobDismissResponse, autoimprove_job, path=["response"])
+
+    @parametrize
+    def test_method_dismiss_with_all_params(self, client: Roark) -> None:
+        autoimprove_job = client.autoimprove_job.dismiss(
+            job_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            note="note",
+            reason="NOT_A_REAL_PROBLEM",
         )
         assert_matches_type(AutoimproveJobDismissResponse, autoimprove_job, path=["response"])
 
     @parametrize
     def test_raw_response_dismiss(self, client: Roark) -> None:
         response = client.autoimprove_job.with_raw_response.dismiss(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            job_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
 
         assert response.is_closed is True
@@ -204,7 +209,7 @@ class TestAutoimproveJob:
     @parametrize
     def test_streaming_response_dismiss(self, client: Roark) -> None:
         with client.autoimprove_job.with_streaming_response.dismiss(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            job_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -218,7 +223,7 @@ class TestAutoimproveJob:
     def test_path_params_dismiss(self, client: Roark) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
             client.autoimprove_job.with_raw_response.dismiss(
-                "",
+                job_id="",
             )
 
     @parametrize
@@ -298,6 +303,44 @@ class TestAutoimproveJob:
             )
 
     @parametrize
+    def test_method_rollback(self, client: Roark) -> None:
+        autoimprove_job = client.autoimprove_job.rollback(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(AutoimproveJobRollbackResponse, autoimprove_job, path=["response"])
+
+    @parametrize
+    def test_raw_response_rollback(self, client: Roark) -> None:
+        response = client.autoimprove_job.with_raw_response.rollback(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        autoimprove_job = response.parse()
+        assert_matches_type(AutoimproveJobRollbackResponse, autoimprove_job, path=["response"])
+
+    @parametrize
+    def test_streaming_response_rollback(self, client: Roark) -> None:
+        with client.autoimprove_job.with_streaming_response.rollback(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            autoimprove_job = response.parse()
+            assert_matches_type(AutoimproveJobRollbackResponse, autoimprove_job, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    def test_path_params_rollback(self, client: Roark) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
+            client.autoimprove_job.with_raw_response.rollback(
+                "",
+            )
+
+    @parametrize
     def test_method_send_guidance(self, client: Roark) -> None:
         autoimprove_job = client.autoimprove_job.send_guidance(
             job_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
@@ -349,8 +392,6 @@ class TestAsyncAutoimproveJob:
     async def test_method_create(self, async_client: AsyncRoark) -> None:
         autoimprove_job = await async_client.autoimprove_job.create(
             agent_id="b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
-            objective_label="Consent collection should pass",
-            objective_metric_definition_id="f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
         )
         assert_matches_type(AutoimproveJobCreateResponse, autoimprove_job, path=["response"])
 
@@ -358,11 +399,12 @@ class TestAsyncAutoimproveJob:
     async def test_method_create_with_all_params(self, async_client: AsyncRoark) -> None:
         autoimprove_job = await async_client.autoimprove_job.create(
             agent_id="b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
-            objective_label="Consent collection should pass",
-            objective_metric_definition_id="f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
             customer_integration_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            issue_id="a1f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
             max_iterations=1,
             max_sim_calls=1,
+            objective_label="Consent collection should pass",
+            objective_metric_definition_id="f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
             staging_agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             target_value=90,
             validation_run_plan_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
@@ -373,8 +415,6 @@ class TestAsyncAutoimproveJob:
     async def test_raw_response_create(self, async_client: AsyncRoark) -> None:
         response = await async_client.autoimprove_job.with_raw_response.create(
             agent_id="b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
-            objective_label="Consent collection should pass",
-            objective_metric_definition_id="f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
         )
 
         assert response.is_closed is True
@@ -386,8 +426,6 @@ class TestAsyncAutoimproveJob:
     async def test_streaming_response_create(self, async_client: AsyncRoark) -> None:
         async with async_client.autoimprove_job.with_streaming_response.create(
             agent_id="b3b0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
-            objective_label="Consent collection should pass",
-            objective_metric_definition_id="f2f0c8e2-4c1d-4f6a-9e2b-1a2b3c4d5e6f",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -505,14 +543,23 @@ class TestAsyncAutoimproveJob:
     @parametrize
     async def test_method_dismiss(self, async_client: AsyncRoark) -> None:
         autoimprove_job = await async_client.autoimprove_job.dismiss(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            job_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(AutoimproveJobDismissResponse, autoimprove_job, path=["response"])
+
+    @parametrize
+    async def test_method_dismiss_with_all_params(self, async_client: AsyncRoark) -> None:
+        autoimprove_job = await async_client.autoimprove_job.dismiss(
+            job_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            note="note",
+            reason="NOT_A_REAL_PROBLEM",
         )
         assert_matches_type(AutoimproveJobDismissResponse, autoimprove_job, path=["response"])
 
     @parametrize
     async def test_raw_response_dismiss(self, async_client: AsyncRoark) -> None:
         response = await async_client.autoimprove_job.with_raw_response.dismiss(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            job_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
 
         assert response.is_closed is True
@@ -523,7 +570,7 @@ class TestAsyncAutoimproveJob:
     @parametrize
     async def test_streaming_response_dismiss(self, async_client: AsyncRoark) -> None:
         async with async_client.autoimprove_job.with_streaming_response.dismiss(
-            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            job_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -537,7 +584,7 @@ class TestAsyncAutoimproveJob:
     async def test_path_params_dismiss(self, async_client: AsyncRoark) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
             await async_client.autoimprove_job.with_raw_response.dismiss(
-                "",
+                job_id="",
             )
 
     @parametrize
@@ -613,6 +660,44 @@ class TestAsyncAutoimproveJob:
     async def test_path_params_promote(self, async_client: AsyncRoark) -> None:
         with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
             await async_client.autoimprove_job.with_raw_response.promote(
+                "",
+            )
+
+    @parametrize
+    async def test_method_rollback(self, async_client: AsyncRoark) -> None:
+        autoimprove_job = await async_client.autoimprove_job.rollback(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+        assert_matches_type(AutoimproveJobRollbackResponse, autoimprove_job, path=["response"])
+
+    @parametrize
+    async def test_raw_response_rollback(self, async_client: AsyncRoark) -> None:
+        response = await async_client.autoimprove_job.with_raw_response.rollback(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        )
+
+        assert response.is_closed is True
+        assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+        autoimprove_job = await response.parse()
+        assert_matches_type(AutoimproveJobRollbackResponse, autoimprove_job, path=["response"])
+
+    @parametrize
+    async def test_streaming_response_rollback(self, async_client: AsyncRoark) -> None:
+        async with async_client.autoimprove_job.with_streaming_response.rollback(
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+        ) as response:
+            assert not response.is_closed
+            assert response.http_request.headers.get("X-Stainless-Lang") == "python"
+
+            autoimprove_job = await response.parse()
+            assert_matches_type(AutoimproveJobRollbackResponse, autoimprove_job, path=["response"])
+
+        assert cast(Any, response.is_closed) is True
+
+    @parametrize
+    async def test_path_params_rollback(self, async_client: AsyncRoark) -> None:
+        with pytest.raises(ValueError, match=r"Expected a non-empty value for `job_id` but received ''"):
+            await async_client.autoimprove_job.with_raw_response.rollback(
                 "",
             )
 

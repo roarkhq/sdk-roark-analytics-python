@@ -25,6 +25,7 @@ __all__ = [
     "DataDocumentExecutiveSummary",
     "DataDocumentExecutiveSummaryKeyFinding",
     "DataDocumentExecutiveSummaryKeyFindingCall",
+    "DataDocumentExecutiveSummaryKeyFindingCallFact",
     "DataDocumentExecutiveSummarySection",
     "DataDocumentHeadline",
     "DataDocumentHeadlineStatTile",
@@ -39,6 +40,7 @@ __all__ = [
     "DataDocumentThemeIssue",
     "DataDocumentVolume",
     "DataDocumentVolumeEnding",
+    "DataSuggestedMetric",
 ]
 
 
@@ -252,6 +254,18 @@ class DataDocumentEvidence(BaseModel):
     sampled: bool
 
 
+class DataDocumentExecutiveSummaryKeyFindingCallFact(BaseModel):
+    basis: Literal["CONTRADICTS_GIVEN", "CONTRADICTS_CONVERSATION", "NOT_GIVEN"]
+
+    truth_quote: Optional[str] = FieldInfo(alias="truthQuote")
+
+    truth_ref: Optional[str] = FieldInfo(alias="truthRef")
+
+    truth_source_kind: Optional[Literal["AGENT_PROMPT", "KNOWLEDGE_BASE", "TOOL_RESULT", "CALLER"]] = FieldInfo(
+        alias="truthSourceKind"
+    )
+
+
 class DataDocumentExecutiveSummaryKeyFindingCall(BaseModel):
     call_id: Optional[str] = FieldInfo(alias="callId")
 
@@ -260,6 +274,8 @@ class DataDocumentExecutiveSummaryKeyFindingCall(BaseModel):
     cue_ms: Optional[int] = FieldInfo(alias="cueMs")
 
     persona_name: Optional[str] = FieldInfo(alias="personaName")
+
+    fact: Optional[DataDocumentExecutiveSummaryKeyFindingCallFact] = None
 
 
 class DataDocumentExecutiveSummaryKeyFinding(BaseModel):
@@ -497,9 +513,19 @@ class DataDocumentTheme(BaseModel):
 
     checks: Optional[List[DataDocumentThemeCheck]] = None
 
+    issue_id: Optional[str] = FieldInfo(alias="issueId", default=None)
+
     member_calls: Optional[List[DataDocumentExecutiveSummaryKeyFindingCall]] = FieldInfo(
         alias="memberCalls", default=None
     )
+
+    missed_by_metrics: Optional[List[str]] = FieldInfo(alias="missedByMetrics", default=None)
+
+    review_finding_id: Optional[str] = FieldInfo(alias="reviewFindingId", default=None)
+
+    seen_once: Optional[bool] = FieldInfo(alias="seenOnce", default=None)
+
+    source: Optional[Literal["CHECK", "REVIEW"]] = None
 
     supported_by_transcript: Optional[bool] = FieldInfo(alias="supportedByTranscript", default=None)
 
@@ -558,12 +584,42 @@ class DataDocument(BaseModel):
     volume: DataDocumentVolume
 
 
+class DataSuggestedMetric(BaseModel):
+    description: str
+    """
+    What the metric measures. For CREATE_METRIC this is the rule the agent is held
+    to: use it as the instructions of a new custom metric.
+    """
+
+    kind: Literal["ADD_METRIC", "CREATE_METRIC"]
+    """
+    ADD_METRIC: a metric the project already has measures this and does not score
+    these calls. CREATE_METRIC: a yes/no metric drafted for it.
+    """
+
+    metric_definition_id: Optional[str] = FieldInfo(alias="metricDefinitionId")
+    """
+    The metric to add to a metric policy. Null for a drafted metric that has not
+    been created.
+    """
+
+    metric_policy_id: Optional[str] = FieldInfo(alias="metricPolicyId")
+    """The metric policy it was added to once APPLIED, else null."""
+
+    name: str
+
+    review_finding_id: str = FieldInfo(alias="reviewFindingId")
+    """The theme it is for: the `reviewFindingId` of one of `document.themes`."""
+
+    status: Literal["PROPOSED", "APPLIED", "DISMISSED"]
+    """
+    PROPOSED until it is added to a metric policy, then APPLIED. Nothing is scored
+    or billed before that.
+    """
+
+
 class Data(BaseModel):
-    """
-    One written report over one period. `document` is null until `status` is READY;
-    every number in it comes from the analytics engine (the same reads `GET
-    /v1/dashboard/{dashboardId}/data` makes over the same window and filters).
-    """
+    """One written report, with the metrics suggested from it."""
 
     id: str
 
@@ -591,15 +647,23 @@ class Data(BaseModel):
 
     status: Literal["PENDING", "GENERATING", "READY", "FAILED"]
 
+    suggested_metrics: List[DataSuggestedMetric] = FieldInfo(alias="suggestedMetrics")
+    """
+    Metrics that would catch this report's themes on later calls. Suggested on daily
+    reports only. Dismissed ones are left out.
+    """
+
+    suggested_metrics_pending: bool = FieldInfo(alias="suggestedMetricsPending")
+    """
+    True while `suggestedMetrics` are still being worked out, which goes on for a
+    few minutes after the report is ready.
+    """
+
     timezone: str
 
-    trigger: Literal["SCHEDULED", "MANUAL"]
+    trigger: Literal["SCHEDULED", "MANUAL", "FIRST_CALLS"]
 
 
 class LiveReportGetDocumentResponse(BaseModel):
     data: Data
-    """
-    One written report over one period. `document` is null until `status` is READY;
-    every number in it comes from the analytics engine (the same reads `GET
-    /v1/dashboard/{dashboardId}/data` makes over the same window and filters).
-    """
+    """One written report, with the metrics suggested from it."""

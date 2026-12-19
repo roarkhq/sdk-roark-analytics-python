@@ -155,6 +155,7 @@ class ScriptedFlowVariantPersonaOverride(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -253,6 +254,9 @@ class ScriptedFlowVariantPersonaOverride(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -304,6 +308,9 @@ class ScriptedFlowVariantPersonaOverride(BaseModel):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """
@@ -442,6 +449,7 @@ class ImprovFlowVariantHandoffPersona(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -540,6 +548,9 @@ class ImprovFlowVariantHandoffPersona(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -591,6 +602,9 @@ class ImprovFlowVariantHandoffPersona(BaseModel):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """

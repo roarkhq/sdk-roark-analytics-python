@@ -41,6 +41,7 @@ class TestMetricPolicy:
                     "settings": {
                         "excluded_phrases": ["x"],
                         "knowledge_base_document_ids": ["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"},
                         "screening_brief": "x",
                         "tool_definition_ids": ["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
                         "verified_properties": ["x"],
@@ -123,6 +124,7 @@ class TestMetricPolicy:
                     "settings": {
                         "excluded_phrases": ["x"],
                         "knowledge_base_document_ids": ["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"},
                         "screening_brief": "x",
                         "tool_definition_ids": ["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
                         "verified_properties": ["x"],
@@ -300,6 +302,7 @@ class TestAsyncMetricPolicy:
                     "settings": {
                         "excluded_phrases": ["x"],
                         "knowledge_base_document_ids": ["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"},
                         "screening_brief": "x",
                         "tool_definition_ids": ["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
                         "verified_properties": ["x"],
@@ -382,6 +385,7 @@ class TestAsyncMetricPolicy:
                     "settings": {
                         "excluded_phrases": ["x"],
                         "knowledge_base_document_ids": ["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"},
                         "screening_brief": "x",
                         "tool_definition_ids": ["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
                         "verified_properties": ["x"],

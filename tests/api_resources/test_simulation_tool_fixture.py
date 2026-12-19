@@ -33,10 +33,12 @@ class TestSimulationToolFixture:
     def test_method_create_with_all_params(self, client: Roark) -> None:
         simulation_tool_fixture = client.simulation_tool_fixture.create(
             tool_name="lookup_availability",
+            argument_match={"card_last4": "4417"},
             customer_flow_variant_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             description="Forces the no-availability branch",
             enabled=True,
             response={"slots": []},
+            responses=[{"slots": []}, {"slots": ["2026-12-18T10:00:00Z"]}],
         )
         assert_matches_type(SimulationToolFixtureCreateResponse, simulation_tool_fixture, path=["response"])
 
@@ -78,6 +80,7 @@ class TestSimulationToolFixture:
             description="description",
             enabled=True,
             response="response",
+            responses=["responses"],
         )
         assert_matches_type(SimulationToolFixtureUpdateResponse, simulation_tool_fixture, path=["response"])
 
@@ -199,10 +202,12 @@ class TestAsyncSimulationToolFixture:
     async def test_method_create_with_all_params(self, async_client: AsyncRoark) -> None:
         simulation_tool_fixture = await async_client.simulation_tool_fixture.create(
             tool_name="lookup_availability",
+            argument_match={"card_last4": "4417"},
             customer_flow_variant_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             description="Forces the no-availability branch",
             enabled=True,
             response={"slots": []},
+            responses=[{"slots": []}, {"slots": ["2026-12-18T10:00:00Z"]}],
         )
         assert_matches_type(SimulationToolFixtureCreateResponse, simulation_tool_fixture, path=["response"])
 
@@ -244,6 +249,7 @@ class TestAsyncSimulationToolFixture:
             description="description",
             enabled=True,
             response="response",
+            responses=["responses"],
         )
         assert_matches_type(SimulationToolFixtureUpdateResponse, simulation_tool_fixture, path=["response"])
 
