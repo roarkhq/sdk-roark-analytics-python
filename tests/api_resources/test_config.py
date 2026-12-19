@@ -34,6 +34,7 @@ class TestConfig:
                 {
                     "kind": "agent",
                     "name": "x",
+                    "autoimprove": {"locked": ["PROMPT"]},
                     "custom_id": "customId",
                     "description": "description",
                     "display_name": "displayName",
@@ -100,6 +101,7 @@ class TestConfig:
                 {
                     "kind": "agent",
                     "name": "x",
+                    "autoimprove": {"locked": ["PROMPT"]},
                     "custom_id": "customId",
                     "description": "description",
                     "display_name": "displayName",
@@ -172,6 +174,7 @@ class TestAsyncConfig:
                 {
                     "kind": "agent",
                     "name": "x",
+                    "autoimprove": {"locked": ["PROMPT"]},
                     "custom_id": "customId",
                     "description": "description",
                     "display_name": "displayName",
@@ -238,6 +241,7 @@ class TestAsyncConfig:
                 {
                     "kind": "agent",
                     "name": "x",
+                    "autoimprove": {"locked": ["PROMPT"]},
                     "custom_id": "customId",
                     "description": "description",
                     "display_name": "displayName",

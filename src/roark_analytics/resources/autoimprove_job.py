@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+from typing import Optional
+from typing_extensions import Literal
+
 import httpx
 
 from ..types import (
     autoimprove_job_create_params,
+    autoimprove_job_dismiss_params,
     autoimprove_job_send_guidance_params,
     autoimprove_job_answer_question_params,
 )
@@ -25,6 +29,7 @@ from ..types.autoimprove_job_cancel_response import AutoimproveJobCancelResponse
 from ..types.autoimprove_job_create_response import AutoimproveJobCreateResponse
 from ..types.autoimprove_job_dismiss_response import AutoimproveJobDismissResponse
 from ..types.autoimprove_job_promote_response import AutoimproveJobPromoteResponse
+from ..types.autoimprove_job_rollback_response import AutoimproveJobRollbackResponse
 from ..types.autoimprove_job_get_by_id_response import AutoimproveJobGetByIDResponse
 from ..types.autoimprove_job_send_guidance_response import AutoimproveJobSendGuidanceResponse
 from ..types.autoimprove_job_answer_question_response import AutoimproveJobAnswerQuestionResponse
@@ -56,11 +61,12 @@ class AutoimproveJobResource(SyncAPIResource):
         self,
         *,
         agent_id: str,
-        objective_label: str,
-        objective_metric_definition_id: str,
         customer_integration_id: str | Omit = omit,
+        issue_id: str | Omit = omit,
         max_iterations: int | Omit = omit,
         max_sim_calls: int | Omit = omit,
+        objective_label: str | Omit = omit,
+        objective_metric_definition_id: str | Omit = omit,
         staging_agent_id: str | Omit = omit,
         target_value: float | Omit = omit,
         validation_run_plan_id: str | Omit = omit,
@@ -73,13 +79,22 @@ class AutoimproveJobResource(SyncAPIResource):
     ) -> AutoimproveJobCreateResponse:
         """Commission Roark on an objective.
 
-        It clones the agent into a staging shadow (or
-        uses your designated staging agent), authors a validation suite of simulated
-        callers, measures a baseline, changes the staging configuration, and re-tests
-        until the objective metric passes its target. Production is never touched by the
-        loop; verified changes wait for promotion. Requires an active provider
-        integration (Vapi, Retell, or ElevenLabs) with agent config writes enabled. One
-        live job per agent: starting a second returns a conflict. The job runs
+        It sets up a staging copy (a shadow clone of
+        the agent, your designated staging agent, or a copy of the settings for an agent
+        hosted on Roark), authors a validation suite of simulated callers, measures a
+        baseline, changes the staging configuration, and re-tests until the objective
+        metric passes its target. Production is never touched by the loop; verified
+        changes wait for promotion. An agent on a provider (Vapi, Retell, or ElevenLabs)
+        requires an active integration with agent config writes enabled. An agent hosted
+        on Roark requires nothing else. One live job per agent: starting a second
+        returns a conflict. Pass issueId to fix an issue. The issue must be in this
+        project and its conversations with the agent; the job is then the issue's fix,
+        and Roark starts no automatic fix for it. With issueId and no
+        objectiveMetricDefinitionId, the job starts with the defaults of a one-click
+        issue fix: the issue's check (or one Roark writes from it), a 90% pass rate and
+        at most 50 simulated calls. It is refused with 409 when the agent cannot take a
+        fix now (code improvement_cannot_start) or a job is live for it (code
+        improvement_fix_already_running), with the reason in the message. The job runs
         asynchronously; poll GET /v1/autoimprove/job/{jobId} or watch it in the
         dashboard. When its status is NEEDS_INPUT, answer via the answer endpoint; when
         AWAITING_PROMOTE, promote or dismiss.
@@ -87,24 +102,34 @@ class AutoimproveJobResource(SyncAPIResource):
         Args:
           agent_id: The production agent to improve. It is never modified until you promote.
 
-          objective_label: Human-readable label for the objective, shown everywhere the job appears.
-
-          objective_metric_definition_id: The metric that defines success: a pass/fail metric, or a threshold variant of a
-              scale metric (for example "PII Handling >= 4"). Roark measures the pass rate of
-              this metric across simulated calls.
-
           customer_integration_id: The provider integration whose credentials Roark uses. Omit to use the project's
               active integration for the agent's provider. The integration must have agent
-              config writes enabled.
+              config writes enabled. Not needed for an agent hosted on Roark.
+
+          issue_id: The issue this job fixes. It must be in this project, and its conversations must
+              be with agentId. The job then counts as the issue's fix: Roark starts no
+              automatic fix for it, and the issue links to the job.
 
           max_iterations: Cap on decision turns. Defaults to 50.
 
           max_sim_calls: Cap on simulated calls dialed. Defaults to 200.
 
-          staging_agent_id: An existing agent to stage changes on instead of the default shadow clone. Must
-              be a different agent from agentId, on the same provider.
+          objective_label: Human-readable label for the objective, shown everywhere the job appears.
+              Required with objectiveMetricDefinitionId.
 
-          target_value: The pass-rate percentage that counts as fixed. Defaults to 90.
+          objective_metric_definition_id: The metric that defines success: a pass/fail metric, or a threshold variant of a
+              scale metric (for example "PII Handling >= 4"). Roark measures the pass rate of
+              this metric across simulated calls. Required unless issueId is set; with issueId
+              and no metric, the job is started with the defaults of a one-click issue fix
+              (the issue's check or one Roark writes from it, 90%, at most 50 simulated
+              calls).
+
+          staging_agent_id: An existing agent to stage changes on instead of the default shadow clone. Must
+              be a different agent from agentId, on the same provider. Does not apply to an
+              agent hosted on Roark.
+
+          target_value: The pass-rate percentage that counts as fixed. Defaults to 90, the only value an
+              issue fix without objectiveMetricDefinitionId takes.
 
           validation_run_plan_id: An existing simulation run plan to validate with. Omit to let Roark author its
               own suite.
@@ -122,11 +147,12 @@ class AutoimproveJobResource(SyncAPIResource):
             body=maybe_transform(
                 {
                     "agent_id": agent_id,
-                    "objective_label": objective_label,
-                    "objective_metric_definition_id": objective_metric_definition_id,
                     "customer_integration_id": customer_integration_id,
+                    "issue_id": issue_id,
                     "max_iterations": max_iterations,
                     "max_sim_calls": max_sim_calls,
+                    "objective_label": objective_label,
+                    "objective_metric_definition_id": objective_metric_definition_id,
                     "staging_agent_id": staging_agent_id,
                     "target_value": target_value,
                     "validation_run_plan_id": validation_run_plan_id,
@@ -254,6 +280,8 @@ class AutoimproveJobResource(SyncAPIResource):
         self,
         job_id: str,
         *,
+        note: Optional[str] | Omit = omit,
+        reason: Optional[Literal["NOT_A_REAL_PROBLEM", "FIX_IS_WRONG", "WANTED_BEHAVIOUR", "OTHER"]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -264,9 +292,15 @@ class AutoimproveJobResource(SyncAPIResource):
         """
         Discard a verified job without promoting: production stays untouched and the
         staging resources are cleaned up. Only a job in AWAITING_PROMOTE can be
-        dismissed.
+        dismissed. The job ends as DISMISSED, with who dismissed it and when. The body
+        is optional: send a reason, a note, both or neither.
 
         Args:
+          note: Why, in your own words. Up to 2000 characters.
+
+          reason: Why you are turning the job down: NOT_A_REAL_PROBLEM, FIX_IS_WRONG,
+              WANTED_BEHAVIOUR (the agent should keep doing this) or OTHER.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -279,6 +313,13 @@ class AutoimproveJobResource(SyncAPIResource):
             raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
         return self._post(
             f"/v1/autoimprove/job/{job_id}/dismiss",
+            body=maybe_transform(
+                {
+                    "note": note,
+                    "reason": reason,
+                },
+                autoimprove_job_dismiss_params.AutoimproveJobDismissParams,
+            ),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -334,9 +375,13 @@ class AutoimproveJobResource(SyncAPIResource):
         """Apply the verified staging changes to the PRODUCTION agent.
 
         Only a job in
-        AWAITING_PROMOTE can be promoted. A snapshot of the production configuration is
-        taken immediately before the write, so the promote is fully rollbackable. After
-        the promote the staging shadow and its phone number are cleaned up.
+        AWAITING_PROMOTE can be promoted. For an agent hosted on Roark, promoting
+        publishes the changes as a new version, which you can undo with the rollback
+        endpoint. It returns a conflict while the agent has an open draft, or once
+        another version went live after the job started. For any other agent, a snapshot
+        of the production configuration is taken immediately before the write, so the
+        promote is fully rollbackable. After the promote the staging shadow and its
+        phone number are cleaned up.
 
         Args:
           extra_headers: Send extra headers
@@ -355,6 +400,42 @@ class AutoimproveJobResource(SyncAPIResource):
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
             cast_to=AutoimproveJobPromoteResponse,
+        )
+
+    def rollback(
+        self,
+        job_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AutoimproveJobRollbackResponse:
+        """
+        Undo a promoted job on an agent hosted on Roark: the version that was live
+        before the job goes live again, published as a new version. Only the latest
+        change can be undone this way. Once another version is live, roll back to the
+        version you want through the agent version endpoints instead.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not job_id:
+            raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
+        return self._post(
+            f"/v1/autoimprove/job/{job_id}/rollback",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=AutoimproveJobRollbackResponse,
         )
 
     def send_guidance(
@@ -422,11 +503,12 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
         self,
         *,
         agent_id: str,
-        objective_label: str,
-        objective_metric_definition_id: str,
         customer_integration_id: str | Omit = omit,
+        issue_id: str | Omit = omit,
         max_iterations: int | Omit = omit,
         max_sim_calls: int | Omit = omit,
+        objective_label: str | Omit = omit,
+        objective_metric_definition_id: str | Omit = omit,
         staging_agent_id: str | Omit = omit,
         target_value: float | Omit = omit,
         validation_run_plan_id: str | Omit = omit,
@@ -439,13 +521,22 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
     ) -> AutoimproveJobCreateResponse:
         """Commission Roark on an objective.
 
-        It clones the agent into a staging shadow (or
-        uses your designated staging agent), authors a validation suite of simulated
-        callers, measures a baseline, changes the staging configuration, and re-tests
-        until the objective metric passes its target. Production is never touched by the
-        loop; verified changes wait for promotion. Requires an active provider
-        integration (Vapi, Retell, or ElevenLabs) with agent config writes enabled. One
-        live job per agent: starting a second returns a conflict. The job runs
+        It sets up a staging copy (a shadow clone of
+        the agent, your designated staging agent, or a copy of the settings for an agent
+        hosted on Roark), authors a validation suite of simulated callers, measures a
+        baseline, changes the staging configuration, and re-tests until the objective
+        metric passes its target. Production is never touched by the loop; verified
+        changes wait for promotion. An agent on a provider (Vapi, Retell, or ElevenLabs)
+        requires an active integration with agent config writes enabled. An agent hosted
+        on Roark requires nothing else. One live job per agent: starting a second
+        returns a conflict. Pass issueId to fix an issue. The issue must be in this
+        project and its conversations with the agent; the job is then the issue's fix,
+        and Roark starts no automatic fix for it. With issueId and no
+        objectiveMetricDefinitionId, the job starts with the defaults of a one-click
+        issue fix: the issue's check (or one Roark writes from it), a 90% pass rate and
+        at most 50 simulated calls. It is refused with 409 when the agent cannot take a
+        fix now (code improvement_cannot_start) or a job is live for it (code
+        improvement_fix_already_running), with the reason in the message. The job runs
         asynchronously; poll GET /v1/autoimprove/job/{jobId} or watch it in the
         dashboard. When its status is NEEDS_INPUT, answer via the answer endpoint; when
         AWAITING_PROMOTE, promote or dismiss.
@@ -453,24 +544,34 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
         Args:
           agent_id: The production agent to improve. It is never modified until you promote.
 
-          objective_label: Human-readable label for the objective, shown everywhere the job appears.
-
-          objective_metric_definition_id: The metric that defines success: a pass/fail metric, or a threshold variant of a
-              scale metric (for example "PII Handling >= 4"). Roark measures the pass rate of
-              this metric across simulated calls.
-
           customer_integration_id: The provider integration whose credentials Roark uses. Omit to use the project's
               active integration for the agent's provider. The integration must have agent
-              config writes enabled.
+              config writes enabled. Not needed for an agent hosted on Roark.
+
+          issue_id: The issue this job fixes. It must be in this project, and its conversations must
+              be with agentId. The job then counts as the issue's fix: Roark starts no
+              automatic fix for it, and the issue links to the job.
 
           max_iterations: Cap on decision turns. Defaults to 50.
 
           max_sim_calls: Cap on simulated calls dialed. Defaults to 200.
 
-          staging_agent_id: An existing agent to stage changes on instead of the default shadow clone. Must
-              be a different agent from agentId, on the same provider.
+          objective_label: Human-readable label for the objective, shown everywhere the job appears.
+              Required with objectiveMetricDefinitionId.
 
-          target_value: The pass-rate percentage that counts as fixed. Defaults to 90.
+          objective_metric_definition_id: The metric that defines success: a pass/fail metric, or a threshold variant of a
+              scale metric (for example "PII Handling >= 4"). Roark measures the pass rate of
+              this metric across simulated calls. Required unless issueId is set; with issueId
+              and no metric, the job is started with the defaults of a one-click issue fix
+              (the issue's check or one Roark writes from it, 90%, at most 50 simulated
+              calls).
+
+          staging_agent_id: An existing agent to stage changes on instead of the default shadow clone. Must
+              be a different agent from agentId, on the same provider. Does not apply to an
+              agent hosted on Roark.
+
+          target_value: The pass-rate percentage that counts as fixed. Defaults to 90, the only value an
+              issue fix without objectiveMetricDefinitionId takes.
 
           validation_run_plan_id: An existing simulation run plan to validate with. Omit to let Roark author its
               own suite.
@@ -488,11 +589,12 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
             body=await async_maybe_transform(
                 {
                     "agent_id": agent_id,
-                    "objective_label": objective_label,
-                    "objective_metric_definition_id": objective_metric_definition_id,
                     "customer_integration_id": customer_integration_id,
+                    "issue_id": issue_id,
                     "max_iterations": max_iterations,
                     "max_sim_calls": max_sim_calls,
+                    "objective_label": objective_label,
+                    "objective_metric_definition_id": objective_metric_definition_id,
                     "staging_agent_id": staging_agent_id,
                     "target_value": target_value,
                     "validation_run_plan_id": validation_run_plan_id,
@@ -620,6 +722,8 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
         self,
         job_id: str,
         *,
+        note: Optional[str] | Omit = omit,
+        reason: Optional[Literal["NOT_A_REAL_PROBLEM", "FIX_IS_WRONG", "WANTED_BEHAVIOUR", "OTHER"]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -630,9 +734,15 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
         """
         Discard a verified job without promoting: production stays untouched and the
         staging resources are cleaned up. Only a job in AWAITING_PROMOTE can be
-        dismissed.
+        dismissed. The job ends as DISMISSED, with who dismissed it and when. The body
+        is optional: send a reason, a note, both or neither.
 
         Args:
+          note: Why, in your own words. Up to 2000 characters.
+
+          reason: Why you are turning the job down: NOT_A_REAL_PROBLEM, FIX_IS_WRONG,
+              WANTED_BEHAVIOUR (the agent should keep doing this) or OTHER.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -645,6 +755,13 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
             raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
         return await self._post(
             f"/v1/autoimprove/job/{job_id}/dismiss",
+            body=await async_maybe_transform(
+                {
+                    "note": note,
+                    "reason": reason,
+                },
+                autoimprove_job_dismiss_params.AutoimproveJobDismissParams,
+            ),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -700,9 +817,13 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
         """Apply the verified staging changes to the PRODUCTION agent.
 
         Only a job in
-        AWAITING_PROMOTE can be promoted. A snapshot of the production configuration is
-        taken immediately before the write, so the promote is fully rollbackable. After
-        the promote the staging shadow and its phone number are cleaned up.
+        AWAITING_PROMOTE can be promoted. For an agent hosted on Roark, promoting
+        publishes the changes as a new version, which you can undo with the rollback
+        endpoint. It returns a conflict while the agent has an open draft, or once
+        another version went live after the job started. For any other agent, a snapshot
+        of the production configuration is taken immediately before the write, so the
+        promote is fully rollbackable. After the promote the staging shadow and its
+        phone number are cleaned up.
 
         Args:
           extra_headers: Send extra headers
@@ -721,6 +842,42 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
             cast_to=AutoimproveJobPromoteResponse,
+        )
+
+    async def rollback(
+        self,
+        job_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AutoimproveJobRollbackResponse:
+        """
+        Undo a promoted job on an agent hosted on Roark: the version that was live
+        before the job goes live again, published as a new version. Only the latest
+        change can be undone this way. Once another version is live, roll back to the
+        version you want through the agent version endpoints instead.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not job_id:
+            raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
+        return await self._post(
+            f"/v1/autoimprove/job/{job_id}/rollback",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=AutoimproveJobRollbackResponse,
         )
 
     async def send_guidance(
@@ -791,6 +948,9 @@ class AutoimproveJobResourceWithRawResponse:
         self.promote = to_raw_response_wrapper(
             autoimprove_job.promote,
         )
+        self.rollback = to_raw_response_wrapper(
+            autoimprove_job.rollback,
+        )
         self.send_guidance = to_raw_response_wrapper(
             autoimprove_job.send_guidance,
         )
@@ -820,6 +980,9 @@ class AsyncAutoimproveJobResourceWithRawResponse:
         )
         self.promote = async_to_raw_response_wrapper(
             autoimprove_job.promote,
+        )
+        self.rollback = async_to_raw_response_wrapper(
+            autoimprove_job.rollback,
         )
         self.send_guidance = async_to_raw_response_wrapper(
             autoimprove_job.send_guidance,
@@ -851,6 +1014,9 @@ class AutoimproveJobResourceWithStreamingResponse:
         self.promote = to_streamed_response_wrapper(
             autoimprove_job.promote,
         )
+        self.rollback = to_streamed_response_wrapper(
+            autoimprove_job.rollback,
+        )
         self.send_guidance = to_streamed_response_wrapper(
             autoimprove_job.send_guidance,
         )
@@ -880,6 +1046,9 @@ class AsyncAutoimproveJobResourceWithStreamingResponse:
         )
         self.promote = async_to_streamed_response_wrapper(
             autoimprove_job.promote,
+        )
+        self.rollback = async_to_streamed_response_wrapper(
+            autoimprove_job.rollback,
         )
         self.send_guidance = async_to_streamed_response_wrapper(
             autoimprove_job.send_guidance,

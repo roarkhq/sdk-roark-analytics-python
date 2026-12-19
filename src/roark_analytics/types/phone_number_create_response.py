@@ -1,6 +1,7 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 from typing import Optional
+from typing_extensions import Literal
 
 from pydantic import Field as FieldInfo
 
@@ -38,6 +39,19 @@ class Data(BaseModel):
 
     rent_next_charge_at: str = FieldInfo(alias="rentNextChargeAt")
     """When the next month of rent is due (ISO 8601)"""
+
+    verification_rejection_reason: Optional[str] = FieldInfo(alias="verificationRejectionReason")
+    """Why the carrier rejected the verification, when it did"""
+
+    verification_status: Optional[Literal["PENDING", "APPROVED", "REJECTED", "FAILED"]] = FieldInfo(
+        alias="verificationStatus"
+    )
+    """
+    The carrier's verification of the number for the organization's end user, in
+    countries that require one (Malta). The number takes and places calls once
+    APPROVED. FAILED means the carrier never received the request; contact support.
+    Null where no verification applies.
+    """
 
 
 class PhoneNumberCreateResponse(BaseModel):

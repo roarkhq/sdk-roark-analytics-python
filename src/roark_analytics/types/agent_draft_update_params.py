@@ -41,6 +41,7 @@ class SettingSubAgentModelConfigUnionMember0Llm(TypedDict, total=False):
     provider: Required[
         Literal[
             "OPENAI",
+            "AZURE",
             "ANTHROPIC",
             "GOOGLE",
             "XAI",
@@ -64,7 +65,9 @@ class SettingSubAgentModelConfigUnionMember0Stt(TypedDict, total=False):
     model: Required[str]
 
     provider: Required[
-        Literal["DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST"]
+        Literal[
+            "DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST", "AIRCAPS"
+        ]
     ]
 
     endpointing_ms: Annotated[Optional[int], PropertyInfo(alias="endpointingMs")]
@@ -108,6 +111,7 @@ class SettingSubAgentModelConfigUnionMember1SpeechToSpeech(TypedDict, total=Fals
     provider: Required[
         Literal[
             "OPENAI",
+            "AZURE",
             "ANTHROPIC",
             "GOOGLE",
             "XAI",

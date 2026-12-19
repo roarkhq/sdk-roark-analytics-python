@@ -47,6 +47,7 @@ class TestAgent:
             industry="HEALTHCARE",
             industry_description="industryDescription",
             prompt="x",
+            set_up_tests=True,
             website_url="https://example.com",
         )
         assert_matches_type(AgentCreateResponse, agent, path=["response"])
@@ -86,6 +87,7 @@ class TestAgent:
     def test_method_update_with_all_params(self, client: Roark) -> None:
         agent = client.agent.update(
             agent_id="agentId",
+            autoimprove={"locked": ["PROMPT"]},
             capabilities=["APPOINTMENT_BOOKING"],
             description="description",
             industry="HEALTHCARE",
@@ -177,6 +179,7 @@ class TestAgent:
             industry="HEALTHCARE",
             industry_description="industryDescription",
             llm={"model": "x", "provider": "OPENAI"},
+            skip_test_setup=True,
             stt={"model": "x", "provider": "DEEPGRAM"},
             tts={"provider": "CARTESIA", "voice_id": "x", "model": "x"},
             voice="voice",
@@ -278,6 +281,7 @@ class TestAsyncAgent:
             industry="HEALTHCARE",
             industry_description="industryDescription",
             prompt="x",
+            set_up_tests=True,
             website_url="https://example.com",
         )
         assert_matches_type(AgentCreateResponse, agent, path=["response"])
@@ -317,6 +321,7 @@ class TestAsyncAgent:
     async def test_method_update_with_all_params(self, async_client: AsyncRoark) -> None:
         agent = await async_client.agent.update(
             agent_id="agentId",
+            autoimprove={"locked": ["PROMPT"]},
             capabilities=["APPOINTMENT_BOOKING"],
             description="description",
             industry="HEALTHCARE",
@@ -408,6 +413,7 @@ class TestAsyncAgent:
             industry="HEALTHCARE",
             industry_description="industryDescription",
             llm={"model": "x", "provider": "OPENAI"},
+            skip_test_setup=True,
             stt={"model": "x", "provider": "DEEPGRAM"},
             tts={"provider": "CARTESIA", "voice_id": "x", "model": "x"},
             voice="voice",

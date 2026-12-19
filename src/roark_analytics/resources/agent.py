@@ -97,6 +97,7 @@ class AgentResource(SyncAPIResource):
         | Omit = omit,
         industry_description: Optional[str] | Omit = omit,
         prompt: Optional[str] | Omit = omit,
+        set_up_tests: bool | Omit = omit,
         website_url: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -105,8 +106,11 @@ class AgentResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentCreateResponse:
-        """
-        Creates a new agent for the authenticated project.
+        """Creates a new agent for the authenticated project.
+
+        Roark sets up its tests only
+        when `setUpTests` is true, in the background and with no calls to it: follow it
+        with `GET /v1/simulation/generations/resources?agentIds={agentId}`.
 
         Args:
           name: Name of the agent
@@ -125,6 +129,14 @@ class AgentResource(SyncAPIResource):
               industry OTHER.
 
           prompt: The agent's system prompt.
+
+          set_up_tests: Set up the agent's tests once it is created. Off by default. Roark reads the
+              agent's prompt, description and website and writes flows, checks and a run plan,
+              usually within a few minutes. It places no calls to the agent, so nothing is
+              billed per minute. To have Roark call the agent to explore it afterwards,
+              request a resource generation (POST /v1/simulation/generations/resources) with
+              explore enabled. Setup needs the 'simulation:create' and 'metric:create'
+              permissions and is left out for keys without them.
 
           website_url: The business's website. Simulation setup reads it.
 
@@ -148,6 +160,7 @@ class AgentResource(SyncAPIResource):
                     "industry": industry,
                     "industry_description": industry_description,
                     "prompt": prompt,
+                    "set_up_tests": set_up_tests,
                     "website_url": website_url,
                 },
                 agent_create_params.AgentCreateParams,
@@ -162,6 +175,7 @@ class AgentResource(SyncAPIResource):
         self,
         agent_id: str,
         *,
+        autoimprove: agent_update_params.Autoimprove | Omit = omit,
         capabilities: Optional[
             List[
                 Literal[
@@ -213,10 +227,15 @@ class AgentResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentUpdateResponse:
-        """
-        Updates an existing agent by its ID.
+        """Updates an existing agent by its ID.
+
+        Fields left out keep their values,
+        `autoimprove` included.
 
         Args:
+          autoimprove: What Roarky may change on the agent when it improves it by itself. Omit it to
+              leave the agent as it is.
+
           capabilities: What the agent handles. Simulation setup tests each one.
 
           description: Description of the agent
@@ -244,6 +263,7 @@ class AgentResource(SyncAPIResource):
             f"/v1/agent/{agent_id}",
             body=maybe_transform(
                 {
+                    "autoimprove": autoimprove,
                     "capabilities": capabilities,
                     "description": description,
                     "industry": industry,
@@ -350,6 +370,7 @@ class AgentResource(SyncAPIResource):
         | Omit = omit,
         industry_description: Optional[str] | Omit = omit,
         llm: Optional[agent_build_params.Llm] | Omit = omit,
+        skip_test_setup: bool | Omit = omit,
         stt: Optional[agent_build_params.Stt] | Omit = omit,
         tts: Optional[agent_build_params.Tt] | Omit = omit,
         voice: Optional[str] | Omit = omit,
@@ -365,7 +386,11 @@ class AgentResource(SyncAPIResource):
 
         Roark authors
         the system prompt and hosts the config, so the agent is live and self-improvable
-        from creation.
+        from creation. Its tests are then set up in the background unless
+        `skipTestSetup` is true: follow it with `GET
+        /v1/simulation/generations/resources?agentIds={agentId}`. The setup places no
+        calls to the agent; to explore it with calls, request a resource generation with
+        explore enabled.
 
         Args:
           job_description: One-line description of what the agent should do. Roark authors the system
@@ -383,6 +408,15 @@ class AgentResource(SyncAPIResource):
               industry OTHER.
 
           llm: Optional text model the hosted agent thinks with. Roark's default when omitted
+
+          skip_test_setup: Leave the agent without generated tests. By default Roark sets them up once the
+              agent is live. Roark reads the agent's prompt, description and website and
+              writes flows, checks and a run plan, usually within a few minutes. It places no
+              calls to the agent, so nothing is billed per minute. To have Roark call the
+              agent to explore it afterwards, request a resource generation (POST
+              /v1/simulation/generations/resources) with explore enabled. Setup needs the
+              'simulation:create' and 'metric:create' permissions and is left out for keys
+              without them. Set it to true when you build agents in bulk.
 
           stt: Optional transcriber the hosted agent hears with. Roark's default when omitted
 
@@ -411,6 +445,7 @@ class AgentResource(SyncAPIResource):
                     "industry": industry,
                     "industry_description": industry_description,
                     "llm": llm,
+                    "skip_test_setup": skip_test_setup,
                     "stt": stt,
                     "tts": tts,
                     "voice": voice,
@@ -527,6 +562,7 @@ class AsyncAgentResource(AsyncAPIResource):
         | Omit = omit,
         industry_description: Optional[str] | Omit = omit,
         prompt: Optional[str] | Omit = omit,
+        set_up_tests: bool | Omit = omit,
         website_url: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -535,8 +571,11 @@ class AsyncAgentResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentCreateResponse:
-        """
-        Creates a new agent for the authenticated project.
+        """Creates a new agent for the authenticated project.
+
+        Roark sets up its tests only
+        when `setUpTests` is true, in the background and with no calls to it: follow it
+        with `GET /v1/simulation/generations/resources?agentIds={agentId}`.
 
         Args:
           name: Name of the agent
@@ -555,6 +594,14 @@ class AsyncAgentResource(AsyncAPIResource):
               industry OTHER.
 
           prompt: The agent's system prompt.
+
+          set_up_tests: Set up the agent's tests once it is created. Off by default. Roark reads the
+              agent's prompt, description and website and writes flows, checks and a run plan,
+              usually within a few minutes. It places no calls to the agent, so nothing is
+              billed per minute. To have Roark call the agent to explore it afterwards,
+              request a resource generation (POST /v1/simulation/generations/resources) with
+              explore enabled. Setup needs the 'simulation:create' and 'metric:create'
+              permissions and is left out for keys without them.
 
           website_url: The business's website. Simulation setup reads it.
 
@@ -578,6 +625,7 @@ class AsyncAgentResource(AsyncAPIResource):
                     "industry": industry,
                     "industry_description": industry_description,
                     "prompt": prompt,
+                    "set_up_tests": set_up_tests,
                     "website_url": website_url,
                 },
                 agent_create_params.AgentCreateParams,
@@ -592,6 +640,7 @@ class AsyncAgentResource(AsyncAPIResource):
         self,
         agent_id: str,
         *,
+        autoimprove: agent_update_params.Autoimprove | Omit = omit,
         capabilities: Optional[
             List[
                 Literal[
@@ -643,10 +692,15 @@ class AsyncAgentResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentUpdateResponse:
-        """
-        Updates an existing agent by its ID.
+        """Updates an existing agent by its ID.
+
+        Fields left out keep their values,
+        `autoimprove` included.
 
         Args:
+          autoimprove: What Roarky may change on the agent when it improves it by itself. Omit it to
+              leave the agent as it is.
+
           capabilities: What the agent handles. Simulation setup tests each one.
 
           description: Description of the agent
@@ -674,6 +728,7 @@ class AsyncAgentResource(AsyncAPIResource):
             f"/v1/agent/{agent_id}",
             body=await async_maybe_transform(
                 {
+                    "autoimprove": autoimprove,
                     "capabilities": capabilities,
                     "description": description,
                     "industry": industry,
@@ -780,6 +835,7 @@ class AsyncAgentResource(AsyncAPIResource):
         | Omit = omit,
         industry_description: Optional[str] | Omit = omit,
         llm: Optional[agent_build_params.Llm] | Omit = omit,
+        skip_test_setup: bool | Omit = omit,
         stt: Optional[agent_build_params.Stt] | Omit = omit,
         tts: Optional[agent_build_params.Tt] | Omit = omit,
         voice: Optional[str] | Omit = omit,
@@ -795,7 +851,11 @@ class AsyncAgentResource(AsyncAPIResource):
 
         Roark authors
         the system prompt and hosts the config, so the agent is live and self-improvable
-        from creation.
+        from creation. Its tests are then set up in the background unless
+        `skipTestSetup` is true: follow it with `GET
+        /v1/simulation/generations/resources?agentIds={agentId}`. The setup places no
+        calls to the agent; to explore it with calls, request a resource generation with
+        explore enabled.
 
         Args:
           job_description: One-line description of what the agent should do. Roark authors the system
@@ -813,6 +873,15 @@ class AsyncAgentResource(AsyncAPIResource):
               industry OTHER.
 
           llm: Optional text model the hosted agent thinks with. Roark's default when omitted
+
+          skip_test_setup: Leave the agent without generated tests. By default Roark sets them up once the
+              agent is live. Roark reads the agent's prompt, description and website and
+              writes flows, checks and a run plan, usually within a few minutes. It places no
+              calls to the agent, so nothing is billed per minute. To have Roark call the
+              agent to explore it afterwards, request a resource generation (POST
+              /v1/simulation/generations/resources) with explore enabled. Setup needs the
+              'simulation:create' and 'metric:create' permissions and is left out for keys
+              without them. Set it to true when you build agents in bulk.
 
           stt: Optional transcriber the hosted agent hears with. Roark's default when omitted
 
@@ -841,6 +910,7 @@ class AsyncAgentResource(AsyncAPIResource):
                     "industry": industry,
                     "industry_description": industry_description,
                     "llm": llm,
+                    "skip_test_setup": skip_test_setup,
                     "stt": stt,
                     "tts": tts,
                     "voice": voice,

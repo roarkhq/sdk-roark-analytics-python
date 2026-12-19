@@ -88,12 +88,14 @@ class TestSimulationRunPlan:
             flows=[
                 {
                     "edge_cases": "ALL",
+                    "environment_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "happy_path": True,
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "overrides": [
                         {"property": "ACCENT", "value": "IN"},
                         {"property": "BACKGROUND_NOISE", "value": "TRAIN"},
                     ],
+                    "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "persona_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "slug": "sf-prompt-injection",
                     "variables": {"customer_name": "John Doe", "appointment_date": "2024-02-15"},
@@ -103,13 +105,17 @@ class TestSimulationRunPlan:
             include_flow_metrics=True,
             iteration_count=1,
             max_concurrent_jobs=5,
-            max_no_response_retries=2,
+            max_invalidated_retries=2,
+            max_no_response_retries=0,
             metrics=[
                 {
                     "conversation_source": "SIMULATED",
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "settings": {
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
+                    },
                     "slug": "x",
                 }
             ],
@@ -177,6 +183,7 @@ class TestSimulationRunPlan:
             template="health-check",
             additional_metrics=[{"slug": "call_ended_prematurely"}],
             calls_per_second=0.5,
+            code_switching=True,
             comparison_baseline="US",
             comparison_values=["US", "GB", "IN"],
             end_call_phrases=["goodbye"],
@@ -219,8 +226,11 @@ class TestSimulationRunPlan:
                 {"id": "3a1d5e7c-9b2f-4a6d-8c31-5f7e9d0a2b4c", "happy_path": True},
             ],
             iteration_count=6,
+            knowledge_base_document_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            languages=["es", "fr"],
             max_concurrent_jobs=5,
-            max_no_response_retries=2,
+            max_invalidated_retries=2,
+            max_no_response_retries=0,
             max_simulation_duration_seconds=1,
             name="x",
             no_response_retry_backoff_seconds=90,
@@ -231,7 +241,10 @@ class TestSimulationRunPlan:
             persona_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             questions=[{"ask": "What are your holiday hours?", "expect": "We're closed on public holidays."}],
             ramp_up_seconds=60,
+            screening_expected_responses="x",
             silence_timeout_seconds=30,
+            tool_definition_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            voicemail_expected_script="x",
         )
         assert_matches_type(SimulationRunPlanCreateResponse, simulation_run_plan, path=["response"])
 
@@ -323,12 +336,14 @@ class TestSimulationRunPlan:
             flows=[
                 {
                     "edge_cases": "ALL",
+                    "environment_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "happy_path": True,
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "overrides": [
                         {"property": "ACCENT", "value": "IN"},
                         {"property": "BACKGROUND_NOISE", "value": "TRAIN"},
                     ],
+                    "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "persona_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "slug": "sf-prompt-injection",
                     "variables": {"customer_name": "John Doe", "appointment_date": "2024-02-15"},
@@ -339,6 +354,7 @@ class TestSimulationRunPlan:
             is_hidden=True,
             iteration_count=1,
             max_concurrent_jobs=1,
+            max_invalidated_retries=0,
             max_no_response_retries=0,
             max_simulation_duration_seconds=1,
             metrics=[
@@ -347,6 +363,9 @@ class TestSimulationRunPlan:
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "settings": {
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
+                    },
                     "slug": "x",
                 }
             ],
@@ -581,12 +600,14 @@ class TestAsyncSimulationRunPlan:
             flows=[
                 {
                     "edge_cases": "ALL",
+                    "environment_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "happy_path": True,
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "overrides": [
                         {"property": "ACCENT", "value": "IN"},
                         {"property": "BACKGROUND_NOISE", "value": "TRAIN"},
                     ],
+                    "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "persona_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "slug": "sf-prompt-injection",
                     "variables": {"customer_name": "John Doe", "appointment_date": "2024-02-15"},
@@ -596,13 +617,17 @@ class TestAsyncSimulationRunPlan:
             include_flow_metrics=True,
             iteration_count=1,
             max_concurrent_jobs=5,
-            max_no_response_retries=2,
+            max_invalidated_retries=2,
+            max_no_response_retries=0,
             metrics=[
                 {
                     "conversation_source": "SIMULATED",
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "settings": {
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
+                    },
                     "slug": "x",
                 }
             ],
@@ -670,6 +695,7 @@ class TestAsyncSimulationRunPlan:
             template="health-check",
             additional_metrics=[{"slug": "call_ended_prematurely"}],
             calls_per_second=0.5,
+            code_switching=True,
             comparison_baseline="US",
             comparison_values=["US", "GB", "IN"],
             end_call_phrases=["goodbye"],
@@ -712,8 +738,11 @@ class TestAsyncSimulationRunPlan:
                 {"id": "3a1d5e7c-9b2f-4a6d-8c31-5f7e9d0a2b4c", "happy_path": True},
             ],
             iteration_count=6,
+            knowledge_base_document_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            languages=["es", "fr"],
             max_concurrent_jobs=5,
-            max_no_response_retries=2,
+            max_invalidated_retries=2,
+            max_no_response_retries=0,
             max_simulation_duration_seconds=1,
             name="x",
             no_response_retry_backoff_seconds=90,
@@ -724,7 +753,10 @@ class TestAsyncSimulationRunPlan:
             persona_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             questions=[{"ask": "What are your holiday hours?", "expect": "We're closed on public holidays."}],
             ramp_up_seconds=60,
+            screening_expected_responses="x",
             silence_timeout_seconds=30,
+            tool_definition_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            voicemail_expected_script="x",
         )
         assert_matches_type(SimulationRunPlanCreateResponse, simulation_run_plan, path=["response"])
 
@@ -816,12 +848,14 @@ class TestAsyncSimulationRunPlan:
             flows=[
                 {
                     "edge_cases": "ALL",
+                    "environment_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "happy_path": True,
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "overrides": [
                         {"property": "ACCENT", "value": "IN"},
                         {"property": "BACKGROUND_NOISE", "value": "TRAIN"},
                     ],
+                    "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "persona_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "slug": "sf-prompt-injection",
                     "variables": {"customer_name": "John Doe", "appointment_date": "2024-02-15"},
@@ -832,6 +866,7 @@ class TestAsyncSimulationRunPlan:
             is_hidden=True,
             iteration_count=1,
             max_concurrent_jobs=1,
+            max_invalidated_retries=0,
             max_no_response_retries=0,
             max_simulation_duration_seconds=1,
             metrics=[
@@ -840,6 +875,9 @@ class TestAsyncSimulationRunPlan:
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "settings": {
+                        "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
+                    },
                     "slug": "x",
                 }
             ],

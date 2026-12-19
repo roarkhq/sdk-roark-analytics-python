@@ -19,6 +19,7 @@ class Llm(TypedDict, total=False):
     provider: Required[
         Literal[
             "OPENAI",
+            "AZURE",
             "ANTHROPIC",
             "GOOGLE",
             "XAI",
@@ -42,7 +43,9 @@ class Stt(TypedDict, total=False):
     """The provider's model id, for example nova-3"""
 
     provider: Required[
-        Literal["DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST"]
+        Literal[
+            "DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST", "AIRCAPS"
+        ]
     ]
     """Speech-to-text provider, for example DEEPGRAM"""
 
@@ -131,6 +134,18 @@ class AgentBuildParams(TypedDict, total=False):
 
     llm: Optional[Llm]
     """Optional text model the hosted agent thinks with. Roark's default when omitted"""
+
+    skip_test_setup: Annotated[bool, PropertyInfo(alias="skipTestSetup")]
+    """
+    Leave the agent without generated tests. By default Roark sets them up once the
+    agent is live. Roark reads the agent's prompt, description and website and
+    writes flows, checks and a run plan, usually within a few minutes. It places no
+    calls to the agent, so nothing is billed per minute. To have Roark call the
+    agent to explore it afterwards, request a resource generation (POST
+    /v1/simulation/generations/resources) with explore enabled. Setup needs the
+    'simulation:create' and 'metric:create' permissions and is left out for keys
+    without them. Set it to true when you build agents in bulk.
+    """
 
     stt: Optional[Stt]
     """Optional transcriber the hosted agent hears with. Roark's default when omitted"""
