@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Dict, List, Union, Optional
 
 import httpx
 
@@ -54,10 +54,12 @@ class SimulationToolFixtureResource(SyncAPIResource):
         self,
         *,
         tool_name: str,
+        argument_match: Dict[str, Union[str, float, bool, None]] | Omit = omit,
         customer_flow_variant_id: str | Omit = omit,
         description: str | Omit = omit,
         enabled: bool | Omit = omit,
         response: object | Omit = omit,
+        responses: List[object] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -66,14 +68,21 @@ class SimulationToolFixtureResource(SyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SimulationToolFixtureCreateResponse:
         """
-        Create-or-replace by scope: one fixture per tool project-wide, plus one per
-        (tool, flow variant). Setting the same scope twice replaces the response, so CI
-        can apply fixtures idempotently. During Roark test calls the tool guard answers
-        with the fixture verbatim instead of generating a response; real callers are
-        never affected.
+        Create-or-replace by scope: one fixture per (tool, argument match) project-wide,
+        plus one per (tool, flow variant, argument match). Setting the same scope twice
+        replaces the response, so CI can apply fixtures idempotently. During Roark test
+        calls the tool guard answers with the fixture verbatim instead of generating a
+        response; real callers are never affected. A variant fixture beats a
+        project-wide one, and within a scope the fixture whose `argumentMatch` names the
+        most arguments wins. With `responses`, the fixture answers its calls within one
+        simulation in order.
 
         Args:
           tool_name: The tool this fixture answers for.
+
+          argument_match: Answer only calls carrying these argument values. Part of the fixture identity:
+              one tool can have a fixture per match, and the one naming the most arguments
+              wins. Omit to answer any call.
 
           customer_flow_variant_id: Pin the fixture to one flow variant (scenario). Omit for a project-wide fixture.
               A variant-pinned fixture beats the project-wide one.
@@ -82,7 +91,12 @@ class SimulationToolFixtureResource(SyncAPIResource):
 
           enabled: Defaults to true.
 
-          response: The exact JSON to return.
+          response: The exact JSON to return: on every call, or after `responses` is used up.
+              Defaults to the last of `responses`. One of the two is required.
+
+          responses: Answers for the fixture's 1st, 2nd, ... call within one simulation, in order, to
+              test a retry or a changed state (no slot, then a slot). Calls answered this way
+              are never treated as retries.
 
           extra_headers: Send extra headers
 
@@ -97,10 +111,12 @@ class SimulationToolFixtureResource(SyncAPIResource):
             body=maybe_transform(
                 {
                     "tool_name": tool_name,
+                    "argument_match": argument_match,
                     "customer_flow_variant_id": customer_flow_variant_id,
                     "description": description,
                     "enabled": enabled,
                     "response": response,
+                    "responses": responses,
                 },
                 simulation_tool_fixture_create_params.SimulationToolFixtureCreateParams,
             ),
@@ -117,6 +133,7 @@ class SimulationToolFixtureResource(SyncAPIResource):
         description: Optional[str] | Omit = omit,
         enabled: bool | Omit = omit,
         response: object | Omit = omit,
+        responses: Optional[List[object]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -125,9 +142,12 @@ class SimulationToolFixtureResource(SyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SimulationToolFixtureUpdateResponse:
         """
-        Change the response, description, or enabled state of an existing fixture.
+        Change the response, the answers in order, the description, or the enabled state
+        of an existing fixture.
 
         Args:
+          responses: Answers in order; null removes them so `response` answers every call.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -145,6 +165,7 @@ class SimulationToolFixtureResource(SyncAPIResource):
                     "description": description,
                     "enabled": enabled,
                     "response": response,
+                    "responses": responses,
                 },
                 simulation_tool_fixture_update_params.SimulationToolFixtureUpdateParams,
             ),
@@ -252,10 +273,12 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
         self,
         *,
         tool_name: str,
+        argument_match: Dict[str, Union[str, float, bool, None]] | Omit = omit,
         customer_flow_variant_id: str | Omit = omit,
         description: str | Omit = omit,
         enabled: bool | Omit = omit,
         response: object | Omit = omit,
+        responses: List[object] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -264,14 +287,21 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SimulationToolFixtureCreateResponse:
         """
-        Create-or-replace by scope: one fixture per tool project-wide, plus one per
-        (tool, flow variant). Setting the same scope twice replaces the response, so CI
-        can apply fixtures idempotently. During Roark test calls the tool guard answers
-        with the fixture verbatim instead of generating a response; real callers are
-        never affected.
+        Create-or-replace by scope: one fixture per (tool, argument match) project-wide,
+        plus one per (tool, flow variant, argument match). Setting the same scope twice
+        replaces the response, so CI can apply fixtures idempotently. During Roark test
+        calls the tool guard answers with the fixture verbatim instead of generating a
+        response; real callers are never affected. A variant fixture beats a
+        project-wide one, and within a scope the fixture whose `argumentMatch` names the
+        most arguments wins. With `responses`, the fixture answers its calls within one
+        simulation in order.
 
         Args:
           tool_name: The tool this fixture answers for.
+
+          argument_match: Answer only calls carrying these argument values. Part of the fixture identity:
+              one tool can have a fixture per match, and the one naming the most arguments
+              wins. Omit to answer any call.
 
           customer_flow_variant_id: Pin the fixture to one flow variant (scenario). Omit for a project-wide fixture.
               A variant-pinned fixture beats the project-wide one.
@@ -280,7 +310,12 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
 
           enabled: Defaults to true.
 
-          response: The exact JSON to return.
+          response: The exact JSON to return: on every call, or after `responses` is used up.
+              Defaults to the last of `responses`. One of the two is required.
+
+          responses: Answers for the fixture's 1st, 2nd, ... call within one simulation, in order, to
+              test a retry or a changed state (no slot, then a slot). Calls answered this way
+              are never treated as retries.
 
           extra_headers: Send extra headers
 
@@ -295,10 +330,12 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
             body=await async_maybe_transform(
                 {
                     "tool_name": tool_name,
+                    "argument_match": argument_match,
                     "customer_flow_variant_id": customer_flow_variant_id,
                     "description": description,
                     "enabled": enabled,
                     "response": response,
+                    "responses": responses,
                 },
                 simulation_tool_fixture_create_params.SimulationToolFixtureCreateParams,
             ),
@@ -315,6 +352,7 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
         description: Optional[str] | Omit = omit,
         enabled: bool | Omit = omit,
         response: object | Omit = omit,
+        responses: Optional[List[object]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -323,9 +361,12 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SimulationToolFixtureUpdateResponse:
         """
-        Change the response, description, or enabled state of an existing fixture.
+        Change the response, the answers in order, the description, or the enabled state
+        of an existing fixture.
 
         Args:
+          responses: Answers in order; null removes them so `response` answers every call.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -343,6 +384,7 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
                     "description": description,
                     "enabled": enabled,
                     "response": response,
+                    "responses": responses,
                 },
                 simulation_tool_fixture_update_params.SimulationToolFixtureUpdateParams,
             ),

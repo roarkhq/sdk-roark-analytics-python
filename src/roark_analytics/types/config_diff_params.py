@@ -14,6 +14,7 @@ __all__ = [
     "APICheckMetricConfig",
     "APICheckMetricConfigHTTPRequest",
     "AgentConfig",
+    "AgentConfigAutoimprove",
     "AgentConfigEndpoint",
     "AgentConfigLlm",
     "AgentConfigStt",
@@ -25,8 +26,10 @@ __all__ = [
     "AlertThresholdTrigger",
     "CollectorConfig",
     "CollectorConfigFilter",
-    "CollectorConfigFilterCondition",
+    "CollectorConfigFilterConditionUnionMember0",
+    "CollectorConfigFilterConditionUnionMember1",
     "CollectorMetricConfig",
+    "CollectorMetricConfigPronunciation",
     "DashboardConfig",
     "DashboardConfigFilter",
     "DashboardConfigTimeRangeUnionMember0",
@@ -41,6 +44,7 @@ __all__ = [
     "ImprovFlowConfig",
     "ImprovFlowConfigEdgeCase",
     "ImprovFlowConfigHappyPath",
+    "KnowledgeBaseConfig",
     "LiveReportConfig",
     "LiveReportConfigFilter",
     "LiveReportConfigTarget",
@@ -50,6 +54,9 @@ __all__ = [
     "PersonaConfig",
     "ProjectConfig",
     "ProjectConfigMember",
+    "PronunciationListConfig",
+    "PronunciationListConfigEntryUnionMember1",
+    "PronunciationListConfigEntryUnionMember1Pronunciation",
     "QaSimulationPlanConfig",
     "QaSimulationPlanConfigQuestion",
     "ScriptedFlowConfig",
@@ -76,8 +83,32 @@ __all__ = [
     "ToolConfigHandlerUnionMember0",
     "ToolConfigHandlerUnionMember1",
     "ToolConfigHandlerUnionMember1AppointmentType",
+    "ToolConfigHandlerUnionMember2",
+    "ToolConfigHandlerUnionMember2BriefingUnionMember0",
+    "ToolConfigHandlerUnionMember2BriefingUnionMember1",
+    "ToolConfigHandlerUnionMember2Lookup",
     "ToolConfigMessage",
+    "ToolDeviceHandler",
 ]
+
+
+class AgentConfigAutoimprove(TypedDict, total=False):
+    autopilot: Literal["PREPARE", "OFF"]
+
+    locked: List[
+        Literal[
+            "PROMPT",
+            "CALL_SETTINGS",
+            "TRANSCRIBER",
+            "LLM_MODEL",
+            "VOICE",
+            "LANGUAGE",
+            "TURN_TAKING",
+            "SUB_AGENTS",
+            "TOOLS",
+            "OTHER",
+        ]
+    ]
 
 
 class AgentConfigEndpoint(TypedDict, total=False):
@@ -100,6 +131,7 @@ class AgentConfigLlm(TypedDict, total=False):
     provider: Required[
         Literal[
             "OPENAI",
+            "AZURE",
             "ANTHROPIC",
             "GOOGLE",
             "XAI",
@@ -119,7 +151,9 @@ class AgentConfigStt(TypedDict, total=False):
     model: Required[str]
 
     provider: Required[
-        Literal["DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST"]
+        Literal[
+            "DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST", "AIRCAPS"
+        ]
     ]
 
 
@@ -138,6 +172,8 @@ class AgentConfig(TypedDict, total=False):
 
     name: Required[str]
 
+    autoimprove: AgentConfigAutoimprove
+
     custom_id: Annotated[Optional[str], PropertyInfo(alias="customId")]
 
     description: Optional[str]
@@ -149,6 +185,8 @@ class AgentConfig(TypedDict, total=False):
     greeting: str
 
     job_description: Annotated[str, PropertyInfo(alias="jobDescription")]
+
+    knowledge_bases: Annotated[SequenceNotStr[str], PropertyInfo(alias="knowledgeBases")]
 
     llm: AgentConfigLlm
 
@@ -226,6 +264,7 @@ class PersonaConfig(TypedDict, total=False):
             "TR",
             "PT",
             "IL",
+            "VN",
         ]
     ]
 
@@ -255,6 +294,9 @@ class PersonaConfig(TypedDict, total=False):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ]
 
@@ -357,6 +399,9 @@ class PersonaConfig(TypedDict, total=False):
                 "HE",
                 "GU",
                 "MR",
+                "TA",
+                "TE",
+                "VI",
             ]
         ],
         PropertyInfo(alias="understoodLanguages"),
@@ -471,10 +516,18 @@ class ScriptedFlowConfig(TypedDict, total=False):
     title: str
 
 
+class CollectorMetricConfigPronunciation(TypedDict, total=False):
+    list: Required[str]
+
+    strictness: Literal["STRICT", "NORMAL", "LENIENT"]
+
+
 class CollectorMetricConfig(TypedDict, total=False):
     metric: Required[str]
 
     excluded_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="excludedPhrases")]
+
+    pronunciation: CollectorMetricConfigPronunciation
 
     screening_brief: Annotated[str, PropertyInfo(alias="screeningBrief")]
 
@@ -483,10 +536,12 @@ class CollectorMetricConfig(TypedDict, total=False):
     voicemail_script: Annotated[str, PropertyInfo(alias="voicemailScript")]
 
 
-class CollectorConfigFilterCondition(TypedDict, total=False):
+class CollectorConfigFilterConditionUnionMember0(TypedDict, total=False):
     key: Required[str]
 
-    type: Required[Literal["AGENT", "CALL_SOURCE", "CALL_PROPERTY", "INTEGRATION"]]
+    type: Required[
+        Literal["AGENT", "CALL_SOURCE", "CALL_PROPERTY", "INTEGRATION", "CALL_DIRECTION", "CALL_ENDED_STATUS"]
+    ]
 
     operator: Literal[
         "EQUALS",
@@ -502,8 +557,18 @@ class CollectorConfigFilterCondition(TypedDict, total=False):
     value: str
 
 
+class CollectorConfigFilterConditionUnionMember1(TypedDict, total=False):
+    operator: Required[Literal["GREATER_THAN", "LESS_THAN", "GREATER_THAN_OR_EQUALS", "LESS_THAN_OR_EQUALS"]]
+
+    type: Required[Literal["CALL_DURATION"]]
+
+    value: Required[str]
+
+
 class CollectorConfigFilter(TypedDict, total=False):
-    conditions: Required[Iterable[CollectorConfigFilterCondition]]
+    conditions: Required[
+        List[Union[CollectorConfigFilterConditionUnionMember0, CollectorConfigFilterConditionUnionMember1]]
+    ]
 
 
 class CollectorConfig(TypedDict, total=False):
@@ -638,6 +703,8 @@ class ThresholdMetricConfig(TypedDict, total=False):
 
     false_label: Annotated[str, PropertyInfo(alias="falseLabel")]
 
+    opens_issues: Annotated[bool, PropertyInfo(alias="opensIssues")]
+
     source_participant_role: Annotated[Literal["AGENT", "CUSTOMER"], PropertyInfo(alias="sourceParticipantRole")]
 
     source_variant: Annotated[str, PropertyInfo(alias="sourceVariant")]
@@ -659,6 +726,8 @@ class SimulationPlanMetricConfig(TypedDict, total=False):
     metric: Required[str]
 
     min_pass_rate: Annotated[float, PropertyInfo(alias="minPassRate")]
+
+    pronunciation: CollectorMetricConfigPronunciation
 
 
 class SimulationPlanConfigFlowSequenceStep(TypedDict, total=False):
@@ -695,6 +764,8 @@ class SimulationPlanConfigFlowSequence(TypedDict, total=False):
 
 class SimulationPlanConfigFlow(TypedDict, total=False):
     edge_cases: Annotated[SequenceNotStr[str], PropertyInfo(alias="edgeCases")]
+
+    environment_override: Annotated[str, PropertyInfo(alias="environmentOverride")]
 
     flow: str
 
@@ -842,6 +913,8 @@ class SimulationPlanConfig(TypedDict, total=False):
 
     max_concurrent_jobs: Annotated[int, PropertyInfo(alias="maxConcurrentJobs")]
 
+    max_invalidated_retries: Annotated[int, PropertyInfo(alias="maxInvalidatedRetries")]
+
     max_no_response_retries: Annotated[int, PropertyInfo(alias="maxNoResponseRetries")]
 
     no_response_retry_backoff_seconds: Annotated[int, PropertyInfo(alias="noResponseRetryBackoffSeconds")]
@@ -917,6 +990,8 @@ class QaSimulationPlanConfig(TypedDict, total=False):
 
     max_concurrent_jobs: Annotated[int, PropertyInfo(alias="maxConcurrentJobs")]
 
+    max_invalidated_retries: Annotated[int, PropertyInfo(alias="maxInvalidatedRetries")]
+
     max_no_response_retries: Annotated[int, PropertyInfo(alias="maxNoResponseRetries")]
 
     metrics: SequenceNotStr[str]
@@ -988,6 +1063,8 @@ class AlertThresholdTrigger(TypedDict, total=False):
     min_sample_size: Annotated[int, PropertyInfo(alias="minSampleSize")]
 
     operator: Literal["GT", "GTE", "LT", "LTE"]
+
+    resolve_when: Annotated[Literal["CHECKS_PASS", "NO_FAILURES_FOR"], PropertyInfo(alias="resolveWhen")]
 
     scope: Literal["ALL", "LIVE", "SIMULATED"]
 
@@ -1102,6 +1179,50 @@ class ToolConfigHandlerUnionMember1(TypedDict, total=False):
     simulate: Optional[bool]
 
 
+class ToolConfigHandlerUnionMember2BriefingUnionMember0(TypedDict, total=False):
+    text: Required[str]
+
+    type: Required[Literal["text"]]
+
+
+class ToolConfigHandlerUnionMember2BriefingUnionMember1(TypedDict, total=False):
+    type: Required[Literal["summary"]]
+
+
+class ToolConfigHandlerUnionMember2Lookup(TypedDict, total=False):
+    url: Required[str]
+
+    body: str
+
+    headers: Dict[str, str]
+
+    method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"]
+
+    timeout_ms: Annotated[int, PropertyInfo(alias="timeoutMs")]
+
+
+class ToolConfigHandlerUnionMember2(TypedDict, total=False):
+    type: Required[Literal["transfer"]]
+
+    briefing: Union[
+        ToolConfigHandlerUnionMember2BriefingUnionMember0, ToolConfigHandlerUnionMember2BriefingUnionMember1
+    ]
+
+    extension: str
+
+    headers: Dict[str, str]
+
+    lookup: ToolConfigHandlerUnionMember2Lookup
+
+    to: str
+
+
+class ToolDeviceHandler(TypedDict, total=False):
+    type: Required[Literal["device"]]
+
+    timeout_ms: Annotated[int, PropertyInfo(alias="timeoutMs")]
+
+
 class ToolConfigMessage(TypedDict, total=False):
     before: str
 
@@ -1123,7 +1244,9 @@ class ToolConfig(TypedDict, total=False):
 
     expected_result: Annotated[Optional[str], PropertyInfo(alias="expectedResult")]
 
-    handler: Union[ToolConfigHandlerUnionMember0, ToolConfigHandlerUnionMember1]
+    handler: Union[
+        ToolConfigHandlerUnionMember0, ToolConfigHandlerUnionMember1, ToolConfigHandlerUnionMember2, ToolDeviceHandler
+    ]
 
     invocation_criteria: Annotated[Optional[str], PropertyInfo(alias="invocationCriteria")]
 
@@ -1368,6 +1491,44 @@ class LiveReportConfig(TypedDict, total=False):
     timezone: str
 
 
+class PronunciationListConfigEntryUnionMember1Pronunciation(TypedDict, total=False):
+    ipa: Required[str]
+
+
+class PronunciationListConfigEntryUnionMember1(TypedDict, total=False):
+    word: Required[str]
+
+    pronunciations: Iterable[PronunciationListConfigEntryUnionMember1Pronunciation]
+
+
+class PronunciationListConfig(TypedDict, total=False):
+    kind: Required[Literal["pronunciationList"]]
+
+    language: Required[str]
+
+    name: Required[str]
+
+    description: str
+
+    display_name: Annotated[str, PropertyInfo(alias="displayName")]
+
+    entries: List[Union[str, PronunciationListConfigEntryUnionMember1]]
+
+
+class KnowledgeBaseConfig(TypedDict, total=False):
+    kind: Required[Literal["knowledgeBase"]]
+
+    name: Required[str]
+
+    content: str
+
+    description: str
+
+    display_name: Annotated[str, PropertyInfo(alias="displayName")]
+
+    url: str
+
+
 class ProjectConfigMember(TypedDict, total=False):
     email: Required[str]
 
@@ -1397,6 +1558,8 @@ class ProjectConfig(TypedDict, total=False):
 
     display_name: Annotated[str, PropertyInfo(alias="displayName")]
 
+    issue_sensitivity: Annotated[Literal["LOW", "NORMAL", "HIGH"], PropertyInfo(alias="issueSensitivity")]
+
     members: Iterable[ProjectConfigMember]
 
     resources: List[
@@ -1417,6 +1580,8 @@ class ProjectConfig(TypedDict, total=False):
             ToolConfig,
             DashboardConfig,
             LiveReportConfig,
+            PronunciationListConfig,
+            KnowledgeBaseConfig,
         ]
     ]
 
@@ -1442,6 +1607,8 @@ class ConfigDiffParams(TypedDict, total=False):
                     ToolConfig,
                     DashboardConfig,
                     LiveReportConfig,
+                    PronunciationListConfig,
+                    KnowledgeBaseConfig,
                 ],
                 ProjectConfig,
             ]

@@ -373,12 +373,14 @@ class TestSimulation:
                 "flows": [
                     {
                         "edge_cases": "ALL",
+                        "environment_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                         "happy_path": True,
                         "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                         "overrides": [
                             {"property": "ACCENT", "value": "IN"},
                             {"property": "BACKGROUND_NOISE", "value": "TRAIN"},
                         ],
+                        "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                         "persona_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                         "slug": "sf-prompt-injection",
                         "variables": {"customer_name": "John Doe", "appointment_date": "2024-02-15"},
@@ -388,13 +390,17 @@ class TestSimulation:
                 "include_flow_metrics": True,
                 "iteration_count": 1,
                 "max_concurrent_jobs": 5,
-                "max_no_response_retries": 2,
+                "max_invalidated_retries": 2,
+                "max_no_response_retries": 0,
                 "metrics": [
                     {
                         "conversation_source": "SIMULATED",
                         "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                         "metric_id": "x",
                         "min_pass_rate": 80,
+                        "settings": {
+                            "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
+                        },
                         "slug": "x",
                     }
                 ],
@@ -542,6 +548,7 @@ class TestSimulation:
             template="health-check",
             additional_metrics=[{"slug": "call_ended_prematurely"}],
             calls_per_second=0.5,
+            code_switching=True,
             comparison_baseline="US",
             comparison_values=["US", "GB", "IN"],
             end_call_phrases=["goodbye"],
@@ -584,8 +591,11 @@ class TestSimulation:
                 {"id": "3a1d5e7c-9b2f-4a6d-8c31-5f7e9d0a2b4c", "happy_path": True},
             ],
             iteration_count=6,
+            knowledge_base_document_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            languages=["es", "fr"],
             max_concurrent_jobs=5,
-            max_no_response_retries=2,
+            max_invalidated_retries=2,
+            max_no_response_retries=0,
             max_simulation_duration_seconds=1,
             name="x",
             no_response_retry_backoff_seconds=90,
@@ -593,8 +603,11 @@ class TestSimulation:
             questions=[{"ask": "What are your holiday hours?", "expect": "We're closed on public holidays."}],
             ramp_up_seconds=60,
             save_as_plan=True,
+            screening_expected_responses="x",
             silence_timeout_seconds=30,
+            tool_definition_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             variables={"order_number": "12345", "environment": "staging"},
+            voicemail_expected_script="x",
         )
         assert_matches_type(SimulationRunResponse, simulation, path=["response"])
 
@@ -979,12 +992,14 @@ class TestAsyncSimulation:
                 "flows": [
                     {
                         "edge_cases": "ALL",
+                        "environment_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                         "happy_path": True,
                         "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                         "overrides": [
                             {"property": "ACCENT", "value": "IN"},
                             {"property": "BACKGROUND_NOISE", "value": "TRAIN"},
                         ],
+                        "persona_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                         "persona_override_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                         "slug": "sf-prompt-injection",
                         "variables": {"customer_name": "John Doe", "appointment_date": "2024-02-15"},
@@ -994,13 +1009,17 @@ class TestAsyncSimulation:
                 "include_flow_metrics": True,
                 "iteration_count": 1,
                 "max_concurrent_jobs": 5,
-                "max_no_response_retries": 2,
+                "max_invalidated_retries": 2,
+                "max_no_response_retries": 0,
                 "metrics": [
                     {
                         "conversation_source": "SIMULATED",
                         "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                         "metric_id": "x",
                         "min_pass_rate": 80,
+                        "settings": {
+                            "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
+                        },
                         "slug": "x",
                     }
                 ],
@@ -1148,6 +1167,7 @@ class TestAsyncSimulation:
             template="health-check",
             additional_metrics=[{"slug": "call_ended_prematurely"}],
             calls_per_second=0.5,
+            code_switching=True,
             comparison_baseline="US",
             comparison_values=["US", "GB", "IN"],
             end_call_phrases=["goodbye"],
@@ -1190,8 +1210,11 @@ class TestAsyncSimulation:
                 {"id": "3a1d5e7c-9b2f-4a6d-8c31-5f7e9d0a2b4c", "happy_path": True},
             ],
             iteration_count=6,
+            knowledge_base_document_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            languages=["es", "fr"],
             max_concurrent_jobs=5,
-            max_no_response_retries=2,
+            max_invalidated_retries=2,
+            max_no_response_retries=0,
             max_simulation_duration_seconds=1,
             name="x",
             no_response_retry_backoff_seconds=90,
@@ -1199,8 +1222,11 @@ class TestAsyncSimulation:
             questions=[{"ask": "What are your holiday hours?", "expect": "We're closed on public holidays."}],
             ramp_up_seconds=60,
             save_as_plan=True,
+            screening_expected_responses="x",
             silence_timeout_seconds=30,
+            tool_definition_ids=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             variables={"order_number": "12345", "environment": "staging"},
+            voicemail_expected_script="x",
         )
         assert_matches_type(SimulationRunResponse, simulation, path=["response"])
 

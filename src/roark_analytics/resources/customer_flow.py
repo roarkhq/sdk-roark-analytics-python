@@ -305,6 +305,7 @@ class CustomerFlowResource(SyncAPIResource):
         self,
         *,
         after: str | Omit = omit,
+        agent_id: str | Omit = omit,
         folder_id: str | Omit = omit,
         include_subfolders: Literal["true", "false"] | Omit = omit,
         include_system: Literal["true", "false"] | Omit = omit,
@@ -344,6 +345,7 @@ class CustomerFlowResource(SyncAPIResource):
                 query=maybe_transform(
                     {
                         "after": after,
+                        "agent_id": agent_id,
                         "folder_id": folder_id,
                         "include_subfolders": include_subfolders,
                         "include_system": include_system,
@@ -904,6 +906,7 @@ class AsyncCustomerFlowResource(AsyncAPIResource):
         self,
         *,
         after: str | Omit = omit,
+        agent_id: str | Omit = omit,
         folder_id: str | Omit = omit,
         include_subfolders: Literal["true", "false"] | Omit = omit,
         include_system: Literal["true", "false"] | Omit = omit,
@@ -943,6 +946,7 @@ class AsyncCustomerFlowResource(AsyncAPIResource):
                 query=await async_maybe_transform(
                     {
                         "after": after,
+                        "agent_id": agent_id,
                         "folder_id": folder_id,
                         "include_subfolders": include_subfolders,
                         "include_system": include_system,
