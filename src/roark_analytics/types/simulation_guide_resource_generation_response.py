@@ -32,6 +32,12 @@ class DataActivity(BaseModel):
 
 
 class DataExplore(BaseModel):
+    can_call_agent: bool = FieldInfo(alias="canCallAgent")
+    """
+    Whether Roark can place calls to the agent to explore it: it has a phone
+    endpoint Roark can dial. False until the generation has read the agent.
+    """
+
     conversations_used: int = FieldInfo(alias="conversationsUsed")
 
     enabled: bool

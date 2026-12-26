@@ -74,6 +74,7 @@ class SimulationPersonaResource(SyncAPIResource):
             "TR",
             "PT",
             "IL",
+            "VN",
         ],
         gender: Literal["MALE", "FEMALE"],
         language: Literal[
@@ -97,6 +98,9 @@ class SimulationPersonaResource(SyncAPIResource):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ],
         name: str,
         age: Literal["CHILD", "TEENAGER", "ADULT", "ELDERLY"] | Omit = omit,
@@ -167,6 +171,9 @@ class SimulationPersonaResource(SyncAPIResource):
                 "HE",
                 "GU",
                 "MR",
+                "TA",
+                "TE",
+                "VI",
             ]
         ]
         | Omit = omit,
@@ -318,6 +325,7 @@ class SimulationPersonaResource(SyncAPIResource):
             "TR",
             "PT",
             "IL",
+            "VN",
         ]
         | Omit = omit,
         age: Literal["CHILD", "TEENAGER", "ADULT", "ELDERLY"] | Omit = omit,
@@ -382,6 +390,9 @@ class SimulationPersonaResource(SyncAPIResource):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
         | Omit = omit,
         memory_reliability: Literal["HIGH", "LOW"] | Omit = omit,
@@ -413,6 +424,9 @@ class SimulationPersonaResource(SyncAPIResource):
                 "HE",
                 "GU",
                 "MR",
+                "TA",
+                "TE",
+                "VI",
             ]
         ]
         | Omit = omit,
@@ -669,6 +683,7 @@ class AsyncSimulationPersonaResource(AsyncAPIResource):
             "TR",
             "PT",
             "IL",
+            "VN",
         ],
         gender: Literal["MALE", "FEMALE"],
         language: Literal[
@@ -692,6 +707,9 @@ class AsyncSimulationPersonaResource(AsyncAPIResource):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ],
         name: str,
         age: Literal["CHILD", "TEENAGER", "ADULT", "ELDERLY"] | Omit = omit,
@@ -762,6 +780,9 @@ class AsyncSimulationPersonaResource(AsyncAPIResource):
                 "HE",
                 "GU",
                 "MR",
+                "TA",
+                "TE",
+                "VI",
             ]
         ]
         | Omit = omit,
@@ -913,6 +934,7 @@ class AsyncSimulationPersonaResource(AsyncAPIResource):
             "TR",
             "PT",
             "IL",
+            "VN",
         ]
         | Omit = omit,
         age: Literal["CHILD", "TEENAGER", "ADULT", "ELDERLY"] | Omit = omit,
@@ -977,6 +999,9 @@ class AsyncSimulationPersonaResource(AsyncAPIResource):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
         | Omit = omit,
         memory_reliability: Literal["HIGH", "LOW"] | Omit = omit,
@@ -1008,6 +1033,9 @@ class AsyncSimulationPersonaResource(AsyncAPIResource):
                 "HE",
                 "GU",
                 "MR",
+                "TA",
+                "TE",
+                "VI",
             ]
         ]
         | Omit = omit,

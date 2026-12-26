@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+from typing import overload
+from typing_extensions import Literal
+
 import httpx
 
-from .._types import Body, Query, Headers, NotGiven, not_given
+from ..types import agent_conversation_create_params
+from .._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
+from .._utils import required_args, maybe_transform, async_maybe_transform
 from .._compat import cached_property
 from .._resource import SyncAPIResource, AsyncAPIResource
 from .._response import (
@@ -39,10 +44,15 @@ class AgentConversationResource(SyncAPIResource):
         """
         return AgentConversationResourceWithStreamingResponse(self)
 
+    @overload
     def create(
         self,
         agent_id: str,
         *,
+        allowed_origins: SequenceNotStr[str],
+        channel: Literal["web"],
+        modality: Literal["voice", "chat", "call"],
+        client_token_ttl_seconds: int | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -52,17 +62,37 @@ class AgentConversationResource(SyncAPIResource):
     ) -> AgentConversationCreateResponse:
         """
         Starts a voice conversation (`modality: voice`) or chat (`modality: chat`) with
-        this Roark-hosted agent and returns its id right away. `channel: web` is a
-        conversation in a browser on your site. Call this endpoint from your server,
-        never the browser: it needs your API key. Give the page only `web.clientToken`;
-        the web SDK spends it to join from one of `allowedOrigins` before
-        `web.clientTokenExpiresAt`. Read it back with `GET
-        /v1/conversation/{conversationId}` straight away: `PENDING` until the browser
-        joins, `IN_PROGRESS`, then `ENDED`. One nobody joins ends without ever starting
-        and is never billed. Starting a voice conversation needs `call:create`, a chat
-        `chat:create`, and the agent a published version that takes that kind.
+        this Roark-hosted agent and returns its id right away. The response carries a
+        single-use client token; whoever joins spends it, and it is not an API key.
+        `channel: web` is a conversation in a browser on your site. Call this endpoint
+        from your server, never the browser: it needs your API key. Give the page only
+        `web.clientToken`; the web SDK spends it to join from one of `allowedOrigins`
+        before `web.clientTokenExpiresAt`. `channel: device` is a voice conversation
+        from hardware or a program with no browser, such as a Raspberry Pi. The token in
+        `device.clientToken` is bound to no origin; the device spends it with `POST
+        /v1/web/voice/sessions` before `device.clientTokenExpiresAt`. A device may send
+        its `timezone` (or `utcOffsetMinutes`), and the agent is told the current time
+        there. Device conversations are off until they are turned on for your project. A
+        project, and each API key, may have a few device conversations open at once and
+        may start only so many a minute (`429`), and one is refused when the
+        organization is out of credit or at its spend limit (`402`). Read it back with
+        `GET /v1/conversation/{conversationId}` straight away: `PENDING` until the
+        browser or device joins, `IN_PROGRESS`, then `ENDED`. One nobody joins ends
+        without ever starting and is never billed. Starting one needs
+        `conversation:start` (or `call:create` for a voice conversation, `chat:create`
+        for a chat), and the agent a published version that takes that kind.
 
         Args:
+          allowed_origins: The origins your page may join from, exactly as the browser sends them: https
+              only (http on localhost for development), no paths or wildcards.
+
+          channel: How it is reached. `web`: in a browser on one of `allowedOrigins`, joined with
+              the web SDK.
+
+          modality: `voice` or `chat`. The agent must have that modality turned on.
+
+          client_token_ttl_seconds: How long the browser has to join, in seconds. Default 120.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -71,10 +101,107 @@ class AgentConversationResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
+        ...
+
+    @overload
+    def create(
+        self,
+        agent_id: str,
+        *,
+        channel: Literal["device"],
+        modality: Literal["voice", "call"],
+        client_token_ttl_seconds: int | Omit = omit,
+        timezone: str | Omit = omit,
+        utc_offset_minutes: int | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AgentConversationCreateResponse:
+        """
+        Starts a voice conversation (`modality: voice`) or chat (`modality: chat`) with
+        this Roark-hosted agent and returns its id right away. The response carries a
+        single-use client token; whoever joins spends it, and it is not an API key.
+        `channel: web` is a conversation in a browser on your site. Call this endpoint
+        from your server, never the browser: it needs your API key. Give the page only
+        `web.clientToken`; the web SDK spends it to join from one of `allowedOrigins`
+        before `web.clientTokenExpiresAt`. `channel: device` is a voice conversation
+        from hardware or a program with no browser, such as a Raspberry Pi. The token in
+        `device.clientToken` is bound to no origin; the device spends it with `POST
+        /v1/web/voice/sessions` before `device.clientTokenExpiresAt`. A device may send
+        its `timezone` (or `utcOffsetMinutes`), and the agent is told the current time
+        there. Device conversations are off until they are turned on for your project. A
+        project, and each API key, may have a few device conversations open at once and
+        may start only so many a minute (`429`), and one is refused when the
+        organization is out of credit or at its spend limit (`402`). Read it back with
+        `GET /v1/conversation/{conversationId}` straight away: `PENDING` until the
+        browser or device joins, `IN_PROGRESS`, then `ENDED`. One nobody joins ends
+        without ever starting and is never billed. Starting one needs
+        `conversation:start` (or `call:create` for a voice conversation, `chat:create`
+        for a chat), and the agent a published version that takes that kind.
+
+        Args:
+          channel: How it is reached. `device`: from hardware or a program with no browser, such as
+              a Raspberry Pi, joined with the device SDK. The client token is bound to no
+              origin.
+
+          modality: `voice`. A device conversation is always a voice conversation.
+
+          client_token_ttl_seconds: How long the device has to join, in seconds. Default 120.
+
+          timezone: The device's IANA timezone. The agent is told the current time there when the
+              conversation starts, so it can answer what time it is. Without it or
+              `utcOffsetMinutes`, the agent is told no time.
+
+          utc_offset_minutes: The device's offset from UTC in minutes, from -840 to 840 (60 for UTC+01:00),
+              for a device that cannot name its timezone. `timezone` is used when both are
+              sent.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
+    @required_args(["allowed_origins", "channel", "modality"], ["channel", "modality"])
+    def create(
+        self,
+        agent_id: str,
+        *,
+        channel: Literal["web", "device"],
+        modality: Literal["voice", "chat", "call"],
+        allowed_origins: SequenceNotStr[str] | Omit = omit,
+        client_token_ttl_seconds: int | Omit = omit,
+        timezone: str | Omit = omit,
+        utc_offset_minutes: int | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AgentConversationCreateResponse:
         if not agent_id:
             raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
         return self._post(
             f"/v1/agent/{agent_id}/conversations",
+            body=maybe_transform(
+                {
+                    "channel": channel,
+                    "modality": modality,
+                    "allowed_origins": allowed_origins,
+                    "client_token_ttl_seconds": client_token_ttl_seconds,
+                    "timezone": timezone,
+                    "utc_offset_minutes": utc_offset_minutes,
+                },
+                agent_conversation_create_params.AgentConversationCreateParams,
+            ),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
@@ -102,10 +229,15 @@ class AsyncAgentConversationResource(AsyncAPIResource):
         """
         return AsyncAgentConversationResourceWithStreamingResponse(self)
 
+    @overload
     async def create(
         self,
         agent_id: str,
         *,
+        allowed_origins: SequenceNotStr[str],
+        channel: Literal["web"],
+        modality: Literal["voice", "chat", "call"],
+        client_token_ttl_seconds: int | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -115,17 +247,37 @@ class AsyncAgentConversationResource(AsyncAPIResource):
     ) -> AgentConversationCreateResponse:
         """
         Starts a voice conversation (`modality: voice`) or chat (`modality: chat`) with
-        this Roark-hosted agent and returns its id right away. `channel: web` is a
-        conversation in a browser on your site. Call this endpoint from your server,
-        never the browser: it needs your API key. Give the page only `web.clientToken`;
-        the web SDK spends it to join from one of `allowedOrigins` before
-        `web.clientTokenExpiresAt`. Read it back with `GET
-        /v1/conversation/{conversationId}` straight away: `PENDING` until the browser
-        joins, `IN_PROGRESS`, then `ENDED`. One nobody joins ends without ever starting
-        and is never billed. Starting a voice conversation needs `call:create`, a chat
-        `chat:create`, and the agent a published version that takes that kind.
+        this Roark-hosted agent and returns its id right away. The response carries a
+        single-use client token; whoever joins spends it, and it is not an API key.
+        `channel: web` is a conversation in a browser on your site. Call this endpoint
+        from your server, never the browser: it needs your API key. Give the page only
+        `web.clientToken`; the web SDK spends it to join from one of `allowedOrigins`
+        before `web.clientTokenExpiresAt`. `channel: device` is a voice conversation
+        from hardware or a program with no browser, such as a Raspberry Pi. The token in
+        `device.clientToken` is bound to no origin; the device spends it with `POST
+        /v1/web/voice/sessions` before `device.clientTokenExpiresAt`. A device may send
+        its `timezone` (or `utcOffsetMinutes`), and the agent is told the current time
+        there. Device conversations are off until they are turned on for your project. A
+        project, and each API key, may have a few device conversations open at once and
+        may start only so many a minute (`429`), and one is refused when the
+        organization is out of credit or at its spend limit (`402`). Read it back with
+        `GET /v1/conversation/{conversationId}` straight away: `PENDING` until the
+        browser or device joins, `IN_PROGRESS`, then `ENDED`. One nobody joins ends
+        without ever starting and is never billed. Starting one needs
+        `conversation:start` (or `call:create` for a voice conversation, `chat:create`
+        for a chat), and the agent a published version that takes that kind.
 
         Args:
+          allowed_origins: The origins your page may join from, exactly as the browser sends them: https
+              only (http on localhost for development), no paths or wildcards.
+
+          channel: How it is reached. `web`: in a browser on one of `allowedOrigins`, joined with
+              the web SDK.
+
+          modality: `voice` or `chat`. The agent must have that modality turned on.
+
+          client_token_ttl_seconds: How long the browser has to join, in seconds. Default 120.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -134,10 +286,107 @@ class AsyncAgentConversationResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
+        ...
+
+    @overload
+    async def create(
+        self,
+        agent_id: str,
+        *,
+        channel: Literal["device"],
+        modality: Literal["voice", "call"],
+        client_token_ttl_seconds: int | Omit = omit,
+        timezone: str | Omit = omit,
+        utc_offset_minutes: int | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AgentConversationCreateResponse:
+        """
+        Starts a voice conversation (`modality: voice`) or chat (`modality: chat`) with
+        this Roark-hosted agent and returns its id right away. The response carries a
+        single-use client token; whoever joins spends it, and it is not an API key.
+        `channel: web` is a conversation in a browser on your site. Call this endpoint
+        from your server, never the browser: it needs your API key. Give the page only
+        `web.clientToken`; the web SDK spends it to join from one of `allowedOrigins`
+        before `web.clientTokenExpiresAt`. `channel: device` is a voice conversation
+        from hardware or a program with no browser, such as a Raspberry Pi. The token in
+        `device.clientToken` is bound to no origin; the device spends it with `POST
+        /v1/web/voice/sessions` before `device.clientTokenExpiresAt`. A device may send
+        its `timezone` (or `utcOffsetMinutes`), and the agent is told the current time
+        there. Device conversations are off until they are turned on for your project. A
+        project, and each API key, may have a few device conversations open at once and
+        may start only so many a minute (`429`), and one is refused when the
+        organization is out of credit or at its spend limit (`402`). Read it back with
+        `GET /v1/conversation/{conversationId}` straight away: `PENDING` until the
+        browser or device joins, `IN_PROGRESS`, then `ENDED`. One nobody joins ends
+        without ever starting and is never billed. Starting one needs
+        `conversation:start` (or `call:create` for a voice conversation, `chat:create`
+        for a chat), and the agent a published version that takes that kind.
+
+        Args:
+          channel: How it is reached. `device`: from hardware or a program with no browser, such as
+              a Raspberry Pi, joined with the device SDK. The client token is bound to no
+              origin.
+
+          modality: `voice`. A device conversation is always a voice conversation.
+
+          client_token_ttl_seconds: How long the device has to join, in seconds. Default 120.
+
+          timezone: The device's IANA timezone. The agent is told the current time there when the
+              conversation starts, so it can answer what time it is. Without it or
+              `utcOffsetMinutes`, the agent is told no time.
+
+          utc_offset_minutes: The device's offset from UTC in minutes, from -840 to 840 (60 for UTC+01:00),
+              for a device that cannot name its timezone. `timezone` is used when both are
+              sent.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        ...
+
+    @required_args(["allowed_origins", "channel", "modality"], ["channel", "modality"])
+    async def create(
+        self,
+        agent_id: str,
+        *,
+        channel: Literal["web", "device"],
+        modality: Literal["voice", "chat", "call"],
+        allowed_origins: SequenceNotStr[str] | Omit = omit,
+        client_token_ttl_seconds: int | Omit = omit,
+        timezone: str | Omit = omit,
+        utc_offset_minutes: int | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AgentConversationCreateResponse:
         if not agent_id:
             raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
         return await self._post(
             f"/v1/agent/{agent_id}/conversations",
+            body=await async_maybe_transform(
+                {
+                    "channel": channel,
+                    "modality": modality,
+                    "allowed_origins": allowed_origins,
+                    "client_token_ttl_seconds": client_token_ttl_seconds,
+                    "timezone": timezone,
+                    "utc_offset_minutes": utc_offset_minutes,
+                },
+                agent_conversation_create_params.AgentConversationCreateParams,
+            ),
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),

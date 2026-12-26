@@ -27,14 +27,20 @@ class Data(BaseModel):
     free_limit: int = FieldInfo(alias="freeLimit")
     """Numbers included at no charge"""
 
+    free_used: int = FieldInfo(alias="freeUsed")
+    """
+    How many free slots those numbers take. Every Maltese number after the first is
+    paid and takes none.
+    """
+
     is_overridden: bool = FieldInfo(alias="isOverridden")
     """True when the free allowance comes from a per-organization override"""
 
     monthly_rent_micros: int = FieldInfo(alias="monthlyRentMicros")
-    """What one paid number costs a month, in micro-dollars"""
+    """What the next number costs a month when it is not free, in micro-dollars"""
 
     next_is_free: bool = FieldInfo(alias="nextIsFree")
-    """Whether the next number would be free"""
+    """Whether the next number, in the country asked about, would be free"""
 
     paid_count: int = FieldInfo(alias="paidCount")
     """How many of those sit outside the free allowance"""

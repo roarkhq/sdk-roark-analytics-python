@@ -44,6 +44,13 @@ class Data(BaseModel):
     call_direction: Literal["INBOUND", "OUTBOUND"] = FieldInfo(alias="callDirection")
     """Direction of the call (inbound or outbound)"""
 
+    interface_type: Literal["PHONE", "WEB", "DEVICE"] = FieldInfo(alias="interfaceType")
+    """
+    What the call came through: PHONE for a phone line, WEB for a browser, DEVICE
+    for a device that started it with POST /v1/agent/{agentId}/conversations and
+    channel "device"
+    """
+
     project_id: str = FieldInfo(alias="projectId")
     """ID of the project this call belongs to"""
 

@@ -554,6 +554,14 @@ class ThresholdMetricResponseThreshold(BaseModel):
     `name` is unchanged. Null when the source metric no longer exists.
     """
 
+    opens_issues: bool = FieldInfo(alias="opensIssues")
+    """
+    Whether a live call that fails this threshold opens or joins an issue in this
+    project even when no alert watches it. True unless turned off, except Roark’s
+    Speech Pace thresholds, which start false. Change it with `opensIssues` on PUT
+    /v1/metric/definitions/{idOrSlug}.
+    """
+
     operator: Literal[
         "GREATER_THAN", "GREATER_THAN_OR_EQUALS", "LESS_THAN", "LESS_THAN_OR_EQUALS", "EQUALS", "NOT_EQUALS"
     ]

@@ -99,6 +99,12 @@ class TestAgentDraft:
                 "idle_messages": ["x"],
                 "idle_timeout_seconds": 1,
                 "interruption_mode": "ALLOW",
+                "knowledge_bases": [
+                    {
+                        "knowledge_base_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                        "pinned_content_hash": "pinnedContentHash",
+                    }
+                ],
                 "language": "xx",
                 "modalities": ["voice"],
                 "sub_agents": [
@@ -390,6 +396,12 @@ class TestAsyncAgentDraft:
                 "idle_messages": ["x"],
                 "idle_timeout_seconds": 1,
                 "interruption_mode": "ALLOW",
+                "knowledge_bases": [
+                    {
+                        "knowledge_base_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                        "pinned_content_hash": "pinnedContentHash",
+                    }
+                ],
                 "language": "xx",
                 "modalities": ["voice"],
                 "sub_agents": [

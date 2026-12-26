@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Iterable, Optional
+from typing import Union, Iterable, Optional
 from typing_extensions import Literal, Required, Annotated, TypedDict
 
 from .._types import SequenceNotStr
@@ -13,11 +13,19 @@ __all__ = [
     "Calendar",
     "CalendarAppointmentType",
     "CalendarMessage",
+    "Device",
     "Input",
     "Mcp",
     "Runtime",
     "RuntimeRequest",
     "RuntimeRequestHeader",
+    "Transfer",
+    "TransferBriefingUnionMember0",
+    "TransferBriefingUnionMember1",
+    "TransferDestinationUnionMember0",
+    "TransferDestinationUnionMember1",
+    "TransferDestinationUnionMember2",
+    "TransferMessage",
 ]
 
 
@@ -67,6 +75,22 @@ class Calendar(TypedDict, total=False):
     messages: CalendarMessage
 
     simulate: bool
+
+
+class Device(TypedDict, total=False):
+    """
+    Makes this a device tool: the device the conversation is on runs it, with the
+    inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
+    no transfer. Only a conversation started with channel device can use it. On
+    update, omitting it makes the tool an ordinary one.
+    """
+
+    changes_data: Annotated[bool, PropertyInfo(alias="changesData")]
+
+    messages: CalendarMessage
+
+    timeout_ms: Annotated[Optional[int], PropertyInfo(alias="timeoutMs")]
+    """How long the agent waits for the device, 1000 to 30000 ms. Omit for 10 seconds."""
 
 
 class Input(TypedDict, total=False):
@@ -124,6 +148,72 @@ class Runtime(TypedDict, total=False):
     response_fields: Annotated[Optional[SequenceNotStr[str]], PropertyInfo(alias="responseFields")]
 
 
+class TransferDestinationUnionMember0(TypedDict, total=False):
+    number: Required[str]
+    """US and Canada for now: +1 and ten digits"""
+
+    type: Required[Literal["NUMBER"]]
+
+    extension: Optional[str]
+    """
+    Keys pressed once the line answers: 0-9, A-D, *, #, and w (half a second) or W
+    (a second) to wait
+    """
+
+
+class TransferDestinationUnionMember1(TypedDict, total=False):
+    type: Required[Literal["SIP"]]
+
+    uri: Required[str]
+
+    headers: Iterable[RuntimeRequestHeader]
+    """X- headers sent with the call. X-Roark- is reserved."""
+
+
+class TransferDestinationUnionMember2(TypedDict, total=False):
+    request: Required[RuntimeRequest]
+    """
+    Sent when the agent transfers, with the inputs and a reason. Your server answers
+    200 with { "destination": "+14155550100" } or a sip: address, and may add
+    "extension". To keep the caller with the agent, answer { "error": "what the
+    agent tells the caller" }.
+    """
+
+    type: Required[Literal["LOOKUP"]]
+
+
+class TransferBriefingUnionMember0(TypedDict, total=False):
+    text: Required[str]
+
+    type: Required[Literal["TEXT"]]
+
+
+class TransferBriefingUnionMember1(TypedDict, total=False):
+    type: Required[Literal["SUMMARY"]]
+
+
+class TransferMessage(TypedDict, total=False):
+    before: Optional[str]
+
+    failure: Optional[str]
+
+
+class Transfer(TypedDict, total=False):
+    destination: Required[
+        Union[TransferDestinationUnionMember0, TransferDestinationUnionMember1, TransferDestinationUnionMember2]
+    ]
+
+    briefing: Union[TransferBriefingUnionMember0, TransferBriefingUnionMember1, None]
+    """
+    What the person hears before the caller is connected, in the agent voice: {
+    "type": "TEXT", "text": "..." } (up to 300 characters) or { "type": "SUMMARY" }
+    for two sentences on the call so far. Leave it out or null to put the caller
+    straight through. Not available on speech-to-speech models.
+    """
+
+    messages: TransferMessage
+
+
 class ToolCreateParams(TypedDict, total=False):
     description: Required[str]
     """When the agent should use the tool"""
@@ -137,6 +227,14 @@ class ToolCreateParams(TypedDict, total=False):
     Makes this a calendar tool, which Roark runs against a connected calendar: it
     takes no runtime and no inputs. Omit or null for any other tool; on update,
     omitting it makes the tool an ordinary one.
+    """
+
+    device: Optional[Device]
+    """
+    Makes this a device tool: the device the conversation is on runs it, with the
+    inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
+    no transfer. Only a conversation started with channel device can use it. On
+    update, omitting it makes the tool an ordinary one.
     """
 
     expected_result: Annotated[Optional[str], PropertyInfo(alias="expectedResult")]
@@ -154,3 +252,13 @@ class ToolCreateParams(TypedDict, total=False):
 
     runtime: Optional[Runtime]
     """Omit or null for a tool that is only graded"""
+
+    transfer: Optional[Transfer]
+    """
+    Makes this a transfer tool: the agent puts the caller through to a person. It
+    takes no runtime, no calendar and no MCP server, and inputs only with a LOOKUP
+    destination (the inputs are sent in its request). Use only a number, SIP address
+    or URL the user gave: never make one up, since a wrong destination puts real
+    callers through to a stranger. On update, omitting it makes the tool an ordinary
+    one.
+    """

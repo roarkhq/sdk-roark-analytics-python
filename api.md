@@ -180,16 +180,28 @@ Types:
 ```python
 from roark_analytics.types import (
     MetricCreateDefinitionResponse,
+    MetricCreatePronunciationListResponse,
+    MetricDeletePronunciationListResponse,
+    MetricGetPronunciationListResponse,
     MetricListDefinitionsResponse,
+    MetricListPronunciationListsResponse,
+    MetricReplacePronunciationListEntriesResponse,
     MetricUpdateDefinitionResponse,
+    MetricUpdatePronunciationListResponse,
 )
 ```
 
 Methods:
 
 - <code title="post /v1/metric/definitions">client.metric.<a href="./src/roark_analytics/resources/metric.py">create_definition</a>(\*\*<a href="src/roark_analytics/types/metric_create_definition_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_create_definition_response.py">MetricCreateDefinitionResponse</a></code>
+- <code title="post /v1/metric/pronunciation-lists">client.metric.<a href="./src/roark_analytics/resources/metric.py">create_pronunciation_list</a>(\*\*<a href="src/roark_analytics/types/metric_create_pronunciation_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_create_pronunciation_list_response.py">MetricCreatePronunciationListResponse</a></code>
+- <code title="delete /v1/metric/pronunciation-lists/{listId}">client.metric.<a href="./src/roark_analytics/resources/metric.py">delete_pronunciation_list</a>(list_id) -> <a href="./src/roark_analytics/types/metric_delete_pronunciation_list_response.py">MetricDeletePronunciationListResponse</a></code>
+- <code title="get /v1/metric/pronunciation-lists/{listId}">client.metric.<a href="./src/roark_analytics/resources/metric.py">get_pronunciation_list</a>(list_id) -> <a href="./src/roark_analytics/types/metric_get_pronunciation_list_response.py">MetricGetPronunciationListResponse</a></code>
 - <code title="get /v1/metric/definitions">client.metric.<a href="./src/roark_analytics/resources/metric.py">list_definitions</a>(\*\*<a href="src/roark_analytics/types/metric_list_definitions_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_list_definitions_response.py">MetricListDefinitionsResponse</a></code>
+- <code title="get /v1/metric/pronunciation-lists">client.metric.<a href="./src/roark_analytics/resources/metric.py">list_pronunciation_lists</a>(\*\*<a href="src/roark_analytics/types/metric_list_pronunciation_lists_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_list_pronunciation_lists_response.py">MetricListPronunciationListsResponse</a></code>
+- <code title="put /v1/metric/pronunciation-lists/{listId}/entries">client.metric.<a href="./src/roark_analytics/resources/metric.py">replace_pronunciation_list_entries</a>(list_id, \*\*<a href="src/roark_analytics/types/metric_replace_pronunciation_list_entries_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_replace_pronunciation_list_entries_response.py">MetricReplacePronunciationListEntriesResponse</a></code>
 - <code title="put /v1/metric/definitions/{idOrSlug}">client.metric.<a href="./src/roark_analytics/resources/metric.py">update_definition</a>(id_or_slug, \*\*<a href="src/roark_analytics/types/metric_update_definition_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_update_definition_response.py">MetricUpdateDefinitionResponse</a></code>
+- <code title="put /v1/metric/pronunciation-lists/{listId}">client.metric.<a href="./src/roark_analytics/resources/metric.py">update_pronunciation_list</a>(list_id, \*\*<a href="src/roark_analytics/types/metric_update_pronunciation_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_update_pronunciation_list_response.py">MetricUpdatePronunciationListResponse</a></code>
 
 # MetricPolicy
 
@@ -213,6 +225,19 @@ Methods:
 - <code title="delete /v1/metric/policies/{policyId}">client.metric_policy.<a href="./src/roark_analytics/resources/metric_policy.py">delete</a>(policy_id) -> <a href="./src/roark_analytics/types/metric_policy_delete_response.py">MetricPolicyDeleteResponse</a></code>
 - <code title="get /v1/metric/policies/{policyId}">client.metric_policy.<a href="./src/roark_analytics/resources/metric_policy.py">get_by_id</a>(policy_id) -> <a href="./src/roark_analytics/types/metric_policy_get_by_id_response.py">MetricPolicyGetByIDResponse</a></code>
 
+# VoiceCompliance
+
+Types:
+
+```python
+from roark_analytics.types import VoiceComplianceUpdateResponse, VoiceComplianceGetResponse
+```
+
+Methods:
+
+- <code title="put /v1/voice-compliance">client.voice_compliance.<a href="./src/roark_analytics/resources/voice_compliance.py">update</a>(\*\*<a href="src/roark_analytics/types/voice_compliance_update_params.py">params</a>) -> <a href="./src/roark_analytics/types/voice_compliance_update_response.py">VoiceComplianceUpdateResponse</a></code>
+- <code title="get /v1/voice-compliance">client.voice_compliance.<a href="./src/roark_analytics/resources/voice_compliance.py">get</a>() -> <a href="./src/roark_analytics/types/voice_compliance_get_response.py">VoiceComplianceGetResponse</a></code>
+
 # MetricCollectionJob
 
 Types:
@@ -222,6 +247,7 @@ from roark_analytics.types import (
     MetricCollectionJobCreateResponse,
     MetricCollectionJobListResponse,
     MetricCollectionJobCancelResponse,
+    MetricCollectionJobEstimateResponse,
     MetricCollectionJobGetByIDResponse,
 )
 ```
@@ -231,6 +257,7 @@ Methods:
 - <code title="post /v1/metric/collection-jobs">client.metric_collection_job.<a href="./src/roark_analytics/resources/metric_collection_job.py">create</a>(\*\*<a href="src/roark_analytics/types/metric_collection_job_create_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_collection_job_create_response.py">MetricCollectionJobCreateResponse</a></code>
 - <code title="get /v1/metric/collection-jobs">client.metric_collection_job.<a href="./src/roark_analytics/resources/metric_collection_job.py">list</a>(\*\*<a href="src/roark_analytics/types/metric_collection_job_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_collection_job_list_response.py">MetricCollectionJobListResponse</a></code>
 - <code title="post /v1/metric/collection-jobs/{jobId}/cancel">client.metric_collection_job.<a href="./src/roark_analytics/resources/metric_collection_job.py">cancel</a>(job_id) -> <a href="./src/roark_analytics/types/metric_collection_job_cancel_response.py">MetricCollectionJobCancelResponse</a></code>
+- <code title="post /v1/metric/collection-jobs/estimate">client.metric_collection_job.<a href="./src/roark_analytics/resources/metric_collection_job.py">estimate</a>(\*\*<a href="src/roark_analytics/types/metric_collection_job_estimate_params.py">params</a>) -> <a href="./src/roark_analytics/types/metric_collection_job_estimate_response.py">MetricCollectionJobEstimateResponse</a></code>
 - <code title="get /v1/metric/collection-jobs/{jobId}">client.metric_collection_job.<a href="./src/roark_analytics/resources/metric_collection_job.py">get_by_id</a>(job_id) -> <a href="./src/roark_analytics/types/metric_collection_job_get_by_id_response.py">MetricCollectionJobGetByIDResponse</a></code>
 
 # MetricVariant
@@ -452,6 +479,26 @@ Methods:
 - <code title="post /v1/simulation/plan/job/{jobId}/rescore">client.simulation_run_plan_job.<a href="./src/roark_analytics/resources/simulation_run_plan_job.py">rescore</a>(job_id) -> <a href="./src/roark_analytics/types/simulation_run_plan_job_rescore_response.py">SimulationRunPlanJobRescoreResponse</a></code>
 - <code title="post /v1/simulation/plan/{planId}/job">client.simulation_run_plan_job.<a href="./src/roark_analytics/resources/simulation_run_plan_job.py">start</a>(plan_id, \*\*<a href="src/roark_analytics/types/simulation_run_plan_job_start_params.py">params</a>) -> <a href="./src/roark_analytics/types/simulation_run_plan_job_start_response.py">SimulationRunPlanJobStartResponse</a></code>
 
+# SimulationAutoOptimization
+
+Types:
+
+```python
+from roark_analytics.types import (
+    SimulationAutoOptimizationListResponse,
+    SimulationAutoOptimizationCancelResponse,
+    SimulationAutoOptimizationGetByIDResponse,
+    SimulationAutoOptimizationStartResponse,
+)
+```
+
+Methods:
+
+- <code title="get /v1/simulation/auto-optimization">client.simulation_auto_optimization.<a href="./src/roark_analytics/resources/simulation_auto_optimization.py">list</a>(\*\*<a href="src/roark_analytics/types/simulation_auto_optimization_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/simulation_auto_optimization_list_response.py">SimulationAutoOptimizationListResponse</a></code>
+- <code title="post /v1/simulation/auto-optimization/{autoOptimizationId}/cancel">client.simulation_auto_optimization.<a href="./src/roark_analytics/resources/simulation_auto_optimization.py">cancel</a>(auto_optimization_id) -> <a href="./src/roark_analytics/types/simulation_auto_optimization_cancel_response.py">SimulationAutoOptimizationCancelResponse</a></code>
+- <code title="get /v1/simulation/auto-optimization/{autoOptimizationId}">client.simulation_auto_optimization.<a href="./src/roark_analytics/resources/simulation_auto_optimization.py">get_by_id</a>(auto_optimization_id) -> <a href="./src/roark_analytics/types/simulation_auto_optimization_get_by_id_response.py">SimulationAutoOptimizationGetByIDResponse</a></code>
+- <code title="post /v1/simulation/auto-optimization">client.simulation_auto_optimization.<a href="./src/roark_analytics/resources/simulation_auto_optimization.py">start</a>(\*\*<a href="src/roark_analytics/types/simulation_auto_optimization_start_params.py">params</a>) -> <a href="./src/roark_analytics/types/simulation_auto_optimization_start_response.py">SimulationAutoOptimizationStartResponse</a></code>
+
 # SimulationPersona
 
 Types:
@@ -574,6 +621,7 @@ Types:
 ```python
 from roark_analytics.types import (
     AutoimproveLogEntry,
+    AutoimproveJobEffect,
     AutoimproveJobCreateResponse,
     AutoimproveJobListResponse,
     AutoimproveJobAnswerQuestionResponse,
@@ -581,6 +629,7 @@ from roark_analytics.types import (
     AutoimproveJobDismissResponse,
     AutoimproveJobGetByIDResponse,
     AutoimproveJobPromoteResponse,
+    AutoimproveJobRollbackResponse,
     AutoimproveJobSendGuidanceResponse,
 )
 ```
@@ -591,10 +640,67 @@ Methods:
 - <code title="get /v1/autoimprove/job">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">list</a>() -> <a href="./src/roark_analytics/types/autoimprove_job_list_response.py">AutoimproveJobListResponse</a></code>
 - <code title="post /v1/autoimprove/job/{jobId}/answer">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">answer_question</a>(job_id, \*\*<a href="src/roark_analytics/types/autoimprove_job_answer_question_params.py">params</a>) -> <a href="./src/roark_analytics/types/autoimprove_job_answer_question_response.py">AutoimproveJobAnswerQuestionResponse</a></code>
 - <code title="post /v1/autoimprove/job/{jobId}/cancel">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">cancel</a>(job_id) -> <a href="./src/roark_analytics/types/autoimprove_job_cancel_response.py">AutoimproveJobCancelResponse</a></code>
-- <code title="post /v1/autoimprove/job/{jobId}/dismiss">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">dismiss</a>(job_id) -> <a href="./src/roark_analytics/types/autoimprove_job_dismiss_response.py">AutoimproveJobDismissResponse</a></code>
+- <code title="post /v1/autoimprove/job/{jobId}/dismiss">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">dismiss</a>(job_id, \*\*<a href="src/roark_analytics/types/autoimprove_job_dismiss_params.py">params</a>) -> <a href="./src/roark_analytics/types/autoimprove_job_dismiss_response.py">AutoimproveJobDismissResponse</a></code>
 - <code title="get /v1/autoimprove/job/{jobId}">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">get_by_id</a>(job_id) -> <a href="./src/roark_analytics/types/autoimprove_job_get_by_id_response.py">AutoimproveJobGetByIDResponse</a></code>
 - <code title="post /v1/autoimprove/job/{jobId}/promote">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">promote</a>(job_id) -> <a href="./src/roark_analytics/types/autoimprove_job_promote_response.py">AutoimproveJobPromoteResponse</a></code>
+- <code title="post /v1/autoimprove/job/{jobId}/rollback">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">rollback</a>(job_id, \*\*<a href="src/roark_analytics/types/autoimprove_job_rollback_params.py">params</a>) -> <a href="./src/roark_analytics/types/autoimprove_job_rollback_response.py">AutoimproveJobRollbackResponse</a></code>
 - <code title="post /v1/autoimprove/job/{jobId}/guidance">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">send_guidance</a>(job_id, \*\*<a href="src/roark_analytics/types/autoimprove_job_send_guidance_params.py">params</a>) -> <a href="./src/roark_analytics/types/autoimprove_job_send_guidance_response.py">AutoimproveJobSendGuidanceResponse</a></code>
+
+# ModelMigration
+
+Types:
+
+```python
+from roark_analytics.types import (
+    ModelMigrationCreateResponse,
+    ModelMigrationListResponse,
+    ModelMigrationAnswerQuestionResponse,
+    ModelMigrationCancelResponse,
+    ModelMigrationClearAnswerResponse,
+    ModelMigrationContinueRunResponse,
+    ModelMigrationEstimateResponse,
+    ModelMigrationFinishResponse,
+    ModelMigrationGetByIDResponse,
+    ModelMigrationGetDownloadResponse,
+    ModelMigrationListModelsResponse,
+    ModelMigrationUpdateSpendCapResponse,
+)
+```
+
+Methods:
+
+- <code title="post /v1/model-migration">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">create</a>(\*\*<a href="src/roark_analytics/types/model_migration_create_params.py">params</a>) -> <a href="./src/roark_analytics/types/model_migration_create_response.py">ModelMigrationCreateResponse</a></code>
+- <code title="get /v1/model-migration">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">list</a>(\*\*<a href="src/roark_analytics/types/model_migration_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/model_migration_list_response.py">ModelMigrationListResponse</a></code>
+- <code title="post /v1/model-migration/{migrationId}/question/{questionId}/answer">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">answer_question</a>(question_id, \*\*<a href="src/roark_analytics/types/model_migration_answer_question_params.py">params</a>) -> <a href="./src/roark_analytics/types/model_migration_answer_question_response.py">ModelMigrationAnswerQuestionResponse</a></code>
+- <code title="post /v1/model-migration/{migrationId}/cancel">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">cancel</a>(migration_id) -> <a href="./src/roark_analytics/types/model_migration_cancel_response.py">ModelMigrationCancelResponse</a></code>
+- <code title="delete /v1/model-migration/{migrationId}/question/{questionId}/answer">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">clear_answer</a>(question_id, \*\*<a href="src/roark_analytics/types/model_migration_clear_answer_params.py">params</a>) -> <a href="./src/roark_analytics/types/model_migration_clear_answer_response.py">ModelMigrationClearAnswerResponse</a></code>
+- <code title="post /v1/model-migration/{migrationId}/continue">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">continue_run</a>(migration_id, \*\*<a href="src/roark_analytics/types/model_migration_continue_run_params.py">params</a>) -> <a href="./src/roark_analytics/types/model_migration_continue_run_response.py">ModelMigrationContinueRunResponse</a></code>
+- <code title="post /v1/model-migration/estimate">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">estimate</a>(\*\*<a href="src/roark_analytics/types/model_migration_estimate_params.py">params</a>) -> <a href="./src/roark_analytics/types/model_migration_estimate_response.py">ModelMigrationEstimateResponse</a></code>
+- <code title="post /v1/model-migration/{migrationId}/finish">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">finish</a>(migration_id) -> <a href="./src/roark_analytics/types/model_migration_finish_response.py">ModelMigrationFinishResponse</a></code>
+- <code title="get /v1/model-migration/{migrationId}">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">get_by_id</a>(migration_id) -> <a href="./src/roark_analytics/types/model_migration_get_by_id_response.py">ModelMigrationGetByIDResponse</a></code>
+- <code title="get /v1/model-migration/{migrationId}/download/{kind}">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">get_download</a>(kind, \*\*<a href="src/roark_analytics/types/model_migration_get_download_params.py">params</a>) -> <a href="./src/roark_analytics/types/model_migration_get_download_response.py">ModelMigrationGetDownloadResponse</a></code>
+- <code title="get /v1/model-migration/models">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">list_models</a>() -> <a href="./src/roark_analytics/types/model_migration_list_models_response.py">ModelMigrationListModelsResponse</a></code>
+- <code title="put /v1/model-migration/{migrationId}/spend-cap">client.model_migration.<a href="./src/roark_analytics/resources/model_migration.py">update_spend_cap</a>(migration_id, \*\*<a href="src/roark_analytics/types/model_migration_update_spend_cap_params.py">params</a>) -> <a href="./src/roark_analytics/types/model_migration_update_spend_cap_response.py">ModelMigrationUpdateSpendCapResponse</a></code>
+
+# ModelMigrationReplaySet
+
+Types:
+
+```python
+from roark_analytics.types import (
+    ModelMigrationReplaySetCreateResponse,
+    ModelMigrationReplaySetListResponse,
+    ModelMigrationReplaySetGetByIDResponse,
+    ModelMigrationReplaySetSubmitResponse,
+)
+```
+
+Methods:
+
+- <code title="post /v1/model-migration/replay-set">client.model_migration_replay_set.<a href="./src/roark_analytics/resources/model_migration_replay_set.py">create</a>(\*\*<a href="src/roark_analytics/types/model_migration_replay_set_create_params.py">params</a>) -> <a href="./src/roark_analytics/types/model_migration_replay_set_create_response.py">ModelMigrationReplaySetCreateResponse</a></code>
+- <code title="get /v1/model-migration/replay-set">client.model_migration_replay_set.<a href="./src/roark_analytics/resources/model_migration_replay_set.py">list</a>() -> <a href="./src/roark_analytics/types/model_migration_replay_set_list_response.py">ModelMigrationReplaySetListResponse</a></code>
+- <code title="get /v1/model-migration/replay-set/{replaySetId}">client.model_migration_replay_set.<a href="./src/roark_analytics/resources/model_migration_replay_set.py">get_by_id</a>(replay_set_id) -> <a href="./src/roark_analytics/types/model_migration_replay_set_get_by_id_response.py">ModelMigrationReplaySetGetByIDResponse</a></code>
+- <code title="post /v1/model-migration/replay-set/{replaySetId}/submit">client.model_migration_replay_set.<a href="./src/roark_analytics/resources/model_migration_replay_set.py">submit</a>(replay_set_id) -> <a href="./src/roark_analytics/types/model_migration_replay_set_submit_response.py">ModelMigrationReplaySetSubmitResponse</a></code>
 
 # CustomerFlow
 
@@ -696,6 +802,7 @@ from roark_analytics.types import (
     AgentEndpointCreateResponse,
     AgentEndpointUpdateResponse,
     AgentEndpointListResponse,
+    AgentEndpointDeleteResponse,
     AgentEndpointGetByIDResponse,
 )
 ```
@@ -705,6 +812,7 @@ Methods:
 - <code title="post /v1/agent/endpoint">client.agent_endpoint.<a href="./src/roark_analytics/resources/agent_endpoint.py">create</a>(\*\*<a href="src/roark_analytics/types/agent_endpoint_create_params.py">params</a>) -> <a href="./src/roark_analytics/types/agent_endpoint_create_response.py">AgentEndpointCreateResponse</a></code>
 - <code title="put /v1/agent/endpoint/{endpointId}">client.agent_endpoint.<a href="./src/roark_analytics/resources/agent_endpoint.py">update</a>(endpoint_id, \*\*<a href="src/roark_analytics/types/agent_endpoint_update_params.py">params</a>) -> <a href="./src/roark_analytics/types/agent_endpoint_update_response.py">AgentEndpointUpdateResponse</a></code>
 - <code title="get /v1/agent/endpoint">client.agent_endpoint.<a href="./src/roark_analytics/resources/agent_endpoint.py">list</a>(\*\*<a href="src/roark_analytics/types/agent_endpoint_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/agent_endpoint_list_response.py">AgentEndpointListResponse</a></code>
+- <code title="delete /v1/agent/endpoint/{endpointId}">client.agent_endpoint.<a href="./src/roark_analytics/resources/agent_endpoint.py">delete</a>(endpoint_id) -> <a href="./src/roark_analytics/types/agent_endpoint_delete_response.py">AgentEndpointDeleteResponse</a></code>
 - <code title="get /v1/agent/endpoint/{endpointId}">client.agent_endpoint.<a href="./src/roark_analytics/resources/agent_endpoint.py">get_by_id</a>(endpoint_id) -> <a href="./src/roark_analytics/types/agent_endpoint_get_by_id_response.py">AgentEndpointGetByIDResponse</a></code>
 
 # PhoneNumber
@@ -719,6 +827,7 @@ from roark_analytics.types import (
     PhoneNumberDeleteResponse,
     PhoneNumberGetAllowanceResponse,
     PhoneNumberListAvailableResponse,
+    PhoneNumberRefreshVerificationResponse,
 )
 ```
 
@@ -728,8 +837,27 @@ Methods:
 - <code title="put /v1/phone-number/{phoneNumberId}">client.phone_number.<a href="./src/roark_analytics/resources/phone_number.py">update</a>(phone_number_id, \*\*<a href="src/roark_analytics/types/phone_number_update_params.py">params</a>) -> <a href="./src/roark_analytics/types/phone_number_update_response.py">PhoneNumberUpdateResponse</a></code>
 - <code title="get /v1/phone-number">client.phone_number.<a href="./src/roark_analytics/resources/phone_number.py">list</a>(\*\*<a href="src/roark_analytics/types/phone_number_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/phone_number_list_response.py">PhoneNumberListResponse</a></code>
 - <code title="delete /v1/phone-number/{phoneNumberId}">client.phone_number.<a href="./src/roark_analytics/resources/phone_number.py">delete</a>(phone_number_id) -> <a href="./src/roark_analytics/types/phone_number_delete_response.py">PhoneNumberDeleteResponse</a></code>
-- <code title="get /v1/phone-number/allowance">client.phone_number.<a href="./src/roark_analytics/resources/phone_number.py">get_allowance</a>() -> <a href="./src/roark_analytics/types/phone_number_get_allowance_response.py">PhoneNumberGetAllowanceResponse</a></code>
+- <code title="get /v1/phone-number/allowance">client.phone_number.<a href="./src/roark_analytics/resources/phone_number.py">get_allowance</a>(\*\*<a href="src/roark_analytics/types/phone_number_get_allowance_params.py">params</a>) -> <a href="./src/roark_analytics/types/phone_number_get_allowance_response.py">PhoneNumberGetAllowanceResponse</a></code>
 - <code title="get /v1/phone-number/available">client.phone_number.<a href="./src/roark_analytics/resources/phone_number.py">list_available</a>(\*\*<a href="src/roark_analytics/types/phone_number_list_available_params.py">params</a>) -> <a href="./src/roark_analytics/types/phone_number_list_available_response.py">PhoneNumberListAvailableResponse</a></code>
+- <code title="post /v1/phone-number/{phoneNumberId}/refresh-verification">client.phone_number.<a href="./src/roark_analytics/resources/phone_number.py">refresh_verification</a>(phone_number_id) -> <a href="./src/roark_analytics/types/phone_number_refresh_verification_response.py">PhoneNumberRefreshVerificationResponse</a></code>
+
+# PhoneNumberEndUser
+
+Types:
+
+```python
+from roark_analytics.types import (
+    PhoneNumberEndUserCreateResponse,
+    PhoneNumberEndUserCreateDocumentUploadResponse,
+    PhoneNumberEndUserGetResponse,
+)
+```
+
+Methods:
+
+- <code title="post /v1/phone-number/end-user">client.phone_number_end_user.<a href="./src/roark_analytics/resources/phone_number_end_user.py">create</a>(\*\*<a href="src/roark_analytics/types/phone_number_end_user_create_params.py">params</a>) -> <a href="./src/roark_analytics/types/phone_number_end_user_create_response.py">PhoneNumberEndUserCreateResponse</a></code>
+- <code title="post /v1/phone-number/end-user/document-upload">client.phone_number_end_user.<a href="./src/roark_analytics/resources/phone_number_end_user.py">create_document_upload</a>(\*\*<a href="src/roark_analytics/types/phone_number_end_user_create_document_upload_params.py">params</a>) -> <a href="./src/roark_analytics/types/phone_number_end_user_create_document_upload_response.py">PhoneNumberEndUserCreateDocumentUploadResponse</a></code>
+- <code title="get /v1/phone-number/end-user">client.phone_number_end_user.<a href="./src/roark_analytics/resources/phone_number_end_user.py">get</a>(\*\*<a href="src/roark_analytics/types/phone_number_end_user_get_params.py">params</a>) -> <a href="./src/roark_analytics/types/phone_number_end_user_get_response.py">PhoneNumberEndUserGetResponse</a></code>
 
 # AgentPrompt
 
@@ -748,6 +876,30 @@ Methods:
 - <code title="put /v1/agent/{agentId}/prompts">client.agent_prompt.<a href="./src/roark_analytics/resources/agent_prompt.py">update</a>(agent_id, \*\*<a href="src/roark_analytics/types/agent_prompt_update_params.py">params</a>) -> <a href="./src/roark_analytics/types/agent_prompt_update_response.py">AgentPromptUpdateResponse</a></code>
 - <code title="get /v1/agent/{agentId}/prompts">client.agent_prompt.<a href="./src/roark_analytics/resources/agent_prompt.py">list</a>(agent_id) -> <a href="./src/roark_analytics/types/agent_prompt_list_response.py">AgentPromptListResponse</a></code>
 - <code title="get /v1/agent/{agentId}/prompts/{promptId}/versions">client.agent_prompt.<a href="./src/roark_analytics/resources/agent_prompt.py">list_versions</a>(prompt_id, \*\*<a href="src/roark_analytics/types/agent_prompt_list_versions_params.py">params</a>) -> <a href="./src/roark_analytics/types/agent_prompt_list_versions_response.py">AgentPromptListVersionsResponse</a></code>
+
+# AgentTimeline
+
+Types:
+
+```python
+from roark_analytics.types import AgentTimelineGetResponse
+```
+
+Methods:
+
+- <code title="get /v1/agent/{agentId}/timeline">client.agent_timeline.<a href="./src/roark_analytics/resources/agent_timeline.py">get</a>(agent_id, \*\*<a href="src/roark_analytics/types/agent_timeline_get_params.py">params</a>) -> <a href="./src/roark_analytics/types/agent_timeline_get_response.py">AgentTimelineGetResponse</a></code>
+
+# AgentAutoimproveSuite
+
+Types:
+
+```python
+from roark_analytics.types import AgentAutoimproveSuiteGetResponse
+```
+
+Methods:
+
+- <code title="get /v1/agent/{agentId}/autoimprove-suite">client.agent_autoimprove_suite.<a href="./src/roark_analytics/resources/agent_autoimprove_suite.py">get</a>(agent_id) -> <a href="./src/roark_analytics/types/agent_autoimprove_suite_get_response.py">AgentAutoimproveSuiteGetResponse</a></code>
 
 # AgentVersion
 
@@ -842,6 +994,28 @@ Methods:
 - <code title="put /v1/http-request-definition/{definitionId}">client.http_request_definition.<a href="./src/roark_analytics/resources/http_request_definition.py">update</a>(definition_id, \*\*<a href="src/roark_analytics/types/http_request_definition_update_params.py">params</a>) -> <a href="./src/roark_analytics/types/http_request_definition_update_response.py">HTTPRequestDefinitionUpdateResponse</a></code>
 - <code title="get /v1/http-request-definition">client.http_request_definition.<a href="./src/roark_analytics/resources/http_request_definition.py">list</a>(\*\*<a href="src/roark_analytics/types/http_request_definition_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/http_request_definition_list_response.py">HTTPRequestDefinitionListResponse</a></code>
 - <code title="get /v1/http-request-definition/{definitionId}">client.http_request_definition.<a href="./src/roark_analytics/resources/http_request_definition.py">get_by_id</a>(definition_id) -> <a href="./src/roark_analytics/types/http_request_definition_get_by_id_response.py">HTTPRequestDefinitionGetByIDResponse</a></code>
+
+# KnowledgeBase
+
+Types:
+
+```python
+from roark_analytics.types import (
+    KnowledgeBaseCreateResponse,
+    KnowledgeBaseUpdateResponse,
+    KnowledgeBaseListResponse,
+    KnowledgeBaseDeleteResponse,
+    KnowledgeBaseGetByIDResponse,
+)
+```
+
+Methods:
+
+- <code title="post /v1/knowledge-base">client.knowledge_base.<a href="./src/roark_analytics/resources/knowledge_base.py">create</a>(\*\*<a href="src/roark_analytics/types/knowledge_base_create_params.py">params</a>) -> <a href="./src/roark_analytics/types/knowledge_base_create_response.py">KnowledgeBaseCreateResponse</a></code>
+- <code title="put /v1/knowledge-base/{id}">client.knowledge_base.<a href="./src/roark_analytics/resources/knowledge_base.py">update</a>(id, \*\*<a href="src/roark_analytics/types/knowledge_base_update_params.py">params</a>) -> <a href="./src/roark_analytics/types/knowledge_base_update_response.py">KnowledgeBaseUpdateResponse</a></code>
+- <code title="get /v1/knowledge-base">client.knowledge_base.<a href="./src/roark_analytics/resources/knowledge_base.py">list</a>(\*\*<a href="src/roark_analytics/types/knowledge_base_list_params.py">params</a>) -> <a href="./src/roark_analytics/types/knowledge_base_list_response.py">KnowledgeBaseListResponse</a></code>
+- <code title="delete /v1/knowledge-base/{id}">client.knowledge_base.<a href="./src/roark_analytics/resources/knowledge_base.py">delete</a>(id) -> <a href="./src/roark_analytics/types/knowledge_base_delete_response.py">KnowledgeBaseDeleteResponse</a></code>
+- <code title="get /v1/knowledge-base/{id}">client.knowledge_base.<a href="./src/roark_analytics/resources/knowledge_base.py">get_by_id</a>(id) -> <a href="./src/roark_analytics/types/knowledge_base_get_by_id_response.py">KnowledgeBaseGetByIDResponse</a></code>
 
 # CalendarConnection
 

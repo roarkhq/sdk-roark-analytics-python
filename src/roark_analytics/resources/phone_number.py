@@ -11,6 +11,7 @@ from ..types import (
     phone_number_list_params,
     phone_number_create_params,
     phone_number_update_params,
+    phone_number_get_allowance_params,
     phone_number_list_available_params,
 )
 from .._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
@@ -30,6 +31,7 @@ from ..types.phone_number_delete_response import PhoneNumberDeleteResponse
 from ..types.phone_number_update_response import PhoneNumberUpdateResponse
 from ..types.phone_number_get_allowance_response import PhoneNumberGetAllowanceResponse
 from ..types.phone_number_list_available_response import PhoneNumberListAvailableResponse
+from ..types.phone_number_refresh_verification_response import PhoneNumberRefreshVerificationResponse
 
 __all__ = ["PhoneNumberResource", "AsyncPhoneNumberResource"]
 
@@ -59,7 +61,7 @@ class PhoneNumberResource(SyncAPIResource):
         *,
         agent_id: str | Omit = omit,
         auto_pick: phone_number_create_params.AutoPick | Omit = omit,
-        country: Literal["US", "CA"] | Omit = omit,
+        country: Literal["US", "CA", "MT"] | Omit = omit,
         e164: str | Omit = omit,
         expect_free: bool | Omit = omit,
         expect_monthly_rent_micros: int | Omit = omit,
@@ -74,8 +76,9 @@ class PhoneNumberResource(SyncAPIResource):
         """
         Buys a number from the carrier for this project: the one named by e164, or one
         Roark picks to match autoPick (trying the next match if the carrier has just
-        sold one). Free inside the plan allowance; past it, the first month of rent is
-        charged now and monthly after that.
+        sold one). A Maltese number is bought with autoPick { country: MT } only, and
+        its digits are assigned at purchase. Free inside the plan allowance; past it,
+        the first month of rent is charged now and monthly after that.
 
         Args:
           agent_id: The agent to assign the number to
@@ -247,6 +250,7 @@ class PhoneNumberResource(SyncAPIResource):
     def get_allowance(
         self,
         *,
+        country: Literal["US", "CA", "MT"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -256,9 +260,13 @@ class PhoneNumberResource(SyncAPIResource):
     ) -> PhoneNumberGetAllowanceResponse:
         """
         Returns how many numbers the organization gets for free, how many it holds, what
-        a paid number costs a month, and whether a purchase would be admitted right now.
+        the next number in a country costs a month, and whether a purchase would be
+        admitted right now. The first Maltese number can take a free slot; every Maltese
+        number after it is always paid.
 
         Args:
+          country: The country of the next number, which decides its price (default: US)
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -270,7 +278,13 @@ class PhoneNumberResource(SyncAPIResource):
         return self._get(
             "/v1/phone-number/allowance",
             options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=maybe_transform(
+                    {"country": country}, phone_number_get_allowance_params.PhoneNumberGetAllowanceParams
+                ),
             ),
             cast_to=PhoneNumberGetAllowanceResponse,
         )
@@ -280,7 +294,7 @@ class PhoneNumberResource(SyncAPIResource):
         *,
         area_code: str | Omit = omit,
         contains: str | Omit = omit,
-        country: Literal["US", "CA"] | Omit = omit,
+        country: Literal["US", "CA", "MT"] | Omit = omit,
         limit: int | Omit = omit,
         number_type: Literal["LOCAL", "TOLL_FREE"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -291,24 +305,26 @@ class PhoneNumberResource(SyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> PhoneNumberListAvailableResponse:
         """
-        Returns US or Canadian numbers the carrier has for sale, local or toll-free,
-        narrowed by area code or by digits the number must contain. When an area code
-        has no numbers, nearby ones are returned flagged bestEffort; an empty list means
-        nothing matched. Buy one with POST /v1/phone-number, or let Roark pick with
-        autoPick.
+        Returns US or Canadian numbers for sale, narrowed by area code or by digits the
+        number must contain, local or toll-free. When an area code has no numbers,
+        nearby ones are returned flagged bestEffort; an empty list means nothing
+        matched. Buy one with POST /v1/phone-number, or let Roark pick with autoPick.
+        Maltese numbers cannot be searched yet: country=MT returns 400, and one is
+        bought with autoPick { country: MT }, which assigns its digits.
 
         Args:
           area_code: Three-digit area code, or a toll-free prefix such as 800. When it has no
-              numbers, nearby ones are returned instead, flagged bestEffort.
+              numbers, nearby ones are returned instead, flagged bestEffort. Not accepted for
+              Malta.
 
           contains: Digits or letters the number must contain (1 to 7, * matches any digit)
 
-          country: ISO 3166-1 alpha-2 country of the number: US or CA
+          country: ISO 3166-1 alpha-2 country of the number: US, CA or MT
 
           limit: Maximum number of results (default: 20, max: 100)
 
-          number_type: LOCAL for a number in an area code, TOLL_FREE for one from the shared US and
-              Canada toll-free pool
+          number_type: LOCAL for a number in an area code (any Maltese number), TOLL_FREE for one from
+              the shared US and Canada toll-free pool
 
           extra_headers: Send extra headers
 
@@ -339,6 +355,41 @@ class PhoneNumberResource(SyncAPIResource):
             cast_to=PhoneNumberListAvailableResponse,
         )
 
+    def refresh_verification(
+        self,
+        phone_number_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> PhoneNumberRefreshVerificationResponse:
+        """
+        Asks the carrier where its verification of a number for the organization's end
+        user stands, keeps the answer and returns the number. Only a PENDING
+        verification can change; any other number is returned as it is.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not phone_number_id:
+            raise ValueError(f"Expected a non-empty value for `phone_number_id` but received {phone_number_id!r}")
+        return self._post(
+            f"/v1/phone-number/{phone_number_id}/refresh-verification",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=PhoneNumberRefreshVerificationResponse,
+        )
+
 
 class AsyncPhoneNumberResource(AsyncAPIResource):
     @cached_property
@@ -365,7 +416,7 @@ class AsyncPhoneNumberResource(AsyncAPIResource):
         *,
         agent_id: str | Omit = omit,
         auto_pick: phone_number_create_params.AutoPick | Omit = omit,
-        country: Literal["US", "CA"] | Omit = omit,
+        country: Literal["US", "CA", "MT"] | Omit = omit,
         e164: str | Omit = omit,
         expect_free: bool | Omit = omit,
         expect_monthly_rent_micros: int | Omit = omit,
@@ -380,8 +431,9 @@ class AsyncPhoneNumberResource(AsyncAPIResource):
         """
         Buys a number from the carrier for this project: the one named by e164, or one
         Roark picks to match autoPick (trying the next match if the carrier has just
-        sold one). Free inside the plan allowance; past it, the first month of rent is
-        charged now and monthly after that.
+        sold one). A Maltese number is bought with autoPick { country: MT } only, and
+        its digits are assigned at purchase. Free inside the plan allowance; past it,
+        the first month of rent is charged now and monthly after that.
 
         Args:
           agent_id: The agent to assign the number to
@@ -555,6 +607,7 @@ class AsyncPhoneNumberResource(AsyncAPIResource):
     async def get_allowance(
         self,
         *,
+        country: Literal["US", "CA", "MT"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -564,9 +617,13 @@ class AsyncPhoneNumberResource(AsyncAPIResource):
     ) -> PhoneNumberGetAllowanceResponse:
         """
         Returns how many numbers the organization gets for free, how many it holds, what
-        a paid number costs a month, and whether a purchase would be admitted right now.
+        the next number in a country costs a month, and whether a purchase would be
+        admitted right now. The first Maltese number can take a free slot; every Maltese
+        number after it is always paid.
 
         Args:
+          country: The country of the next number, which decides its price (default: US)
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -578,7 +635,13 @@ class AsyncPhoneNumberResource(AsyncAPIResource):
         return await self._get(
             "/v1/phone-number/allowance",
             options=make_request_options(
-                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+                extra_headers=extra_headers,
+                extra_query=extra_query,
+                extra_body=extra_body,
+                timeout=timeout,
+                query=await async_maybe_transform(
+                    {"country": country}, phone_number_get_allowance_params.PhoneNumberGetAllowanceParams
+                ),
             ),
             cast_to=PhoneNumberGetAllowanceResponse,
         )
@@ -588,7 +651,7 @@ class AsyncPhoneNumberResource(AsyncAPIResource):
         *,
         area_code: str | Omit = omit,
         contains: str | Omit = omit,
-        country: Literal["US", "CA"] | Omit = omit,
+        country: Literal["US", "CA", "MT"] | Omit = omit,
         limit: int | Omit = omit,
         number_type: Literal["LOCAL", "TOLL_FREE"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -599,24 +662,26 @@ class AsyncPhoneNumberResource(AsyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> PhoneNumberListAvailableResponse:
         """
-        Returns US or Canadian numbers the carrier has for sale, local or toll-free,
-        narrowed by area code or by digits the number must contain. When an area code
-        has no numbers, nearby ones are returned flagged bestEffort; an empty list means
-        nothing matched. Buy one with POST /v1/phone-number, or let Roark pick with
-        autoPick.
+        Returns US or Canadian numbers for sale, narrowed by area code or by digits the
+        number must contain, local or toll-free. When an area code has no numbers,
+        nearby ones are returned flagged bestEffort; an empty list means nothing
+        matched. Buy one with POST /v1/phone-number, or let Roark pick with autoPick.
+        Maltese numbers cannot be searched yet: country=MT returns 400, and one is
+        bought with autoPick { country: MT }, which assigns its digits.
 
         Args:
           area_code: Three-digit area code, or a toll-free prefix such as 800. When it has no
-              numbers, nearby ones are returned instead, flagged bestEffort.
+              numbers, nearby ones are returned instead, flagged bestEffort. Not accepted for
+              Malta.
 
           contains: Digits or letters the number must contain (1 to 7, * matches any digit)
 
-          country: ISO 3166-1 alpha-2 country of the number: US or CA
+          country: ISO 3166-1 alpha-2 country of the number: US, CA or MT
 
           limit: Maximum number of results (default: 20, max: 100)
 
-          number_type: LOCAL for a number in an area code, TOLL_FREE for one from the shared US and
-              Canada toll-free pool
+          number_type: LOCAL for a number in an area code (any Maltese number), TOLL_FREE for one from
+              the shared US and Canada toll-free pool
 
           extra_headers: Send extra headers
 
@@ -647,6 +712,41 @@ class AsyncPhoneNumberResource(AsyncAPIResource):
             cast_to=PhoneNumberListAvailableResponse,
         )
 
+    async def refresh_verification(
+        self,
+        phone_number_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> PhoneNumberRefreshVerificationResponse:
+        """
+        Asks the carrier where its verification of a number for the organization's end
+        user stands, keeps the answer and returns the number. Only a PENDING
+        verification can change; any other number is returned as it is.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not phone_number_id:
+            raise ValueError(f"Expected a non-empty value for `phone_number_id` but received {phone_number_id!r}")
+        return await self._post(
+            f"/v1/phone-number/{phone_number_id}/refresh-verification",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=PhoneNumberRefreshVerificationResponse,
+        )
+
 
 class PhoneNumberResourceWithRawResponse:
     def __init__(self, phone_number: PhoneNumberResource) -> None:
@@ -669,6 +769,9 @@ class PhoneNumberResourceWithRawResponse:
         )
         self.list_available = to_raw_response_wrapper(
             phone_number.list_available,
+        )
+        self.refresh_verification = to_raw_response_wrapper(
+            phone_number.refresh_verification,
         )
 
 
@@ -694,6 +797,9 @@ class AsyncPhoneNumberResourceWithRawResponse:
         self.list_available = async_to_raw_response_wrapper(
             phone_number.list_available,
         )
+        self.refresh_verification = async_to_raw_response_wrapper(
+            phone_number.refresh_verification,
+        )
 
 
 class PhoneNumberResourceWithStreamingResponse:
@@ -718,6 +824,9 @@ class PhoneNumberResourceWithStreamingResponse:
         self.list_available = to_streamed_response_wrapper(
             phone_number.list_available,
         )
+        self.refresh_verification = to_streamed_response_wrapper(
+            phone_number.refresh_verification,
+        )
 
 
 class AsyncPhoneNumberResourceWithStreamingResponse:
@@ -741,4 +850,7 @@ class AsyncPhoneNumberResourceWithStreamingResponse:
         )
         self.list_available = async_to_streamed_response_wrapper(
             phone_number.list_available,
+        )
+        self.refresh_verification = async_to_streamed_response_wrapper(
+            phone_number.refresh_verification,
         )

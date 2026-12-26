@@ -308,8 +308,10 @@ class SimulationRunPlanJobResource(SyncAPIResource):
         The billable spend for one simulation run (run plan job), split by cost type,
         with the spend of each simulated call in it. Safe to call while the run is in
         progress: totals reflect the costs recorded so far. Amounts are billable spend
-        only, in exact micro-dollars (`*UsdMicros`) and dollars (`*Usd`, for display).
-        Requires an API key with the `billing:read` permission.
+        only, in exact micro-dollars (`*UsdMicros`) and dollars (`*Usd`, for display). A
+        simulated call invalidated by an issue on Roark's side is not charged: it adds
+        nothing to the totals and is not listed. Requires an API key with the
+        `billing:read` permission.
 
         Args:
           extra_headers: Send extra headers
@@ -796,8 +798,10 @@ class AsyncSimulationRunPlanJobResource(AsyncAPIResource):
         The billable spend for one simulation run (run plan job), split by cost type,
         with the spend of each simulated call in it. Safe to call while the run is in
         progress: totals reflect the costs recorded so far. Amounts are billable spend
-        only, in exact micro-dollars (`*UsdMicros`) and dollars (`*Usd`, for display).
-        Requires an API key with the `billing:read` permission.
+        only, in exact micro-dollars (`*UsdMicros`) and dollars (`*Usd`, for display). A
+        simulated call invalidated by an issue on Roark's side is not charged: it adds
+        nothing to the totals and is not listed. Requires an API key with the
+        `billing:read` permission.
 
         Args:
           extra_headers: Send extra headers

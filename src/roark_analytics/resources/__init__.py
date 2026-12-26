@@ -208,6 +208,22 @@ from .agent_endpoint import (
     AgentEndpointResourceWithStreamingResponse,
     AsyncAgentEndpointResourceWithStreamingResponse,
 )
+from .agent_timeline import (
+    AgentTimelineResource,
+    AsyncAgentTimelineResource,
+    AgentTimelineResourceWithRawResponse,
+    AsyncAgentTimelineResourceWithRawResponse,
+    AgentTimelineResourceWithStreamingResponse,
+    AsyncAgentTimelineResourceWithStreamingResponse,
+)
+from .knowledge_base import (
+    KnowledgeBaseResource,
+    AsyncKnowledgeBaseResource,
+    KnowledgeBaseResourceWithRawResponse,
+    AsyncKnowledgeBaseResourceWithRawResponse,
+    KnowledgeBaseResourceWithStreamingResponse,
+    AsyncKnowledgeBaseResourceWithStreamingResponse,
+)
 from .metric_variant import (
     MetricVariantResource,
     AsyncMetricVariantResource,
@@ -232,6 +248,14 @@ from .autoimprove_job import (
     AutoimproveJobResourceWithStreamingResponse,
     AsyncAutoimproveJobResourceWithStreamingResponse,
 )
+from .model_migration import (
+    ModelMigrationResource,
+    AsyncModelMigrationResource,
+    ModelMigrationResourceWithRawResponse,
+    AsyncModelMigrationResourceWithRawResponse,
+    ModelMigrationResourceWithStreamingResponse,
+    AsyncModelMigrationResourceWithStreamingResponse,
+)
 from .agent_connection import (
     AgentConnectionResource,
     AsyncAgentConnectionResource,
@@ -247,6 +271,14 @@ from .simulation_group import (
     AsyncSimulationGroupResourceWithRawResponse,
     SimulationGroupResourceWithStreamingResponse,
     AsyncSimulationGroupResourceWithStreamingResponse,
+)
+from .voice_compliance import (
+    VoiceComplianceResource,
+    AsyncVoiceComplianceResource,
+    VoiceComplianceResourceWithRawResponse,
+    AsyncVoiceComplianceResourceWithRawResponse,
+    VoiceComplianceResourceWithStreamingResponse,
+    AsyncVoiceComplianceResourceWithStreamingResponse,
 )
 from .agent_conversation import (
     AgentConversationResource,
@@ -312,6 +344,14 @@ from .metric_collection_job import (
     MetricCollectionJobResourceWithStreamingResponse,
     AsyncMetricCollectionJobResourceWithStreamingResponse,
 )
+from .phone_number_end_user import (
+    PhoneNumberEndUserResource,
+    AsyncPhoneNumberEndUserResource,
+    PhoneNumberEndUserResourceWithRawResponse,
+    AsyncPhoneNumberEndUserResourceWithRawResponse,
+    PhoneNumberEndUserResourceWithStreamingResponse,
+    AsyncPhoneNumberEndUserResourceWithStreamingResponse,
+)
 from .simulation_audio_clip import (
     SimulationAudioClipResource,
     AsyncSimulationAudioClipResource,
@@ -327,6 +367,14 @@ from .simulation_environment import (
     AsyncSimulationEnvironmentResourceWithRawResponse,
     SimulationEnvironmentResourceWithStreamingResponse,
     AsyncSimulationEnvironmentResourceWithStreamingResponse,
+)
+from .agent_autoimprove_suite import (
+    AgentAutoimproveSuiteResource,
+    AsyncAgentAutoimproveSuiteResource,
+    AgentAutoimproveSuiteResourceWithRawResponse,
+    AsyncAgentAutoimproveSuiteResourceWithRawResponse,
+    AgentAutoimproveSuiteResourceWithStreamingResponse,
+    AsyncAgentAutoimproveSuiteResourceWithStreamingResponse,
 )
 from .customer_flow_edge_case import (
     CustomerFlowEdgeCaseResource,
@@ -375,6 +423,22 @@ from .simulation_job_tool_mock import (
     AsyncSimulationJobToolMockResourceWithRawResponse,
     SimulationJobToolMockResourceWithStreamingResponse,
     AsyncSimulationJobToolMockResourceWithStreamingResponse,
+)
+from .model_migration_replay_set import (
+    ModelMigrationReplaySetResource,
+    AsyncModelMigrationReplaySetResource,
+    ModelMigrationReplaySetResourceWithRawResponse,
+    AsyncModelMigrationReplaySetResourceWithRawResponse,
+    ModelMigrationReplaySetResourceWithStreamingResponse,
+    AsyncModelMigrationReplaySetResourceWithStreamingResponse,
+)
+from .simulation_auto_optimization import (
+    SimulationAutoOptimizationResource,
+    AsyncSimulationAutoOptimizationResource,
+    SimulationAutoOptimizationResourceWithRawResponse,
+    AsyncSimulationAutoOptimizationResourceWithRawResponse,
+    SimulationAutoOptimizationResourceWithStreamingResponse,
+    AsyncSimulationAutoOptimizationResourceWithStreamingResponse,
 )
 
 __all__ = [
@@ -444,6 +508,12 @@ __all__ = [
     "AsyncMetricPolicyResourceWithRawResponse",
     "MetricPolicyResourceWithStreamingResponse",
     "AsyncMetricPolicyResourceWithStreamingResponse",
+    "VoiceComplianceResource",
+    "AsyncVoiceComplianceResource",
+    "VoiceComplianceResourceWithRawResponse",
+    "AsyncVoiceComplianceResourceWithRawResponse",
+    "VoiceComplianceResourceWithStreamingResponse",
+    "AsyncVoiceComplianceResourceWithStreamingResponse",
     "MetricCollectionJobResource",
     "AsyncMetricCollectionJobResource",
     "MetricCollectionJobResourceWithRawResponse",
@@ -516,6 +586,12 @@ __all__ = [
     "AsyncSimulationRunPlanJobResourceWithRawResponse",
     "SimulationRunPlanJobResourceWithStreamingResponse",
     "AsyncSimulationRunPlanJobResourceWithStreamingResponse",
+    "SimulationAutoOptimizationResource",
+    "AsyncSimulationAutoOptimizationResource",
+    "SimulationAutoOptimizationResourceWithRawResponse",
+    "AsyncSimulationAutoOptimizationResourceWithRawResponse",
+    "SimulationAutoOptimizationResourceWithStreamingResponse",
+    "AsyncSimulationAutoOptimizationResourceWithStreamingResponse",
     "SimulationPersonaResource",
     "AsyncSimulationPersonaResource",
     "SimulationPersonaResourceWithRawResponse",
@@ -552,6 +628,18 @@ __all__ = [
     "AsyncAutoimproveJobResourceWithRawResponse",
     "AutoimproveJobResourceWithStreamingResponse",
     "AsyncAutoimproveJobResourceWithStreamingResponse",
+    "ModelMigrationResource",
+    "AsyncModelMigrationResource",
+    "ModelMigrationResourceWithRawResponse",
+    "AsyncModelMigrationResourceWithRawResponse",
+    "ModelMigrationResourceWithStreamingResponse",
+    "AsyncModelMigrationResourceWithStreamingResponse",
+    "ModelMigrationReplaySetResource",
+    "AsyncModelMigrationReplaySetResource",
+    "ModelMigrationReplaySetResourceWithRawResponse",
+    "AsyncModelMigrationReplaySetResourceWithRawResponse",
+    "ModelMigrationReplaySetResourceWithStreamingResponse",
+    "AsyncModelMigrationReplaySetResourceWithStreamingResponse",
     "CustomerFlowResource",
     "AsyncCustomerFlowResource",
     "CustomerFlowResourceWithRawResponse",
@@ -588,12 +676,30 @@ __all__ = [
     "AsyncPhoneNumberResourceWithRawResponse",
     "PhoneNumberResourceWithStreamingResponse",
     "AsyncPhoneNumberResourceWithStreamingResponse",
+    "PhoneNumberEndUserResource",
+    "AsyncPhoneNumberEndUserResource",
+    "PhoneNumberEndUserResourceWithRawResponse",
+    "AsyncPhoneNumberEndUserResourceWithRawResponse",
+    "PhoneNumberEndUserResourceWithStreamingResponse",
+    "AsyncPhoneNumberEndUserResourceWithStreamingResponse",
     "AgentPromptResource",
     "AsyncAgentPromptResource",
     "AgentPromptResourceWithRawResponse",
     "AsyncAgentPromptResourceWithRawResponse",
     "AgentPromptResourceWithStreamingResponse",
     "AsyncAgentPromptResourceWithStreamingResponse",
+    "AgentTimelineResource",
+    "AsyncAgentTimelineResource",
+    "AgentTimelineResourceWithRawResponse",
+    "AsyncAgentTimelineResourceWithRawResponse",
+    "AgentTimelineResourceWithStreamingResponse",
+    "AsyncAgentTimelineResourceWithStreamingResponse",
+    "AgentAutoimproveSuiteResource",
+    "AsyncAgentAutoimproveSuiteResource",
+    "AgentAutoimproveSuiteResourceWithRawResponse",
+    "AsyncAgentAutoimproveSuiteResourceWithRawResponse",
+    "AgentAutoimproveSuiteResourceWithStreamingResponse",
+    "AsyncAgentAutoimproveSuiteResourceWithStreamingResponse",
     "AgentVersionResource",
     "AsyncAgentVersionResource",
     "AgentVersionResourceWithRawResponse",
@@ -624,6 +730,12 @@ __all__ = [
     "AsyncHTTPRequestDefinitionResourceWithRawResponse",
     "HTTPRequestDefinitionResourceWithStreamingResponse",
     "AsyncHTTPRequestDefinitionResourceWithStreamingResponse",
+    "KnowledgeBaseResource",
+    "AsyncKnowledgeBaseResource",
+    "KnowledgeBaseResourceWithRawResponse",
+    "AsyncKnowledgeBaseResourceWithRawResponse",
+    "KnowledgeBaseResourceWithStreamingResponse",
+    "AsyncKnowledgeBaseResourceWithStreamingResponse",
     "CalendarConnectionResource",
     "AsyncCalendarConnectionResource",
     "CalendarConnectionResourceWithRawResponse",

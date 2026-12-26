@@ -43,6 +43,7 @@ from .simulation_run_params import SimulationRunParams as SimulationRunParams
 from .webhook_create_params import WebhookCreateParams as WebhookCreateParams
 from .webhook_list_response import WebhookListResponse as WebhookListResponse
 from .analytics_query_params import AnalyticsQueryParams as AnalyticsQueryParams
+from .autoimprove_job_effect import AutoimproveJobEffect as AutoimproveJobEffect
 from .call_get_cost_response import CallGetCostResponse as CallGetCostResponse
 from .config_flow_step_param import ConfigFlowStepParam as ConfigFlowStepParam
 from .customer_list_response import CustomerListResponse as CustomerListResponse
@@ -71,6 +72,7 @@ from .me_create_api_key_params import MeCreateAPIKeyParams as MeCreateAPIKeyPara
 from .phone_number_list_params import PhoneNumberListParams as PhoneNumberListParams
 from .agent_draft_create_params import AgentDraftCreateParams as AgentDraftCreateParams
 from .agent_draft_update_params import AgentDraftUpdateParams as AgentDraftUpdateParams
+from .agent_timeline_get_params import AgentTimelineGetParams as AgentTimelineGetParams
 from .agent_version_list_params import AgentVersionListParams as AgentVersionListParams
 from .customer_flow_list_params import CustomerFlowListParams as CustomerFlowListParams
 from .dashboard_create_response import DashboardCreateResponse as DashboardCreateResponse
@@ -91,6 +93,7 @@ from .agent_prompt_update_params import AgentPromptUpdateParams as AgentPromptUp
 from .call_batch_delete_response import CallBatchDeleteResponse as CallBatchDeleteResponse
 from .call_get_transcript_params import CallGetTranscriptParams as CallGetTranscriptParams
 from .call_list_metrics_response import CallListMetricsResponse as CallListMetricsResponse
+from .knowledge_base_list_params import KnowledgeBaseListParams as KnowledgeBaseListParams
 from .mcp_server_create_response import McpServerCreateResponse as McpServerCreateResponse
 from .mcp_server_delete_response import McpServerDeleteResponse as McpServerDeleteResponse
 from .mcp_server_discover_params import McpServerDiscoverParams as McpServerDiscoverParams
@@ -105,6 +108,7 @@ from .agent_config_resolve_params import AgentConfigResolveParams as AgentConfig
 from .agent_draft_create_response import AgentDraftCreateResponse as AgentDraftCreateResponse
 from .agent_draft_delete_response import AgentDraftDeleteResponse as AgentDraftDeleteResponse
 from .agent_draft_update_response import AgentDraftUpdateResponse as AgentDraftUpdateResponse
+from .agent_timeline_get_response import AgentTimelineGetResponse as AgentTimelineGetResponse
 from .agent_version_list_response import AgentVersionListResponse as AgentVersionListResponse
 from .autoimprove_log_entry_param import AutoimproveLogEntryParam as AutoimproveLogEntryParam
 from .benchmark_get_target_params import BenchmarkGetTargetParams as BenchmarkGetTargetParams
@@ -120,6 +124,7 @@ from .mcp_server_refresh_response import McpServerRefreshResponse as McpServerRe
 from .metric_policy_create_params import MetricPolicyCreateParams as MetricPolicyCreateParams
 from .metric_policy_list_response import MetricPolicyListResponse as MetricPolicyListResponse
 from .metric_policy_update_params import MetricPolicyUpdateParams as MetricPolicyUpdateParams
+from .model_migration_list_params import ModelMigrationListParams as ModelMigrationListParams
 from .simulation_mock_tool_params import SimulationMockToolParams as SimulationMockToolParams
 from .agent_config_update_response import AgentConfigUpdateResponse as AgentConfigUpdateResponse
 from .agent_connection_list_params import AgentConnectionListParams as AgentConnectionListParams
@@ -128,11 +133,15 @@ from .agent_endpoint_create_params import AgentEndpointCreateParams as AgentEndp
 from .agent_endpoint_list_response import AgentEndpointListResponse as AgentEndpointListResponse
 from .agent_endpoint_update_params import AgentEndpointUpdateParams as AgentEndpointUpdateParams
 from .agent_prompt_update_response import AgentPromptUpdateResponse as AgentPromptUpdateResponse
+from .autoimprove_job_effect_param import AutoimproveJobEffectParam as AutoimproveJobEffectParam
 from .call_get_transcript_response import CallGetTranscriptResponse as CallGetTranscriptResponse
 from .customer_create_field_params import CustomerCreateFieldParams as CustomerCreateFieldParams
 from .customer_update_field_params import CustomerUpdateFieldParams as CustomerUpdateFieldParams
 from .customer_update_notes_params import CustomerUpdateNotesParams as CustomerUpdateNotesParams
 from .dashboard_get_by_id_response import DashboardGetByIDResponse as DashboardGetByIDResponse
+from .knowledge_base_create_params import KnowledgeBaseCreateParams as KnowledgeBaseCreateParams
+from .knowledge_base_list_response import KnowledgeBaseListResponse as KnowledgeBaseListResponse
+from .knowledge_base_update_params import KnowledgeBaseUpdateParams as KnowledgeBaseUpdateParams
 from .mcp_server_discover_response import McpServerDiscoverResponse as McpServerDiscoverResponse
 from .metric_variant_create_params import MetricVariantCreateParams as MetricVariantCreateParams
 from .metric_variant_delete_params import MetricVariantDeleteParams as MetricVariantDeleteParams
@@ -162,14 +171,19 @@ from .mcp_server_get_by_id_response import McpServerGetByIDResponse as McpServer
 from .metric_policy_create_response import MetricPolicyCreateResponse as MetricPolicyCreateResponse
 from .metric_policy_delete_response import MetricPolicyDeleteResponse as MetricPolicyDeleteResponse
 from .metric_policy_update_response import MetricPolicyUpdateResponse as MetricPolicyUpdateResponse
+from .model_migration_create_params import ModelMigrationCreateParams as ModelMigrationCreateParams
+from .model_migration_list_response import ModelMigrationListResponse as ModelMigrationListResponse
 from .simulation_group_run_response import SimulationGroupRunResponse as SimulationGroupRunResponse
 from .simulation_mock_tool_response import SimulationMockToolResponse as SimulationMockToolResponse
+from .voice_compliance_get_response import VoiceComplianceGetResponse as VoiceComplianceGetResponse
 from .agent_connection_create_params import AgentConnectionCreateParams as AgentConnectionCreateParams
 from .agent_connection_list_response import AgentConnectionListResponse as AgentConnectionListResponse
 from .agent_connection_update_params import AgentConnectionUpdateParams as AgentConnectionUpdateParams
 from .agent_endpoint_create_response import AgentEndpointCreateResponse as AgentEndpointCreateResponse
+from .agent_endpoint_delete_response import AgentEndpointDeleteResponse as AgentEndpointDeleteResponse
 from .agent_endpoint_update_response import AgentEndpointUpdateResponse as AgentEndpointUpdateResponse
 from .agent_version_get_by_id_params import AgentVersionGetByIDParams as AgentVersionGetByIDParams
+from .autoimprove_job_dismiss_params import AutoimproveJobDismissParams as AutoimproveJobDismissParams
 from .benchmark_list_suites_response import BenchmarkListSuitesResponse as BenchmarkListSuitesResponse
 from .customer_create_field_response import CustomerCreateFieldResponse as CustomerCreateFieldResponse
 from .customer_delete_field_response import CustomerDeleteFieldResponse as CustomerDeleteFieldResponse
@@ -179,6 +193,9 @@ from .customer_update_notes_response import CustomerUpdateNotesResponse as Custo
 from .dashboard_create_widget_params import DashboardCreateWidgetParams as DashboardCreateWidgetParams
 from .dashboard_delete_widget_params import DashboardDeleteWidgetParams as DashboardDeleteWidgetParams
 from .dashboard_update_widget_params import DashboardUpdateWidgetParams as DashboardUpdateWidgetParams
+from .knowledge_base_create_response import KnowledgeBaseCreateResponse as KnowledgeBaseCreateResponse
+from .knowledge_base_delete_response import KnowledgeBaseDeleteResponse as KnowledgeBaseDeleteResponse
+from .knowledge_base_update_response import KnowledgeBaseUpdateResponse as KnowledgeBaseUpdateResponse
 from .live_report_get_by_id_response import LiveReportGetByIDResponse as LiveReportGetByIDResponse
 from .metric_list_definitions_params import MetricListDefinitionsParams as MetricListDefinitionsParams
 from .metric_variant_create_response import MetricVariantCreateResponse as MetricVariantCreateResponse
@@ -189,10 +206,12 @@ from .simulation_group_list_response import SimulationGroupListResponse as Simul
 from .simulation_group_update_params import SimulationGroupUpdateParams as SimulationGroupUpdateParams
 from .simulation_job_lookup_response import SimulationJobLookupResponse as SimulationJobLookupResponse
 from .simulation_persona_list_params import SimulationPersonaListParams as SimulationPersonaListParams
+from .voice_compliance_update_params import VoiceComplianceUpdateParams as VoiceComplianceUpdateParams
 from .agent_config_get_by_id_response import AgentConfigGetByIDResponse as AgentConfigGetByIDResponse
 from .agent_version_rollback_response import AgentVersionRollbackResponse as AgentVersionRollbackResponse
 from .autoimprove_job_cancel_response import AutoimproveJobCancelResponse as AutoimproveJobCancelResponse
 from .autoimprove_job_create_response import AutoimproveJobCreateResponse as AutoimproveJobCreateResponse
+from .autoimprove_job_rollback_params import AutoimproveJobRollbackParams as AutoimproveJobRollbackParams
 from .benchmark_list_metrics_response import BenchmarkListMetricsResponse as BenchmarkListMetricsResponse
 from .calendar_connection_list_params import CalendarConnectionListParams as CalendarConnectionListParams
 from .call_update_properties_response import CallUpdatePropertiesResponse as CallUpdatePropertiesResponse
@@ -203,11 +222,16 @@ from .live_report_get_document_params import LiveReportGetDocumentParams as Live
 from .metric_create_definition_params import MetricCreateDefinitionParams as MetricCreateDefinitionParams
 from .metric_update_definition_params import MetricUpdateDefinitionParams as MetricUpdateDefinitionParams
 from .metric_variant_get_by_id_params import MetricVariantGetByIDParams as MetricVariantGetByIDParams
+from .model_migration_cancel_response import ModelMigrationCancelResponse as ModelMigrationCancelResponse
+from .model_migration_create_response import ModelMigrationCreateResponse as ModelMigrationCreateResponse
+from .model_migration_estimate_params import ModelMigrationEstimateParams as ModelMigrationEstimateParams
+from .model_migration_finish_response import ModelMigrationFinishResponse as ModelMigrationFinishResponse
 from .simulation_run_plan_list_params import SimulationRunPlanListParams as SimulationRunPlanListParams
 from .agent_connection_create_response import AgentConnectionCreateResponse as AgentConnectionCreateResponse
 from .agent_connection_delete_response import AgentConnectionDeleteResponse as AgentConnectionDeleteResponse
 from .agent_connection_discover_params import AgentConnectionDiscoverParams as AgentConnectionDiscoverParams
 from .agent_connection_update_response import AgentConnectionUpdateResponse as AgentConnectionUpdateResponse
+from .agent_conversation_create_params import AgentConversationCreateParams as AgentConversationCreateParams
 from .agent_version_get_by_id_response import AgentVersionGetByIDResponse as AgentVersionGetByIDResponse
 from .autoimprove_job_dismiss_response import AutoimproveJobDismissResponse as AutoimproveJobDismissResponse
 from .autoimprove_job_promote_response import AutoimproveJobPromoteResponse as AutoimproveJobPromoteResponse
@@ -221,6 +245,7 @@ from .dashboard_get_widget_data_params import DashboardGetWidgetDataParams as Da
 from .dashboard_update_widget_response import DashboardUpdateWidgetResponse as DashboardUpdateWidgetResponse
 from .metric_list_definitions_response import MetricListDefinitionsResponse as MetricListDefinitionsResponse
 from .metric_policy_get_by_id_response import MetricPolicyGetByIDResponse as MetricPolicyGetByIDResponse
+from .phone_number_end_user_get_params import PhoneNumberEndUserGetParams as PhoneNumberEndUserGetParams
 from .simulation_group_create_response import SimulationGroupCreateResponse as SimulationGroupCreateResponse
 from .simulation_group_delete_response import SimulationGroupDeleteResponse as SimulationGroupDeleteResponse
 from .simulation_group_update_response import SimulationGroupUpdateResponse as SimulationGroupUpdateResponse
@@ -228,19 +253,24 @@ from .simulation_persona_create_params import SimulationPersonaCreateParams as S
 from .simulation_persona_list_response import SimulationPersonaListResponse as SimulationPersonaListResponse
 from .simulation_persona_update_params import SimulationPersonaUpdateParams as SimulationPersonaUpdateParams
 from .simulation_run_group_list_params import SimulationRunGroupListParams as SimulationRunGroupListParams
+from .voice_compliance_update_response import VoiceComplianceUpdateResponse as VoiceComplianceUpdateResponse
 from .agent_endpoint_get_by_id_response import AgentEndpointGetByIDResponse as AgentEndpointGetByIDResponse
 from .agent_prompt_list_versions_params import AgentPromptListVersionsParams as AgentPromptListVersionsParams
+from .autoimprove_job_rollback_response import AutoimproveJobRollbackResponse as AutoimproveJobRollbackResponse
 from .calendar_connection_create_params import CalendarConnectionCreateParams as CalendarConnectionCreateParams
 from .calendar_connection_list_response import CalendarConnectionListResponse as CalendarConnectionListResponse
 from .calendar_connection_update_params import CalendarConnectionUpdateParams as CalendarConnectionUpdateParams
 from .call_list_sentiment_runs_response import CallListSentimentRunsResponse as CallListSentimentRunsResponse
 from .customer_clear_attribute_response import CustomerClearAttributeResponse as CustomerClearAttributeResponse
+from .knowledge_base_get_by_id_response import KnowledgeBaseGetByIDResponse as KnowledgeBaseGetByIDResponse
 from .live_report_get_document_response import LiveReportGetDocumentResponse as LiveReportGetDocumentResponse
 from .live_report_list_documents_params import LiveReportListDocumentsParams as LiveReportListDocumentsParams
 from .metric_collection_job_list_params import MetricCollectionJobListParams as MetricCollectionJobListParams
 from .metric_create_definition_response import MetricCreateDefinitionResponse as MetricCreateDefinitionResponse
 from .metric_update_definition_response import MetricUpdateDefinitionResponse as MetricUpdateDefinitionResponse
 from .metric_variant_get_by_id_response import MetricVariantGetByIDResponse as MetricVariantGetByIDResponse
+from .model_migration_estimate_response import ModelMigrationEstimateResponse as ModelMigrationEstimateResponse
+from .phone_number_get_allowance_params import PhoneNumberGetAllowanceParams as PhoneNumberGetAllowanceParams
 from .simulation_job_get_by_id_response import SimulationJobGetByIDResponse as SimulationJobGetByIDResponse
 from .simulation_run_plan_create_params import SimulationRunPlanCreateParams as SimulationRunPlanCreateParams
 from .simulation_run_plan_list_response import SimulationRunPlanListResponse as SimulationRunPlanListResponse
@@ -259,6 +289,8 @@ from .customer_flow_replace_graph_params import CustomerFlowReplaceGraphParams a
 from .customer_list_conversations_params import CustomerListConversationsParams as CustomerListConversationsParams
 from .customer_unlock_attribute_response import CustomerUnlockAttributeResponse as CustomerUnlockAttributeResponse
 from .dashboard_get_widget_data_response import DashboardGetWidgetDataResponse as DashboardGetWidgetDataResponse
+from .model_migration_get_by_id_response import ModelMigrationGetByIDResponse as ModelMigrationGetByIDResponse
+from .phone_number_end_user_get_response import PhoneNumberEndUserGetResponse as PhoneNumberEndUserGetResponse
 from .phone_number_list_available_params import PhoneNumberListAvailableParams as PhoneNumberListAvailableParams
 from .simulation_environment_list_params import SimulationEnvironmentListParams as SimulationEnvironmentListParams
 from .simulation_persona_create_response import SimulationPersonaCreateResponse as SimulationPersonaCreateResponse
@@ -276,6 +308,10 @@ from .live_report_list_documents_response import LiveReportListDocumentsResponse
 from .managed_agent_config_revision_param import ManagedAgentConfigRevisionParam as ManagedAgentConfigRevisionParam
 from .metric_collection_job_create_params import MetricCollectionJobCreateParams as MetricCollectionJobCreateParams
 from .metric_collection_job_list_response import MetricCollectionJobListResponse as MetricCollectionJobListResponse
+from .model_migration_clear_answer_params import ModelMigrationClearAnswerParams as ModelMigrationClearAnswerParams
+from .model_migration_continue_run_params import ModelMigrationContinueRunParams as ModelMigrationContinueRunParams
+from .model_migration_get_download_params import ModelMigrationGetDownloadParams as ModelMigrationGetDownloadParams
+from .phone_number_end_user_create_params import PhoneNumberEndUserCreateParams as PhoneNumberEndUserCreateParams
 from .phone_number_get_allowance_response import PhoneNumberGetAllowanceResponse as PhoneNumberGetAllowanceResponse
 from .simulation_audio_clip_list_response import SimulationAudioClipListResponse as SimulationAudioClipListResponse
 from .simulation_group_get_by_id_response import SimulationGroupGetByIDResponse as SimulationGroupGetByIDResponse
@@ -284,6 +320,7 @@ from .simulation_run_plan_delete_response import SimulationRunPlanDeleteResponse
 from .simulation_run_plan_job_list_params import SimulationRunPlanJobListParams as SimulationRunPlanJobListParams
 from .simulation_run_plan_update_response import SimulationRunPlanUpdateResponse as SimulationRunPlanUpdateResponse
 from .simulation_tool_fixture_list_params import SimulationToolFixtureListParams as SimulationToolFixtureListParams
+from .agent_autoimprove_suite_get_response import AgentAutoimproveSuiteGetResponse as AgentAutoimproveSuiteGetResponse
 from .agent_config_delete_staging_response import AgentConfigDeleteStagingResponse as AgentConfigDeleteStagingResponse
 from .autoimprove_job_send_guidance_params import AutoimproveJobSendGuidanceParams as AutoimproveJobSendGuidanceParams
 from .benchmark_list_target_history_params import BenchmarkListTargetHistoryParams as BenchmarkListTargetHistoryParams
@@ -293,6 +330,7 @@ from .customer_flow_folder_delete_response import CustomerFlowFolderDeleteRespon
 from .customer_flow_folder_update_response import CustomerFlowFolderUpdateResponse as CustomerFlowFolderUpdateResponse
 from .customer_flow_replace_graph_response import CustomerFlowReplaceGraphResponse as CustomerFlowReplaceGraphResponse
 from .customer_list_conversations_response import CustomerListConversationsResponse as CustomerListConversationsResponse
+from .model_migration_list_models_response import ModelMigrationListModelsResponse as ModelMigrationListModelsResponse
 from .phone_number_list_available_response import PhoneNumberListAvailableResponse as PhoneNumberListAvailableResponse
 from .simulation_environment_create_params import SimulationEnvironmentCreateParams as SimulationEnvironmentCreateParams
 from .simulation_environment_list_response import SimulationEnvironmentListResponse as SimulationEnvironmentListResponse
@@ -324,6 +362,19 @@ from .metric_collection_job_cancel_response import (
 from .metric_collection_job_create_response import (
     MetricCollectionJobCreateResponse as MetricCollectionJobCreateResponse,
 )
+from .metric_collection_job_estimate_params import (
+    MetricCollectionJobEstimateParams as MetricCollectionJobEstimateParams,
+)
+from .model_migration_clear_answer_response import (
+    ModelMigrationClearAnswerResponse as ModelMigrationClearAnswerResponse,
+)
+from .model_migration_continue_run_response import (
+    ModelMigrationContinueRunResponse as ModelMigrationContinueRunResponse,
+)
+from .model_migration_get_download_response import (
+    ModelMigrationGetDownloadResponse as ModelMigrationGetDownloadResponse,
+)
+from .phone_number_end_user_create_response import PhoneNumberEndUserCreateResponse as PhoneNumberEndUserCreateResponse
 from .simulation_persona_get_by_id_response import SimulationPersonaGetByIDResponse as SimulationPersonaGetByIDResponse
 from .simulation_phone_number_list_response import (
     SimulationPhoneNumberListResponse as SimulationPhoneNumberListResponse,
@@ -355,6 +406,15 @@ from .customer_flow_edge_case_promote_params import (
 )
 from .customer_flow_update_happy_path_params import (
     CustomerFlowUpdateHappyPathParams as CustomerFlowUpdateHappyPathParams,
+)
+from .metric_get_pronunciation_list_response import (
+    MetricGetPronunciationListResponse as MetricGetPronunciationListResponse,
+)
+from .metric_list_pronunciation_lists_params import (
+    MetricListPronunciationListsParams as MetricListPronunciationListsParams,
+)
+from .model_migration_answer_question_params import (
+    ModelMigrationAnswerQuestionParams as ModelMigrationAnswerQuestionParams,
 )
 from .simulation_environment_create_response import (
     SimulationEnvironmentCreateResponse as SimulationEnvironmentCreateResponse,
@@ -395,6 +455,18 @@ from .http_request_definition_create_response import (
 )
 from .http_request_definition_update_response import (
     HTTPRequestDefinitionUpdateResponse as HTTPRequestDefinitionUpdateResponse,
+)
+from .metric_collection_job_estimate_response import (
+    MetricCollectionJobEstimateResponse as MetricCollectionJobEstimateResponse,
+)
+from .metric_create_pronunciation_list_params import (
+    MetricCreatePronunciationListParams as MetricCreatePronunciationListParams,
+)
+from .metric_update_pronunciation_list_params import (
+    MetricUpdatePronunciationListParams as MetricUpdatePronunciationListParams,
+)
+from .model_migration_update_spend_cap_params import (
+    ModelMigrationUpdateSpendCapParams as ModelMigrationUpdateSpendCapParams,
 )
 from .simulation_run_group_get_by_id_response import (
     SimulationRunGroupGetByIDResponse as SimulationRunGroupGetByIDResponse,
@@ -441,6 +513,21 @@ from .customer_flow_update_happy_path_response import (
 from .metric_collection_job_get_by_id_response import (
     MetricCollectionJobGetByIDResponse as MetricCollectionJobGetByIDResponse,
 )
+from .metric_list_pronunciation_lists_response import (
+    MetricListPronunciationListsResponse as MetricListPronunciationListsResponse,
+)
+from .model_migration_answer_question_response import (
+    ModelMigrationAnswerQuestionResponse as ModelMigrationAnswerQuestionResponse,
+)
+from .model_migration_replay_set_create_params import (
+    ModelMigrationReplaySetCreateParams as ModelMigrationReplaySetCreateParams,
+)
+from .model_migration_replay_set_list_response import (
+    ModelMigrationReplaySetListResponse as ModelMigrationReplaySetListResponse,
+)
+from .simulation_auto_optimization_list_params import (
+    SimulationAutoOptimizationListParams as SimulationAutoOptimizationListParams,
+)
 from .simulation_run_plan_job_rescore_response import (
     SimulationRunPlanJobRescoreResponse as SimulationRunPlanJobRescoreResponse,
 )
@@ -452,6 +539,21 @@ from .agent_connection_create_backfill_response import (
 )
 from .calendar_connection_list_targets_response import (
     CalendarConnectionListTargetsResponse as CalendarConnectionListTargetsResponse,
+)
+from .metric_create_pronunciation_list_response import (
+    MetricCreatePronunciationListResponse as MetricCreatePronunciationListResponse,
+)
+from .metric_delete_pronunciation_list_response import (
+    MetricDeletePronunciationListResponse as MetricDeletePronunciationListResponse,
+)
+from .metric_update_pronunciation_list_response import (
+    MetricUpdatePronunciationListResponse as MetricUpdatePronunciationListResponse,
+)
+from .model_migration_update_spend_cap_response import (
+    ModelMigrationUpdateSpendCapResponse as ModelMigrationUpdateSpendCapResponse,
+)
+from .simulation_auto_optimization_start_params import (
+    SimulationAutoOptimizationStartParams as SimulationAutoOptimizationStartParams,
 )
 from .simulation_environment_get_by_id_response import (
     SimulationEnvironmentGetByIDResponse as SimulationEnvironmentGetByIDResponse,
@@ -474,6 +576,18 @@ from .calendar_connection_update_target_response import (
 from .http_request_definition_get_by_id_response import (
     HTTPRequestDefinitionGetByIDResponse as HTTPRequestDefinitionGetByIDResponse,
 )
+from .model_migration_replay_set_create_response import (
+    ModelMigrationReplaySetCreateResponse as ModelMigrationReplaySetCreateResponse,
+)
+from .model_migration_replay_set_submit_response import (
+    ModelMigrationReplaySetSubmitResponse as ModelMigrationReplaySetSubmitResponse,
+)
+from .phone_number_refresh_verification_response import (
+    PhoneNumberRefreshVerificationResponse as PhoneNumberRefreshVerificationResponse,
+)
+from .simulation_auto_optimization_list_response import (
+    SimulationAutoOptimizationListResponse as SimulationAutoOptimizationListResponse,
+)
 from .simulation_run_plan_job_get_by_id_response import (
     SimulationRunPlanJobGetByIDResponse as SimulationRunPlanJobGetByIDResponse,
 )
@@ -482,6 +596,9 @@ from .simulation_run_plan_job_get_results_params import (
 )
 from .calendar_connection_list_calendars_response import (
     CalendarConnectionListCalendarsResponse as CalendarConnectionListCalendarsResponse,
+)
+from .simulation_auto_optimization_start_response import (
+    SimulationAutoOptimizationStartResponse as SimulationAutoOptimizationStartResponse,
 )
 from .simulation_get_resource_generation_response import (
     SimulationGetResourceGenerationResponse as SimulationGetResourceGenerationResponse,
@@ -498,6 +615,9 @@ from .benchmark_list_target_score_samples_response import (
 from .simulation_answer_resource_generation_params import (
     SimulationAnswerResourceGenerationParams as SimulationAnswerResourceGenerationParams,
 )
+from .simulation_auto_optimization_cancel_response import (
+    SimulationAutoOptimizationCancelResponse as SimulationAutoOptimizationCancelResponse,
+)
 from .simulation_run_plan_job_get_rescore_response import (
     SimulationRunPlanJobGetRescoreResponse as SimulationRunPlanJobGetRescoreResponse,
 )
@@ -506,6 +626,9 @@ from .simulation_run_plan_job_get_results_response import (
 )
 from .calendar_connection_start_google_oauth_params import (
     CalendarConnectionStartGoogleOauthParams as CalendarConnectionStartGoogleOauthParams,
+)
+from .model_migration_replay_set_get_by_id_response import (
+    ModelMigrationReplaySetGetByIDResponse as ModelMigrationReplaySetGetByIDResponse,
 )
 from .simulation_guide_resource_generation_response import (
     SimulationGuideResourceGenerationResponse as SimulationGuideResourceGenerationResponse,
@@ -528,12 +651,27 @@ from .calendar_connection_start_calendly_oauth_params import (
 from .calendar_connection_start_google_oauth_response import (
     CalendarConnectionStartGoogleOauthResponse as CalendarConnectionStartGoogleOauthResponse,
 )
+from .simulation_auto_optimization_get_by_id_response import (
+    SimulationAutoOptimizationGetByIDResponse as SimulationAutoOptimizationGetByIDResponse,
+)
 from .simulation_run_group_regenerate_report_response import (
     SimulationRunGroupRegenerateReportResponse as SimulationRunGroupRegenerateReportResponse,
 )
 from .simulation_run_plan_job_create_debrief_response import (
     SimulationRunPlanJobCreateDebriefResponse as SimulationRunPlanJobCreateDebriefResponse,
 )
+from .metric_replace_pronunciation_list_entries_params import (
+    MetricReplacePronunciationListEntriesParams as MetricReplacePronunciationListEntriesParams,
+)
 from .calendar_connection_start_calendly_oauth_response import (
     CalendarConnectionStartCalendlyOauthResponse as CalendarConnectionStartCalendlyOauthResponse,
+)
+from .metric_replace_pronunciation_list_entries_response import (
+    MetricReplacePronunciationListEntriesResponse as MetricReplacePronunciationListEntriesResponse,
+)
+from .phone_number_end_user_create_document_upload_params import (
+    PhoneNumberEndUserCreateDocumentUploadParams as PhoneNumberEndUserCreateDocumentUploadParams,
+)
+from .phone_number_end_user_create_document_upload_response import (
+    PhoneNumberEndUserCreateDocumentUploadResponse as PhoneNumberEndUserCreateDocumentUploadResponse,
 )

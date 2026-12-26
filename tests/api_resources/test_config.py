@@ -34,6 +34,7 @@ class TestConfig:
                 {
                     "kind": "agent",
                     "name": "x",
+                    "autoimprove": {"autopilot": "PREPARE", "locked": ["PROMPT"]},
                     "custom_id": "customId",
                     "description": "description",
                     "display_name": "displayName",
@@ -49,6 +50,7 @@ class TestConfig:
                     ],
                     "greeting": "x",
                     "job_description": "x",
+                    "knowledge_bases": ["x"],
                     "llm": {"model": "x", "provider": "OPENAI"},
                     "modalities": ["voice"],
                     "prompt": "prompt",
@@ -100,6 +102,7 @@ class TestConfig:
                 {
                     "kind": "agent",
                     "name": "x",
+                    "autoimprove": {"autopilot": "PREPARE", "locked": ["PROMPT"]},
                     "custom_id": "customId",
                     "description": "description",
                     "display_name": "displayName",
@@ -115,6 +118,7 @@ class TestConfig:
                     ],
                     "greeting": "x",
                     "job_description": "x",
+                    "knowledge_bases": ["x"],
                     "llm": {"model": "x", "provider": "OPENAI"},
                     "modalities": ["voice"],
                     "prompt": "prompt",
@@ -172,6 +176,7 @@ class TestAsyncConfig:
                 {
                     "kind": "agent",
                     "name": "x",
+                    "autoimprove": {"autopilot": "PREPARE", "locked": ["PROMPT"]},
                     "custom_id": "customId",
                     "description": "description",
                     "display_name": "displayName",
@@ -187,6 +192,7 @@ class TestAsyncConfig:
                     ],
                     "greeting": "x",
                     "job_description": "x",
+                    "knowledge_bases": ["x"],
                     "llm": {"model": "x", "provider": "OPENAI"},
                     "modalities": ["voice"],
                     "prompt": "prompt",
@@ -238,6 +244,7 @@ class TestAsyncConfig:
                 {
                     "kind": "agent",
                     "name": "x",
+                    "autoimprove": {"autopilot": "PREPARE", "locked": ["PROMPT"]},
                     "custom_id": "customId",
                     "description": "description",
                     "display_name": "displayName",
@@ -253,6 +260,7 @@ class TestAsyncConfig:
                     ],
                     "greeting": "x",
                     "job_description": "x",
+                    "knowledge_bases": ["x"],
                     "llm": {"model": "x", "provider": "OPENAI"},
                     "modalities": ["voice"],
                     "prompt": "prompt",

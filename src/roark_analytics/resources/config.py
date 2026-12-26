@@ -66,6 +66,8 @@ class ConfigResource(SyncAPIResource):
                     config_apply_params.ToolConfig,
                     config_apply_params.DashboardConfig,
                     config_apply_params.LiveReportConfig,
+                    config_apply_params.PronunciationListConfig,
+                    config_apply_params.KnowledgeBaseConfig,
                 ],
                 config_apply_params.ProjectConfig,
             ]
@@ -133,6 +135,8 @@ class ConfigResource(SyncAPIResource):
                     config_diff_params.ToolConfig,
                     config_diff_params.DashboardConfig,
                     config_diff_params.LiveReportConfig,
+                    config_diff_params.PronunciationListConfig,
+                    config_diff_params.KnowledgeBaseConfig,
                 ],
                 config_diff_params.ProjectConfig,
             ]
@@ -217,6 +221,8 @@ class AsyncConfigResource(AsyncAPIResource):
                     config_apply_params.ToolConfig,
                     config_apply_params.DashboardConfig,
                     config_apply_params.LiveReportConfig,
+                    config_apply_params.PronunciationListConfig,
+                    config_apply_params.KnowledgeBaseConfig,
                 ],
                 config_apply_params.ProjectConfig,
             ]
@@ -284,6 +290,8 @@ class AsyncConfigResource(AsyncAPIResource):
                     config_diff_params.ToolConfig,
                     config_diff_params.DashboardConfig,
                     config_diff_params.LiveReportConfig,
+                    config_diff_params.PronunciationListConfig,
+                    config_diff_params.KnowledgeBaseConfig,
                 ],
                 config_diff_params.ProjectConfig,
             ]

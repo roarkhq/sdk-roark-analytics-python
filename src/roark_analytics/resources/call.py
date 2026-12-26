@@ -214,6 +214,7 @@ class CallResource(SyncAPIResource):
         agent_id: str | Omit = omit,
         counted_in_results: Literal["true", "false"] | Omit = omit,
         exclude_hidden_runs: Literal["true", "false"] | Omit = omit,
+        interface_type: str | Omit = omit,
         limit: int | Omit = omit,
         properties: Dict[str, call_list_params.Property] | Omit = omit,
         search_text: str | Omit = omit,
@@ -251,6 +252,8 @@ class CallResource(SyncAPIResource):
 
           exclude_hidden_runs: true: leave out calls from runs hidden from the runs list. Live calls stay in.
               false is the same as leaving it out.
+
+          interface_type: Calls that came through any of these: PHONE, WEB or DEVICE, comma-separated
 
           limit: Maximum number of calls to return (default: 20, max: 100)
 
@@ -308,6 +311,7 @@ class CallResource(SyncAPIResource):
                         "agent_id": agent_id,
                         "counted_in_results": counted_in_results,
                         "exclude_hidden_runs": exclude_hidden_runs,
+                        "interface_type": interface_type,
                         "limit": limit,
                         "properties": properties,
                         "search_text": search_text,
@@ -505,8 +509,9 @@ class CallResource(SyncAPIResource):
         The billable spend attributed to one call, split by cost type, with every cost
         line behind it. Simulated calls include the costs their simulation incurred
         before the call connected. Amounts are billable spend only, in exact
-        micro-dollars (`*UsdMicros`) and dollars (`*Usd`, for display). Requires an API
-        key with the `billing:read` permission.
+        micro-dollars (`*UsdMicros`) and dollars (`*Usd`, for display). A simulated call
+        invalidated by an issue on Roark's side is not charged: its total is 0 and it
+        has no lines. Requires an API key with the `billing:read` permission.
 
         Args:
           extra_headers: Send extra headers
@@ -903,6 +908,7 @@ class AsyncCallResource(AsyncAPIResource):
         agent_id: str | Omit = omit,
         counted_in_results: Literal["true", "false"] | Omit = omit,
         exclude_hidden_runs: Literal["true", "false"] | Omit = omit,
+        interface_type: str | Omit = omit,
         limit: int | Omit = omit,
         properties: Dict[str, call_list_params.Property] | Omit = omit,
         search_text: str | Omit = omit,
@@ -940,6 +946,8 @@ class AsyncCallResource(AsyncAPIResource):
 
           exclude_hidden_runs: true: leave out calls from runs hidden from the runs list. Live calls stay in.
               false is the same as leaving it out.
+
+          interface_type: Calls that came through any of these: PHONE, WEB or DEVICE, comma-separated
 
           limit: Maximum number of calls to return (default: 20, max: 100)
 
@@ -997,6 +1005,7 @@ class AsyncCallResource(AsyncAPIResource):
                         "agent_id": agent_id,
                         "counted_in_results": counted_in_results,
                         "exclude_hidden_runs": exclude_hidden_runs,
+                        "interface_type": interface_type,
                         "limit": limit,
                         "properties": properties,
                         "search_text": search_text,
@@ -1194,8 +1203,9 @@ class AsyncCallResource(AsyncAPIResource):
         The billable spend attributed to one call, split by cost type, with every cost
         line behind it. Simulated calls include the costs their simulation incurred
         before the call connected. Amounts are billable spend only, in exact
-        micro-dollars (`*UsdMicros`) and dollars (`*Usd`, for display). Requires an API
-        key with the `billing:read` permission.
+        micro-dollars (`*UsdMicros`) and dollars (`*Usd`, for display). A simulated call
+        invalidated by an issue on Roark's side is not charged: its total is 0 and it
+        has no lines. Requires an API key with the `billing:read` permission.
 
         Args:
           extra_headers: Send extra headers
