@@ -32,12 +32,18 @@ class DataBreakdown(BaseModel):
         "INTERNAL_STT",
         "PHONE_NUMBER",
         "AI_AGENT",
+        "MODEL_MIGRATION",
         "HOSTED_AGENT_LLM",
         "HOSTED_AGENT_TTS",
         "HOSTED_AGENT_STT",
         "HOSTED_AGENT_TELEPHONY",
+        "BUILD_PLATFORM_FEE",
+        "BUILD_LLM",
+        "BUILD_TTS",
+        "BUILD_STT",
+        "BUILD_TELEPHONY",
     ]
-    """The cost source, e.g. SIM_PLATFORM_FEE, SIM_LLM, METRIC."""
+    """The cost source, e.g. SIM_PLATFORM_FEE, SIM_LLM, BUILD_PLATFORM_FEE, METRIC."""
 
     surface: Literal["SIMULATION", "POST_CALL"]
     """SIMULATION or POST_CALL."""
@@ -87,10 +93,16 @@ class DataItem(BaseModel):
         "INTERNAL_STT",
         "PHONE_NUMBER",
         "AI_AGENT",
+        "MODEL_MIGRATION",
         "HOSTED_AGENT_LLM",
         "HOSTED_AGENT_TTS",
         "HOSTED_AGENT_STT",
         "HOSTED_AGENT_TELEPHONY",
+        "BUILD_PLATFORM_FEE",
+        "BUILD_LLM",
+        "BUILD_TTS",
+        "BUILD_STT",
+        "BUILD_TELEPHONY",
     ]
 
     surface: Literal["SIMULATION", "POST_CALL"]

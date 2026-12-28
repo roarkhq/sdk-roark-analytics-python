@@ -49,12 +49,32 @@ class TestCall:
             agent={
                 "roark_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                 "endpoint": {"id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
+                "models": [
+                    {"kind": "LLM", "provider": "OPENAI", "model": "gpt-4.1"},
+                    {"kind": "STT", "provider": "DEEPGRAM", "model": "nova-3"},
+                    {
+                        "kind": "TTS",
+                        "provider": "CARTESIA",
+                        "model": "sonic-3",
+                        "voice_id": "a0e99841-438c-4a64-b679-ae501e7d6091",
+                    },
+                ],
                 "prompt": {"resolved_prompt": "resolvedPrompt"},
             },
             agents=[
                 {
                     "roark_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "endpoint": {"id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
+                    "models": [
+                        {"kind": "LLM", "provider": "OPENAI", "model": "gpt-4.1"},
+                        {"kind": "STT", "provider": "DEEPGRAM", "model": "nova-3"},
+                        {
+                            "kind": "TTS",
+                            "provider": "CARTESIA",
+                            "model": "sonic-3",
+                            "voice_id": "a0e99841-438c-4a64-b679-ae501e7d6091",
+                        },
+                    ],
                     "prompt": {"resolved_prompt": "resolvedPrompt"},
                 }
             ],
@@ -133,6 +153,7 @@ class TestCall:
             agent_id="550e8400-e29b-41d4-a716-446655440000,660e8400-e29b-41d4-a716-446655440001",
             counted_in_results="true",
             exclude_hidden_runs="true",
+            interface_type="DEVICE",
             limit=20,
             properties={"plan_tier": {"exists": False}, "agent_name": {"eq": "Billing Bot"}},
             search_text="billing inquiry",
@@ -587,12 +608,32 @@ class TestAsyncCall:
             agent={
                 "roark_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                 "endpoint": {"id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
+                "models": [
+                    {"kind": "LLM", "provider": "OPENAI", "model": "gpt-4.1"},
+                    {"kind": "STT", "provider": "DEEPGRAM", "model": "nova-3"},
+                    {
+                        "kind": "TTS",
+                        "provider": "CARTESIA",
+                        "model": "sonic-3",
+                        "voice_id": "a0e99841-438c-4a64-b679-ae501e7d6091",
+                    },
+                ],
                 "prompt": {"resolved_prompt": "resolvedPrompt"},
             },
             agents=[
                 {
                     "roark_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "endpoint": {"id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
+                    "models": [
+                        {"kind": "LLM", "provider": "OPENAI", "model": "gpt-4.1"},
+                        {"kind": "STT", "provider": "DEEPGRAM", "model": "nova-3"},
+                        {
+                            "kind": "TTS",
+                            "provider": "CARTESIA",
+                            "model": "sonic-3",
+                            "voice_id": "a0e99841-438c-4a64-b679-ae501e7d6091",
+                        },
+                    ],
                     "prompt": {"resolved_prompt": "resolvedPrompt"},
                 }
             ],
@@ -671,6 +712,7 @@ class TestAsyncCall:
             agent_id="550e8400-e29b-41d4-a716-446655440000,660e8400-e29b-41d4-a716-446655440001",
             counted_in_results="true",
             exclude_hidden_runs="true",
+            interface_type="DEVICE",
             limit=20,
             properties={"plan_tier": {"exists": False}, "agent_name": {"eq": "Billing Bot"}},
             search_text="billing inquiry",

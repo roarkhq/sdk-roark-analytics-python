@@ -53,6 +53,11 @@ class TestTool:
                 "messages": {"before": "before", "failure": "failure", "slow": "slow"},
                 "simulate": True,
             },
+            device={
+                "changes_data": True,
+                "messages": {"before": "before", "failure": "failure", "slow": "slow"},
+                "timeout_ms": 1000,
+            },
             expected_result="expectedResult",
             inputs=[{"name": "date", "type": "string", "description": "description", "required": True}],
             invocation_criteria="invocationCriteria",
@@ -72,6 +77,11 @@ class TestTool:
                 "changes_data": True,
                 "messages": {"before": "before", "failure": "failure", "slow": "slow"},
                 "response_fields": ["x"],
+            },
+            transfer={
+                "destination": {"number": "+14155550100", "type": "NUMBER", "extension": "ww204"},
+                "briefing": {"text": "text", "type": "TEXT"},
+                "messages": {"before": "before", "failure": "failure"},
             },
         )
         assert_matches_type(ToolCreateResponse, tool, path=["response"])
@@ -134,6 +144,11 @@ class TestTool:
                 "messages": {"before": "before", "failure": "failure", "slow": "slow"},
                 "simulate": True,
             },
+            device={
+                "changes_data": True,
+                "messages": {"before": "before", "failure": "failure", "slow": "slow"},
+                "timeout_ms": 1000,
+            },
             expected_result="expectedResult",
             inputs=[{"name": "date", "type": "string", "description": "description", "required": True}],
             invocation_criteria="invocationCriteria",
@@ -153,6 +168,11 @@ class TestTool:
                 "changes_data": True,
                 "messages": {"before": "before", "failure": "failure", "slow": "slow"},
                 "response_fields": ["x"],
+            },
+            transfer={
+                "destination": {"number": "+14155550100", "type": "NUMBER", "extension": "ww204"},
+                "briefing": {"text": "text", "type": "TEXT"},
+                "messages": {"before": "before", "failure": "failure"},
             },
         )
         assert_matches_type(ToolUpdateResponse, tool, path=["response"])
@@ -339,6 +359,11 @@ class TestAsyncTool:
                 "messages": {"before": "before", "failure": "failure", "slow": "slow"},
                 "simulate": True,
             },
+            device={
+                "changes_data": True,
+                "messages": {"before": "before", "failure": "failure", "slow": "slow"},
+                "timeout_ms": 1000,
+            },
             expected_result="expectedResult",
             inputs=[{"name": "date", "type": "string", "description": "description", "required": True}],
             invocation_criteria="invocationCriteria",
@@ -358,6 +383,11 @@ class TestAsyncTool:
                 "changes_data": True,
                 "messages": {"before": "before", "failure": "failure", "slow": "slow"},
                 "response_fields": ["x"],
+            },
+            transfer={
+                "destination": {"number": "+14155550100", "type": "NUMBER", "extension": "ww204"},
+                "briefing": {"text": "text", "type": "TEXT"},
+                "messages": {"before": "before", "failure": "failure"},
             },
         )
         assert_matches_type(ToolCreateResponse, tool, path=["response"])
@@ -420,6 +450,11 @@ class TestAsyncTool:
                 "messages": {"before": "before", "failure": "failure", "slow": "slow"},
                 "simulate": True,
             },
+            device={
+                "changes_data": True,
+                "messages": {"before": "before", "failure": "failure", "slow": "slow"},
+                "timeout_ms": 1000,
+            },
             expected_result="expectedResult",
             inputs=[{"name": "date", "type": "string", "description": "description", "required": True}],
             invocation_criteria="invocationCriteria",
@@ -439,6 +474,11 @@ class TestAsyncTool:
                 "changes_data": True,
                 "messages": {"before": "before", "failure": "failure", "slow": "slow"},
                 "response_fields": ["x"],
+            },
+            transfer={
+                "destination": {"number": "+14155550100", "type": "NUMBER", "extension": "ww204"},
+                "briefing": {"text": "text", "type": "TEXT"},
+                "messages": {"before": "before", "failure": "failure"},
             },
         )
         assert_matches_type(ToolUpdateResponse, tool, path=["response"])

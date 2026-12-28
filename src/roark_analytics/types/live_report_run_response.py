@@ -25,6 +25,7 @@ __all__ = [
     "DataDocumentExecutiveSummary",
     "DataDocumentExecutiveSummaryKeyFinding",
     "DataDocumentExecutiveSummaryKeyFindingCall",
+    "DataDocumentExecutiveSummaryKeyFindingCallFact",
     "DataDocumentExecutiveSummarySection",
     "DataDocumentHeadline",
     "DataDocumentHeadlineStatTile",
@@ -252,6 +253,18 @@ class DataDocumentEvidence(BaseModel):
     sampled: bool
 
 
+class DataDocumentExecutiveSummaryKeyFindingCallFact(BaseModel):
+    basis: Literal["CONTRADICTS_GIVEN", "CONTRADICTS_CONVERSATION", "NOT_GIVEN"]
+
+    truth_quote: Optional[str] = FieldInfo(alias="truthQuote")
+
+    truth_ref: Optional[str] = FieldInfo(alias="truthRef")
+
+    truth_source_kind: Optional[Literal["AGENT_PROMPT", "KNOWLEDGE_BASE", "TOOL_RESULT", "CALLER"]] = FieldInfo(
+        alias="truthSourceKind"
+    )
+
+
 class DataDocumentExecutiveSummaryKeyFindingCall(BaseModel):
     call_id: Optional[str] = FieldInfo(alias="callId")
 
@@ -260,6 +273,8 @@ class DataDocumentExecutiveSummaryKeyFindingCall(BaseModel):
     cue_ms: Optional[int] = FieldInfo(alias="cueMs")
 
     persona_name: Optional[str] = FieldInfo(alias="personaName")
+
+    fact: Optional[DataDocumentExecutiveSummaryKeyFindingCallFact] = None
 
 
 class DataDocumentExecutiveSummaryKeyFinding(BaseModel):
@@ -497,9 +512,21 @@ class DataDocumentTheme(BaseModel):
 
     checks: Optional[List[DataDocumentThemeCheck]] = None
 
+    issue_id: Optional[str] = FieldInfo(alias="issueId", default=None)
+
     member_calls: Optional[List[DataDocumentExecutiveSummaryKeyFindingCall]] = FieldInfo(
         alias="memberCalls", default=None
     )
+
+    missed_by_metrics: Optional[List[str]] = FieldInfo(alias="missedByMetrics", default=None)
+
+    not_an_issue: Optional[bool] = FieldInfo(alias="notAnIssue", default=None)
+
+    review_finding_id: Optional[str] = FieldInfo(alias="reviewFindingId", default=None)
+
+    seen_once: Optional[bool] = FieldInfo(alias="seenOnce", default=None)
+
+    source: Optional[Literal["CHECK", "REVIEW"]] = None
 
     supported_by_transcript: Optional[bool] = FieldInfo(alias="supportedByTranscript", default=None)
 
@@ -593,7 +620,7 @@ class Data(BaseModel):
 
     timezone: str
 
-    trigger: Literal["SCHEDULED", "MANUAL"]
+    trigger: Literal["SCHEDULED", "MANUAL", "FIRST_CALLS"]
 
 
 class LiveReportRunResponse(BaseModel):

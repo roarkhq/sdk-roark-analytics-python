@@ -26,6 +26,8 @@ class DataChange(BaseModel):
         "tool",
         "dashboard",
         "liveReport",
+        "pronunciationList",
+        "knowledgeBase",
         "project",
         "member",
     ]

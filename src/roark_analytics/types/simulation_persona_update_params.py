@@ -36,6 +36,7 @@ class SimulationPersonaUpdateParams(TypedDict, total=False):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -161,6 +162,9 @@ class SimulationPersonaUpdateParams(TypedDict, total=False):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -218,6 +222,9 @@ class SimulationPersonaUpdateParams(TypedDict, total=False):
                 "HE",
                 "GU",
                 "MR",
+                "TA",
+                "TE",
+                "VI",
             ]
         ],
         PropertyInfo(alias="understoodLanguages"),

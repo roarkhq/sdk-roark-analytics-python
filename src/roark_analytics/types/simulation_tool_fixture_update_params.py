@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import List, Optional
 from typing_extensions import TypedDict
 
 __all__ = ["SimulationToolFixtureUpdateParams"]
@@ -14,3 +14,6 @@ class SimulationToolFixtureUpdateParams(TypedDict, total=False):
     enabled: bool
 
     response: object
+
+    responses: Optional[List[object]]
+    """Answers in order; null removes them so `response` answers every call."""

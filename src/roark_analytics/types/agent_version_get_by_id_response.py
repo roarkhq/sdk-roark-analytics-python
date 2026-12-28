@@ -17,10 +17,49 @@ __all__ = [
     "AgentSpeechToSpeechModelConfigSpeechToSpeech",
     "Data",
     "DataIssue",
+    "DataKnowledgeBase",
     "DataSubAgent",
     "DataSubAgentHandoff",
     "DataSubAgentTool",
 ]
+
+
+class DataKnowledgeBase(BaseModel):
+    """A knowledge base the agent answers from."""
+
+    byte_size: Optional[int] = FieldInfo(alias="byteSize")
+    """
+    The size of the copy this version reads, in bytes. Null when there is no copy to
+    read yet.
+    """
+
+    index_failed: bool = FieldInfo(alias="indexFailed")
+    """
+    Writing the search index of that copy failed. Saving or uploading the knowledge
+    base again retries it.
+    """
+
+    indexed: bool
+    """
+    Whether the copy this version reads can be searched yet. The agent searches
+    every knowledge base when it needs to, and a version publishes only once each
+    one can be searched.
+    """
+
+    knowledge_base_id: str = FieldInfo(alias="knowledgeBaseId")
+    """The knowledge base."""
+
+    newer_copy_available: bool = FieldInfo(alias="newerCopyAvailable")
+    """
+    The knowledge base was edited after this version was pinned to it. Publishing
+    again with pinnedContentHash omitted moves the agent to the newer copy.
+    """
+
+    pinned_content_hash: Optional[str] = FieldInfo(alias="pinnedContentHash")
+    """
+    The copy of its content this version reads (its contentHash then). Null on a
+    draft that follows the latest copy; publishing pins it.
+    """
 
 
 class DataSubAgentHandoff(BaseModel):
@@ -50,6 +89,7 @@ class AgentCascadeModelConfigLlm(BaseModel):
 
     provider: Literal[
         "OPENAI",
+        "AZURE",
         "ANTHROPIC",
         "GOOGLE",
         "XAI",
@@ -79,7 +119,9 @@ class AgentCascadeModelConfigStt(BaseModel):
     model: str
     """Any transcriber model id the provider accepts."""
 
-    provider: Literal["DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST"]
+    provider: Literal[
+        "DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST", "AIRCAPS"
+    ]
 
     smart_format: Optional[bool] = FieldInfo(alias="smartFormat")
 
@@ -134,6 +176,9 @@ class AgentSpeechToSpeechModelConfigSpeechToSpeech(BaseModel):
     backend_model: Optional[str] = FieldInfo(alias="backendModel")
     """OpenAI Live models only: the text model they delegate to."""
 
+    backend_reasoning_effort: Optional[Literal["low", "medium", "high"]] = FieldInfo(alias="backendReasoningEffort")
+    """OpenAI Live models only: how hard that text model reasons."""
+
     max_output_tokens: Optional[int] = FieldInfo(alias="maxOutputTokens")
 
     model: str
@@ -141,6 +186,7 @@ class AgentSpeechToSpeechModelConfigSpeechToSpeech(BaseModel):
 
     provider: Literal[
         "OPENAI",
+        "AZURE",
         "ANTHROPIC",
         "GOOGLE",
         "XAI",
@@ -206,9 +252,20 @@ class DataSubAgent(BaseModel):
     """How the agent refers to this speaker."""
 
     system_prompt: Optional[str] = FieldInfo(alias="systemPrompt")
-    """The speaker's prompt."""
+    """
+    The speaker's prompt. Actions go in it as tokens: `#{press_keys:1w2#}` presses
+    keys on the keypad (`w` waits), `#{caller_keys:1}` is the caller pressing keys,
+    `#{end_call}` ends the call, `#{tool:<toolDefinitionId>}` calls a bound tool,
+    and `@{agent:<key>}` hands off to a sub-agent.
+    """
 
     tools: List[DataSubAgentTool]
+    """
+    The custom, calendar and MCP tools the speaker can call. Built-in tools are not
+    bound here: write a `#{press_keys:...}` action in the prompt for the keypad, set
+    `endDetectionReasons` to end calls, and use `handoffs` to hand off. A bound
+    dtmf, end_call or handoff tool is refused.
+    """
 
 
 class DataIssue(BaseModel):
@@ -274,6 +331,13 @@ class Data(BaseModel):
         alias="createdByType"
     )
 
+    device_tool_source: Optional[Literal["AGENT", "DEVICE"]] = FieldInfo(alias="deviceToolSource")
+    """
+    Where a device conversation's device tools come from. `AGENT` (or null): the
+    agent's own. `DEVICE`: the device sends its own as `tools` when it starts or
+    connects the conversation, and they are used in place of the agent's.
+    """
+
     end_call_goodbye_message: Optional[str] = FieldInfo(alias="endCallGoodbyeMessage")
 
     end_detection_phrases: List[str] = FieldInfo(alias="endDetectionPhrases")
@@ -303,11 +367,18 @@ class Data(BaseModel):
 
     interruption_mode: Optional[Literal["ALLOW", "BLOCK"]] = FieldInfo(alias="interruptionMode")
 
+    knowledge_bases: List[DataKnowledgeBase] = FieldInfo(alias="knowledgeBases")
+    """The knowledge bases the agent answers from, in the order they were added."""
+
     language: Optional[str]
     """ISO 639-1, e.g. en."""
 
     modalities: List[Literal["voice", "chat"]]
-    """Whether the agent talks by voice, in chats, or both: `voice`, `chat`."""
+    """
+    Whether the agent talks by voice, in chats, or both: `voice`, `chat`. A new
+    agent takes both, or voice alone when its model cannot run a chat or its
+    template starts with voice.
+    """
 
     published_at: Optional[str] = FieldInfo(alias="publishedAt")
     """ISO 8601."""

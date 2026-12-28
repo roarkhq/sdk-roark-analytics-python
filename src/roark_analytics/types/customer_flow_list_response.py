@@ -102,6 +102,15 @@ class ScriptedCustomerFlowAgent(BaseModel):
     name: str
     """Name of the agent"""
 
+    saved_tests_plan_id: Optional[str] = FieldInfo(alias="savedTestsPlanId")
+    """
+    The agent's Autoimprove suite: the run plan holding the test of each approved
+    fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+    `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
+    `planId`, or copy it into a plan you can change. Null until a fix on the agent
+    is approved.
+    """
+
     updated_at: str = FieldInfo(alias="updatedAt")
     """Last update timestamp in ISO 8601 format"""
 
@@ -236,6 +245,7 @@ class ScriptedCustomerFlowEdgeCasePersonaOverride(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -334,6 +344,9 @@ class ScriptedCustomerFlowEdgeCasePersonaOverride(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -385,6 +398,9 @@ class ScriptedCustomerFlowEdgeCasePersonaOverride(BaseModel):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """
@@ -541,7 +557,7 @@ class ScriptedCustomerFlowOffScriptPolicy(BaseModel):
     without moving on, or SAY `sayLine`), and `then` runs when attempts reach
     `maxAttempts` or your agent stays silent for `waitSeconds` (HANG_UP ends the
     call with ended reason SCRIPT_DIVERGED, HANG_UP_INVALIDATE ends it the same way
-    and invalidates the run so it is scored by nothing and counted nowhere, MOVE_ON
+    and invalidates the call so it is scored by nothing and counted nowhere, MOVE_ON
     advances anyway, ADAPT hands the rest of the call to loose behaviour). Null:
     stay silent, 3 attempts, hang up. The default for every agent step; an
     AGENT_TURN step can carry its own.
@@ -652,6 +668,7 @@ class ImprovCustomerFlowEdgeCaseHandoffPersona(BaseModel):
         "TR",
         "PT",
         "IL",
+        "VN",
     ]
     """
     Accent of the persona, defined using ISO 3166-1 alpha-2 country codes with
@@ -750,6 +767,9 @@ class ImprovCustomerFlowEdgeCaseHandoffPersona(BaseModel):
         "HE",
         "GU",
         "MR",
+        "TA",
+        "TE",
+        "VI",
     ]
     """Primary language ISO 639-1 code for the persona"""
 
@@ -801,6 +821,9 @@ class ImprovCustomerFlowEdgeCaseHandoffPersona(BaseModel):
             "HE",
             "GU",
             "MR",
+            "TA",
+            "TE",
+            "VI",
         ]
     ] = FieldInfo(alias="understoodLanguages")
     """
