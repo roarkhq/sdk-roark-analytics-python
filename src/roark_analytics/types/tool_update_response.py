@@ -1,6 +1,6 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Optional
+from typing import List, Union, Optional
 from typing_extensions import Literal
 
 from pydantic import Field as FieldInfo
@@ -13,11 +13,19 @@ __all__ = [
     "DataCalendar",
     "DataCalendarAppointmentType",
     "DataCalendarMessage",
+    "DataDevice",
     "DataInput",
     "DataMcp",
     "DataRuntime",
     "DataRuntimeRequest",
     "DataRuntimeRequestHeader",
+    "DataTransfer",
+    "DataTransferMessage",
+    "ToolTransferLookupDestination",
+    "ToolTransferNumberDestination",
+    "ToolTransferSipDestination",
+    "ToolTransferSummaryBriefing",
+    "ToolTransferTextBriefing",
 ]
 
 
@@ -74,6 +82,28 @@ class DataCalendar(BaseModel):
 
     simulate: bool
     """Every call books on a simulated calendar instead of the customer's"""
+
+
+class DataDevice(BaseModel):
+    """
+    A tool the device the conversation is on runs, such as a light switch or a
+    sensor read. It has no runtime: the agent sends the call to the device and waits
+    for its answer. Only a conversation started with channel device can use it.
+    """
+
+    changes_data: bool = FieldInfo(alias="changesData")
+    """
+    The tool changes something: its call is not abandoned when the person
+    interrupts.
+    """
+
+    messages: DataCalendarMessage
+
+    timeout_ms: Optional[int] = FieldInfo(alias="timeoutMs")
+    """
+    How long the agent waits for the device to answer, 1000 to 30000 ms. Null waits
+    10 seconds.
+    """
 
 
 class DataInput(BaseModel):
@@ -153,6 +183,67 @@ class DataRuntime(BaseModel):
     """
 
 
+class ToolTransferTextBriefing(BaseModel):
+    text: str
+
+    type: Literal["TEXT"]
+
+
+class ToolTransferSummaryBriefing(BaseModel):
+    type: Literal["SUMMARY"]
+
+
+class ToolTransferNumberDestination(BaseModel):
+    extension: Optional[str]
+    """Keys pressed once the line answers"""
+
+    number: str
+
+    type: Literal["NUMBER"]
+
+
+class ToolTransferSipDestination(BaseModel):
+    headers: List[DataRuntimeRequestHeader]
+    """X- headers sent with the call"""
+
+    type: Literal["SIP"]
+
+    uri: str
+
+
+class ToolTransferLookupDestination(BaseModel):
+    request: DataRuntimeRequest
+
+    type: Literal["LOOKUP"]
+
+
+class DataTransferMessage(BaseModel):
+    before: Optional[str]
+    """Said before the caller is put through"""
+
+    failure: Optional[str]
+    """Given to the agent to say when nobody picks up"""
+
+
+class DataTransfer(BaseModel):
+    """Where a transfer tool puts the caller through. Roark runs it; it has no runtime."""
+
+    briefing: Union[ToolTransferTextBriefing, ToolTransferSummaryBriefing, None]
+    """
+    What the person hears before the caller is connected, in the agent voice: TEXT
+    says your words, SUMMARY says two sentences on the call so far. Null puts the
+    caller straight through.
+    """
+
+    destination: Union[ToolTransferNumberDestination, ToolTransferSipDestination, ToolTransferLookupDestination]
+    """
+    Where the call goes: a fixed NUMBER or SIP address, or LOOKUP, which sends the
+    request when the agent transfers and dials the destination your server answers.
+    """
+
+    messages: DataTransferMessage
+
+
 class Data(BaseModel):
     id: str
 
@@ -165,6 +256,9 @@ class Data(BaseModel):
     created_at: str = FieldInfo(alias="createdAt")
 
     description: Optional[str]
+
+    device: Optional[DataDevice]
+    """Null for every tool that is not a device tool"""
 
     expected_result: Optional[str] = FieldInfo(alias="expectedResult")
     """How it should handle the result, for grading"""
@@ -183,10 +277,18 @@ class Data(BaseModel):
     """Null for a tool that is only graded"""
 
     source: Literal["CUSTOM", "SYSTEM"]
-    """SYSTEM for a built-in tool every project can attach"""
+    """
+    SYSTEM for a built-in tool. Calls record them, but an agent hosted on Roark is
+    never given one as a tool: it presses keys where its prompt has a
+    `#{press_keys:...}` action, ends the call by its end detection reasons, and
+    hands off through its handoffs.
+    """
 
     system_key: Optional[str] = FieldInfo(alias="systemKey")
-    """The stable key of a built-in tool, such as dtmf"""
+    """The stable key of a built-in tool, such as dtmf (the keypad) or end_call"""
+
+    transfer: Optional[DataTransfer]
+    """Null for every tool that is not a transfer tool"""
 
     updated_at: str = FieldInfo(alias="updatedAt")
 

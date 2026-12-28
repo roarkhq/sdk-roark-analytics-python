@@ -14,6 +14,7 @@ __all__ = [
     "AgentIdentificationByCustomID",
     "AgentIdentificationByName",
     "AgentIdentificationByRoarkID",
+    "AgentIdentificationByRoarkIDModel",
     "AgentIdentificationByRoarkIDPrompt",
     "Customer",
     "ToolInvocation",
@@ -43,6 +44,30 @@ class AgentEndpointByValue(TypedDict, total=False):
     """Call direction for this endpoint"""
 
 
+class AgentIdentificationByRoarkIDModel(TypedDict, total=False):
+    kind: Required[Literal["LLM", "STT", "TTS", "SPEECH_TO_SPEECH"]]
+    """
+    What the model does: `LLM` writes the replies, `STT` transcribes the caller,
+    `TTS` speaks, and `SPEECH_TO_SPEECH` does all three
+    """
+
+    model: Required[str]
+    """The model id, stored as sent without spaces around it"""
+
+    provider: Required[str]
+    """
+    Who serves the model, such as `OPENAI`. Required: for a model your platform runs
+    without naming a provider, send the platform. Any name is accepted, and stored
+    in upper case with underscores, so `Together AI` reads back as `TOGETHER_AI`
+    """
+
+    failover: Optional[bool]
+    """Whether it is a backup that took over after another model of its kind failed"""
+
+    voice_id: Annotated[Optional[str], PropertyInfo(alias="voiceId")]
+    """The voice, on a `TTS` or `SPEECH_TO_SPEECH` model only"""
+
+
 class AgentIdentificationByRoarkIDPrompt(TypedDict, total=False):
     """Agent's prompt configuration (optional)"""
 
@@ -56,6 +81,12 @@ class AgentIdentificationByRoarkID(TypedDict, total=False):
 
     endpoint: Union[AgentEndpointByID, AgentEndpointByValue]
     """Endpoint configuration for this agent (optional)"""
+
+    models: Iterable[AgentIdentificationByRoarkIDModel]
+    """
+    The models the agent ran on in this conversation, each once, in any order. Read
+    back on the conversation with `modelsSource` set to `REPORTED`.
+    """
 
     prompt: AgentIdentificationByRoarkIDPrompt
     """Agent's prompt configuration (optional)"""
@@ -79,6 +110,12 @@ class AgentIdentificationByName(TypedDict, total=False):
     endpoint: Union[AgentEndpointByID, AgentEndpointByValue]
     """Endpoint configuration for this agent (optional)"""
 
+    models: Iterable[AgentIdentificationByRoarkIDModel]
+    """
+    The models the agent ran on in this conversation, each once, in any order. Read
+    back on the conversation with `modelsSource` set to `REPORTED`.
+    """
+
     prompt: AgentIdentificationByRoarkIDPrompt
     """Agent's prompt configuration (optional)"""
 
@@ -89,6 +126,12 @@ class AgentIdentificationByCustomID(TypedDict, total=False):
 
     endpoint: Union[AgentEndpointByID, AgentEndpointByValue]
     """Endpoint configuration for this agent (optional)"""
+
+    models: Iterable[AgentIdentificationByRoarkIDModel]
+    """
+    The models the agent ran on in this conversation, each once, in any order. Read
+    back on the conversation with `modelsSource` set to `REPORTED`.
+    """
 
     prompt: AgentIdentificationByRoarkIDPrompt
     """Agent's prompt configuration (optional)"""

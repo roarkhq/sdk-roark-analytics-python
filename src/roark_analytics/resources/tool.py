@@ -55,11 +55,13 @@ class ToolResource(SyncAPIResource):
         name: str,
         agent_id: Optional[str] | Omit = omit,
         calendar: Optional[tool_create_params.Calendar] | Omit = omit,
+        device: Optional[tool_create_params.Device] | Omit = omit,
         expected_result: Optional[str] | Omit = omit,
         inputs: Iterable[tool_create_params.Input] | Omit = omit,
         invocation_criteria: Optional[str] | Omit = omit,
         mcp: Optional[tool_create_params.Mcp] | Omit = omit,
         runtime: Optional[tool_create_params.Runtime] | Omit = omit,
+        transfer: Optional[tool_create_params.Transfer] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -72,9 +74,11 @@ class ToolResource(SyncAPIResource):
         A tool only recorded from calls
         under the same name is adopted; one already declared returns 409. Give it a
         `runtime` for a hosted agent to call your endpoint, a `calendar` for it to book
-        on a calendar connected to the project, or `mcp` for it to call a tool on an MCP
-        server connected to the project. Header values are returned on read, so keep
-        secrets out of them.
+        on a calendar connected to the project, `mcp` for it to call a tool on an MCP
+        server connected to the project, `transfer` for it to put the caller through to
+        a person: a fixed number or SIP address, or `LOOKUP` to ask your server where
+        each call goes, or `device` for the device the conversation is on to run it.
+        Header values are returned on read, so keep secrets out of them.
 
         Args:
           description: When the agent should use the tool
@@ -83,11 +87,23 @@ class ToolResource(SyncAPIResource):
               takes no runtime and no inputs. Omit or null for any other tool; on update,
               omitting it makes the tool an ordinary one.
 
+          device: Makes this a device tool: the device the conversation is on runs it, with the
+              inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
+              no transfer. Only a conversation started with channel device can use it. On
+              update, omitting it makes the tool an ordinary one.
+
           mcp: Makes this a tool on one of the project's MCP servers: it takes no runtime, no
               inputs and no calendar, and the description replaces the server's own. On
               update, omitting it makes the tool an ordinary one.
 
           runtime: Omit or null for a tool that is only graded
+
+          transfer: Makes this a transfer tool: the agent puts the caller through to a person. It
+              takes no runtime, no calendar and no MCP server, and inputs only with a LOOKUP
+              destination (the inputs are sent in its request). Use only a number, SIP address
+              or URL the user gave: never make one up, since a wrong destination puts real
+              callers through to a stranger. On update, omitting it makes the tool an ordinary
+              one.
 
           extra_headers: Send extra headers
 
@@ -105,11 +121,13 @@ class ToolResource(SyncAPIResource):
                     "name": name,
                     "agent_id": agent_id,
                     "calendar": calendar,
+                    "device": device,
                     "expected_result": expected_result,
                     "inputs": inputs,
                     "invocation_criteria": invocation_criteria,
                     "mcp": mcp,
                     "runtime": runtime,
+                    "transfer": transfer,
                 },
                 tool_create_params.ToolCreateParams,
             ),
@@ -127,11 +145,13 @@ class ToolResource(SyncAPIResource):
         name: str,
         agent_id: Optional[str] | Omit = omit,
         calendar: Optional[tool_update_params.Calendar] | Omit = omit,
+        device: Optional[tool_update_params.Device] | Omit = omit,
         expected_result: Optional[str] | Omit = omit,
         inputs: Iterable[tool_update_params.Input] | Omit = omit,
         invocation_criteria: Optional[str] | Omit = omit,
         mcp: Optional[tool_update_params.Mcp] | Omit = omit,
         runtime: Optional[tool_update_params.Runtime] | Omit = omit,
+        transfer: Optional[tool_update_params.Transfer] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -141,10 +161,11 @@ class ToolResource(SyncAPIResource):
     ) -> ToolUpdateResponse:
         """
         Replaces the tool: its name, scope, inputs, description, grading hints, runtime,
-        calendar and MCP tool. A field left out is cleared, so omitting agentId makes
-        the tool project-wide and omitting calendar or mcp makes it an ordinary tool. A
-        change declares a new version; agent versions pinned to an older one keep it. A
-        tool managed by config-as-code returns 409.
+        calendar, MCP tool, transfer and device. A field left out is cleared, so
+        omitting agentId makes the tool project-wide and omitting calendar, mcp,
+        transfer or device makes it an ordinary tool. A change declares a new version;
+        agent versions pinned to an older one keep it. A tool managed by config-as-code
+        returns 409.
 
         Args:
           description: When the agent should use the tool
@@ -153,11 +174,23 @@ class ToolResource(SyncAPIResource):
               takes no runtime and no inputs. Omit or null for any other tool; on update,
               omitting it makes the tool an ordinary one.
 
+          device: Makes this a device tool: the device the conversation is on runs it, with the
+              inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
+              no transfer. Only a conversation started with channel device can use it. On
+              update, omitting it makes the tool an ordinary one.
+
           mcp: Makes this a tool on one of the project's MCP servers: it takes no runtime, no
               inputs and no calendar, and the description replaces the server's own. On
               update, omitting it makes the tool an ordinary one.
 
           runtime: Omit or null for a tool that is only graded
+
+          transfer: Makes this a transfer tool: the agent puts the caller through to a person. It
+              takes no runtime, no calendar and no MCP server, and inputs only with a LOOKUP
+              destination (the inputs are sent in its request). Use only a number, SIP address
+              or URL the user gave: never make one up, since a wrong destination puts real
+              callers through to a stranger. On update, omitting it makes the tool an ordinary
+              one.
 
           extra_headers: Send extra headers
 
@@ -177,11 +210,13 @@ class ToolResource(SyncAPIResource):
                     "name": name,
                     "agent_id": agent_id,
                     "calendar": calendar,
+                    "device": device,
                     "expected_result": expected_result,
                     "inputs": inputs,
                     "invocation_criteria": invocation_criteria,
                     "mcp": mcp,
                     "runtime": runtime,
+                    "transfer": transfer,
                 },
                 tool_update_params.ToolUpdateParams,
             ),
@@ -250,9 +285,12 @@ class ToolResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> ToolDeleteResponse:
-        """Deletes a tool no agent version uses.
+        """Deletes a tool.
 
-        A tool an agent version uses returns 409.
+        Past calls keep its name and results, and its name can be used
+        again. Returns 409 while an agent that can still run the tool uses it: the
+        agent's draft, live or earlier published versions, or a version still finishing
+        calls. A deleted agent or a discarded draft does not count.
 
         Args:
           extra_headers: Send extra headers
@@ -334,11 +372,13 @@ class AsyncToolResource(AsyncAPIResource):
         name: str,
         agent_id: Optional[str] | Omit = omit,
         calendar: Optional[tool_create_params.Calendar] | Omit = omit,
+        device: Optional[tool_create_params.Device] | Omit = omit,
         expected_result: Optional[str] | Omit = omit,
         inputs: Iterable[tool_create_params.Input] | Omit = omit,
         invocation_criteria: Optional[str] | Omit = omit,
         mcp: Optional[tool_create_params.Mcp] | Omit = omit,
         runtime: Optional[tool_create_params.Runtime] | Omit = omit,
+        transfer: Optional[tool_create_params.Transfer] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -351,9 +391,11 @@ class AsyncToolResource(AsyncAPIResource):
         A tool only recorded from calls
         under the same name is adopted; one already declared returns 409. Give it a
         `runtime` for a hosted agent to call your endpoint, a `calendar` for it to book
-        on a calendar connected to the project, or `mcp` for it to call a tool on an MCP
-        server connected to the project. Header values are returned on read, so keep
-        secrets out of them.
+        on a calendar connected to the project, `mcp` for it to call a tool on an MCP
+        server connected to the project, `transfer` for it to put the caller through to
+        a person: a fixed number or SIP address, or `LOOKUP` to ask your server where
+        each call goes, or `device` for the device the conversation is on to run it.
+        Header values are returned on read, so keep secrets out of them.
 
         Args:
           description: When the agent should use the tool
@@ -362,11 +404,23 @@ class AsyncToolResource(AsyncAPIResource):
               takes no runtime and no inputs. Omit or null for any other tool; on update,
               omitting it makes the tool an ordinary one.
 
+          device: Makes this a device tool: the device the conversation is on runs it, with the
+              inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
+              no transfer. Only a conversation started with channel device can use it. On
+              update, omitting it makes the tool an ordinary one.
+
           mcp: Makes this a tool on one of the project's MCP servers: it takes no runtime, no
               inputs and no calendar, and the description replaces the server's own. On
               update, omitting it makes the tool an ordinary one.
 
           runtime: Omit or null for a tool that is only graded
+
+          transfer: Makes this a transfer tool: the agent puts the caller through to a person. It
+              takes no runtime, no calendar and no MCP server, and inputs only with a LOOKUP
+              destination (the inputs are sent in its request). Use only a number, SIP address
+              or URL the user gave: never make one up, since a wrong destination puts real
+              callers through to a stranger. On update, omitting it makes the tool an ordinary
+              one.
 
           extra_headers: Send extra headers
 
@@ -384,11 +438,13 @@ class AsyncToolResource(AsyncAPIResource):
                     "name": name,
                     "agent_id": agent_id,
                     "calendar": calendar,
+                    "device": device,
                     "expected_result": expected_result,
                     "inputs": inputs,
                     "invocation_criteria": invocation_criteria,
                     "mcp": mcp,
                     "runtime": runtime,
+                    "transfer": transfer,
                 },
                 tool_create_params.ToolCreateParams,
             ),
@@ -406,11 +462,13 @@ class AsyncToolResource(AsyncAPIResource):
         name: str,
         agent_id: Optional[str] | Omit = omit,
         calendar: Optional[tool_update_params.Calendar] | Omit = omit,
+        device: Optional[tool_update_params.Device] | Omit = omit,
         expected_result: Optional[str] | Omit = omit,
         inputs: Iterable[tool_update_params.Input] | Omit = omit,
         invocation_criteria: Optional[str] | Omit = omit,
         mcp: Optional[tool_update_params.Mcp] | Omit = omit,
         runtime: Optional[tool_update_params.Runtime] | Omit = omit,
+        transfer: Optional[tool_update_params.Transfer] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -420,10 +478,11 @@ class AsyncToolResource(AsyncAPIResource):
     ) -> ToolUpdateResponse:
         """
         Replaces the tool: its name, scope, inputs, description, grading hints, runtime,
-        calendar and MCP tool. A field left out is cleared, so omitting agentId makes
-        the tool project-wide and omitting calendar or mcp makes it an ordinary tool. A
-        change declares a new version; agent versions pinned to an older one keep it. A
-        tool managed by config-as-code returns 409.
+        calendar, MCP tool, transfer and device. A field left out is cleared, so
+        omitting agentId makes the tool project-wide and omitting calendar, mcp,
+        transfer or device makes it an ordinary tool. A change declares a new version;
+        agent versions pinned to an older one keep it. A tool managed by config-as-code
+        returns 409.
 
         Args:
           description: When the agent should use the tool
@@ -432,11 +491,23 @@ class AsyncToolResource(AsyncAPIResource):
               takes no runtime and no inputs. Omit or null for any other tool; on update,
               omitting it makes the tool an ordinary one.
 
+          device: Makes this a device tool: the device the conversation is on runs it, with the
+              inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
+              no transfer. Only a conversation started with channel device can use it. On
+              update, omitting it makes the tool an ordinary one.
+
           mcp: Makes this a tool on one of the project's MCP servers: it takes no runtime, no
               inputs and no calendar, and the description replaces the server's own. On
               update, omitting it makes the tool an ordinary one.
 
           runtime: Omit or null for a tool that is only graded
+
+          transfer: Makes this a transfer tool: the agent puts the caller through to a person. It
+              takes no runtime, no calendar and no MCP server, and inputs only with a LOOKUP
+              destination (the inputs are sent in its request). Use only a number, SIP address
+              or URL the user gave: never make one up, since a wrong destination puts real
+              callers through to a stranger. On update, omitting it makes the tool an ordinary
+              one.
 
           extra_headers: Send extra headers
 
@@ -456,11 +527,13 @@ class AsyncToolResource(AsyncAPIResource):
                     "name": name,
                     "agent_id": agent_id,
                     "calendar": calendar,
+                    "device": device,
                     "expected_result": expected_result,
                     "inputs": inputs,
                     "invocation_criteria": invocation_criteria,
                     "mcp": mcp,
                     "runtime": runtime,
+                    "transfer": transfer,
                 },
                 tool_update_params.ToolUpdateParams,
             ),
@@ -529,9 +602,12 @@ class AsyncToolResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> ToolDeleteResponse:
-        """Deletes a tool no agent version uses.
+        """Deletes a tool.
 
-        A tool an agent version uses returns 409.
+        Past calls keep its name and results, and its name can be used
+        again. Returns 409 while an agent that can still run the tool uses it: the
+        agent's draft, live or earlier published versions, or a version still finishing
+        calls. A deleted agent or a discarded draft does not count.
 
         Args:
           extra_headers: Send extra headers

@@ -170,6 +170,20 @@ call = client.call.create(
         "endpoint": {
             "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         },
+        "models": [{
+            "kind": "LLM",
+            "model": "gpt-4.1",
+            "provider": "OPENAI",
+        }, {
+            "kind": "STT",
+            "model": "nova-3",
+            "provider": "DEEPGRAM",
+        }, {
+            "kind": "TTS",
+            "model": "sonic-3",
+            "provider": "CARTESIA",
+            "voice_id": "a0e99841-438c-4a64-b679-ae501e7d6091",
+        }],
         "prompt": {
             "resolved_prompt": "resolvedPrompt",
         },
