@@ -17,6 +17,15 @@ __all__ = [
     "AgentConfigAutoimprove",
     "AgentConfigEndpoint",
     "AgentConfigLlm",
+    "AgentConfigSetting",
+    "AgentConfigSettingSubAgent",
+    "AgentConfigSettingSubAgentHandoff",
+    "AgentConfigSettingSubAgentModelConfigUnionMember0",
+    "AgentConfigSettingSubAgentModelConfigUnionMember0Llm",
+    "AgentConfigSettingSubAgentModelConfigUnionMember0Stt",
+    "AgentConfigSettingSubAgentModelConfigUnionMember0Tt",
+    "AgentConfigSettingSubAgentModelConfigUnionMember1",
+    "AgentConfigSettingSubAgentModelConfigUnionMember1SpeechToSpeech",
     "AgentConfigStt",
     "AgentConfigTt",
     "AlertConfig",
@@ -147,6 +156,223 @@ class AgentConfigLlm(TypedDict, total=False):
     ]
 
 
+class AgentConfigSettingSubAgentHandoff(TypedDict, total=False):
+    description: Required[str]
+
+    to: Required[str]
+
+    history: Literal["SHARED", "NONE"]
+
+    note: Optional[str]
+
+    once: bool
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember0Llm(TypedDict, total=False):
+    model: Required[str]
+
+    provider: Required[
+        Literal[
+            "OPENAI",
+            "AZURE",
+            "ANTHROPIC",
+            "GOOGLE",
+            "XAI",
+            "ULTRAVOX",
+            "AWS",
+            "ELEVENLABS",
+            "GROQ",
+            "META",
+            "RIME",
+            "PHONIC",
+            "SMALLEST",
+        ]
+    ]
+
+    max_tokens: Annotated[Optional[int], PropertyInfo(alias="maxTokens")]
+
+    temperature: Optional[float]
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember0Stt(TypedDict, total=False):
+    model: Required[str]
+
+    provider: Required[
+        Literal[
+            "DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST", "AIRCAPS"
+        ]
+    ]
+
+    endpointing_ms: Annotated[Optional[int], PropertyInfo(alias="endpointingMs")]
+
+    keyterms: SequenceNotStr[str]
+
+    smart_format: Annotated[Optional[bool], PropertyInfo(alias="smartFormat")]
+
+    turn_detection: Annotated[Optional[Literal["pipeline", "provider"]], PropertyInfo(alias="turnDetection")]
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember0Tt(TypedDict, total=False):
+    model: Required[str]
+
+    provider: Required[
+        Literal["CARTESIA", "ELEVENLABS", "OPENAI", "RIME", "ASSEMBLYAI", "DEEPGRAM", "FISH_AUDIO", "SMALLEST"]
+    ]
+
+    voice_id: Required[Annotated[str, PropertyInfo(alias="voiceId")]]
+
+    similarity_boost: Annotated[Optional[float], PropertyInfo(alias="similarityBoost")]
+
+    speed: Optional[float]
+
+    stability: Optional[float]
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember0(TypedDict, total=False):
+    llm: Required[Iterable[AgentConfigSettingSubAgentModelConfigUnionMember0Llm]]
+
+    stt: Required[Iterable[AgentConfigSettingSubAgentModelConfigUnionMember0Stt]]
+
+    tts: Required[Iterable[AgentConfigSettingSubAgentModelConfigUnionMember0Tt]]
+
+    type: Required[Literal["CASCADE"]]
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember1SpeechToSpeech(TypedDict, total=False):
+    model: Required[str]
+
+    provider: Required[
+        Literal[
+            "OPENAI",
+            "AZURE",
+            "ANTHROPIC",
+            "GOOGLE",
+            "XAI",
+            "ULTRAVOX",
+            "AWS",
+            "ELEVENLABS",
+            "GROQ",
+            "META",
+            "RIME",
+            "PHONIC",
+            "SMALLEST",
+        ]
+    ]
+
+    backend_model: Annotated[Optional[str], PropertyInfo(alias="backendModel")]
+
+    backend_reasoning_effort: Annotated[
+        Optional[Literal["low", "medium", "high"]], PropertyInfo(alias="backendReasoningEffort")
+    ]
+
+    max_output_tokens: Annotated[Optional[int], PropertyInfo(alias="maxOutputTokens")]
+
+    temperature: Optional[float]
+
+    voice: Optional[str]
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember1(TypedDict, total=False):
+    speech_to_speech: Required[
+        Annotated[AgentConfigSettingSubAgentModelConfigUnionMember1SpeechToSpeech, PropertyInfo(alias="speechToSpeech")]
+    ]
+
+    type: Required[Literal["SPEECH_TO_SPEECH"]]
+
+
+class AgentConfigSettingSubAgent(TypedDict, total=False):
+    key: Required[str]
+
+    handoffs: Iterable[AgentConfigSettingSubAgentHandoff]
+
+    is_initial: Annotated[bool, PropertyInfo(alias="isInitial")]
+
+    model_configs: Annotated[
+        List[
+            Union[AgentConfigSettingSubAgentModelConfigUnionMember0, AgentConfigSettingSubAgentModelConfigUnionMember1]
+        ],
+        PropertyInfo(alias="modelConfigs"),
+    ]
+
+    name: Optional[str]
+
+    system_prompt: Annotated[Optional[str], PropertyInfo(alias="systemPrompt")]
+
+    tools: SequenceNotStr[str]
+
+
+class AgentConfigSetting(TypedDict, total=False):
+    background_noise: Annotated[
+        Optional[
+            Literal[
+                "NONE",
+                "AIRPORT",
+                "CHILDREN_PLAYING",
+                "CITY",
+                "COFFEE_SHOP",
+                "CONSTRUCTION",
+                "CRYING_BABY",
+                "DRIVING",
+                "LIBRARY",
+                "OFFICE",
+                "THUNDERSTORM",
+                "TRAIN",
+            ]
+        ],
+        PropertyInfo(alias="backgroundNoise"),
+    ]
+
+    background_noise_url: Annotated[Optional[str], PropertyInfo(alias="backgroundNoiseUrl")]
+
+    background_noise_volume: Annotated[Optional[float], PropertyInfo(alias="backgroundNoiseVolume")]
+
+    call_max_duration_seconds: Annotated[Optional[int], PropertyInfo(alias="callMaxDurationSeconds")]
+
+    call_silence_timeout_seconds: Annotated[Optional[int], PropertyInfo(alias="callSilenceTimeoutSeconds")]
+
+    chat_inactivity_timeout_seconds: Annotated[Optional[int], PropertyInfo(alias="chatInactivityTimeoutSeconds")]
+
+    chat_max_duration_seconds: Annotated[Optional[int], PropertyInfo(alias="chatMaxDurationSeconds")]
+
+    device_tool_source: Annotated[Optional[Literal["AGENT", "DEVICE"]], PropertyInfo(alias="deviceToolSource")]
+
+    end_call_goodbye_message: Annotated[Optional[str], PropertyInfo(alias="endCallGoodbyeMessage")]
+
+    end_detection_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="endDetectionPhrases")]
+
+    end_detection_reasons: Annotated[SequenceNotStr[str], PropertyInfo(alias="endDetectionReasons")]
+
+    first_message: Annotated[Optional[str], PropertyInfo(alias="firstMessage")]
+
+    first_message_audio_url: Annotated[Optional[str], PropertyInfo(alias="firstMessageAudioUrl")]
+
+    first_message_mode: Annotated[
+        Optional[Literal["SPEAK_TEXT", "PLAY_AUDIO", "WAIT_FOR_CALLER"]], PropertyInfo(alias="firstMessageMode")
+    ]
+
+    idle_max_count: Annotated[Optional[int], PropertyInfo(alias="idleMaxCount")]
+
+    idle_messages: Annotated[SequenceNotStr[str], PropertyInfo(alias="idleMessages")]
+
+    idle_timeout_seconds: Annotated[Optional[int], PropertyInfo(alias="idleTimeoutSeconds")]
+
+    interruption_mode: Annotated[Optional[Literal["ALLOW", "BLOCK"]], PropertyInfo(alias="interruptionMode")]
+
+    knowledge_bases: Annotated[SequenceNotStr[str], PropertyInfo(alias="knowledgeBases")]
+
+    language: Optional[str]
+
+    modalities: List[Literal["voice", "chat", "call"]]
+
+    sub_agents: Annotated[Iterable[AgentConfigSettingSubAgent], PropertyInfo(alias="subAgents")]
+
+    vad_max_silence_secs: Annotated[Optional[float], PropertyInfo(alias="vadMaxSilenceSecs")]
+
+    vad_start_secs: Annotated[Optional[float], PropertyInfo(alias="vadStartSecs")]
+
+    vad_stop_secs: Annotated[Optional[float], PropertyInfo(alias="vadStopSecs")]
+
+
 class AgentConfigStt(TypedDict, total=False):
     model: Required[str]
 
@@ -188,6 +414,8 @@ class AgentConfig(TypedDict, total=False):
 
     knowledge_bases: Annotated[SequenceNotStr[str], PropertyInfo(alias="knowledgeBases")]
 
+    language: str
+
     llm: AgentConfigLlm
 
     modalities: List[Literal["voice", "chat", "call"]]
@@ -215,7 +443,11 @@ class AgentConfig(TypedDict, total=False):
 
     set_up_tests: Annotated[bool, PropertyInfo(alias="setUpTests")]
 
+    settings: AgentConfigSetting
+
     stt: AgentConfigStt
+
+    tools: SequenceNotStr[str]
 
     tts: AgentConfigTt
 
@@ -1620,3 +1852,5 @@ class BundleParam(TypedDict, total=False):
     ]
 
     prune: bool
+
+    save_as_draft: Annotated[bool, PropertyInfo(alias="saveAsDraft")]

@@ -16,6 +16,15 @@ __all__ = [
     "AgentConfigAutoimprove",
     "AgentConfigEndpoint",
     "AgentConfigLlm",
+    "AgentConfigSetting",
+    "AgentConfigSettingSubAgent",
+    "AgentConfigSettingSubAgentHandoff",
+    "AgentConfigSettingSubAgentModelConfigUnionMember0",
+    "AgentConfigSettingSubAgentModelConfigUnionMember0Llm",
+    "AgentConfigSettingSubAgentModelConfigUnionMember0Stt",
+    "AgentConfigSettingSubAgentModelConfigUnionMember0Tt",
+    "AgentConfigSettingSubAgentModelConfigUnionMember1",
+    "AgentConfigSettingSubAgentModelConfigUnionMember1SpeechToSpeech",
     "AgentConfigStt",
     "AgentConfigTt",
     "AlertConfig",
@@ -148,6 +157,211 @@ class AgentConfigLlm(BaseModel):
     ]
 
 
+class AgentConfigSettingSubAgentHandoff(BaseModel):
+    description: str
+
+    to: str
+
+    history: Optional[Literal["SHARED", "NONE"]] = None
+
+    note: Optional[str] = None
+
+    once: Optional[bool] = None
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember0Llm(BaseModel):
+    model: str
+
+    provider: Literal[
+        "OPENAI",
+        "AZURE",
+        "ANTHROPIC",
+        "GOOGLE",
+        "XAI",
+        "ULTRAVOX",
+        "AWS",
+        "ELEVENLABS",
+        "GROQ",
+        "META",
+        "RIME",
+        "PHONIC",
+        "SMALLEST",
+    ]
+
+    max_tokens: Optional[int] = FieldInfo(alias="maxTokens", default=None)
+
+    temperature: Optional[float] = None
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember0Stt(BaseModel):
+    model: str
+
+    provider: Literal[
+        "DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST", "AIRCAPS"
+    ]
+
+    endpointing_ms: Optional[int] = FieldInfo(alias="endpointingMs", default=None)
+
+    keyterms: Optional[List[str]] = None
+
+    smart_format: Optional[bool] = FieldInfo(alias="smartFormat", default=None)
+
+    turn_detection: Optional[Literal["pipeline", "provider"]] = FieldInfo(alias="turnDetection", default=None)
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember0Tt(BaseModel):
+    model: str
+
+    provider: Literal["CARTESIA", "ELEVENLABS", "OPENAI", "RIME", "ASSEMBLYAI", "DEEPGRAM", "FISH_AUDIO", "SMALLEST"]
+
+    voice_id: str = FieldInfo(alias="voiceId")
+
+    similarity_boost: Optional[float] = FieldInfo(alias="similarityBoost", default=None)
+
+    speed: Optional[float] = None
+
+    stability: Optional[float] = None
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember0(BaseModel):
+    llm: List[AgentConfigSettingSubAgentModelConfigUnionMember0Llm]
+
+    stt: List[AgentConfigSettingSubAgentModelConfigUnionMember0Stt]
+
+    tts: List[AgentConfigSettingSubAgentModelConfigUnionMember0Tt]
+
+    type: Literal["CASCADE"]
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember1SpeechToSpeech(BaseModel):
+    model: str
+
+    provider: Literal[
+        "OPENAI",
+        "AZURE",
+        "ANTHROPIC",
+        "GOOGLE",
+        "XAI",
+        "ULTRAVOX",
+        "AWS",
+        "ELEVENLABS",
+        "GROQ",
+        "META",
+        "RIME",
+        "PHONIC",
+        "SMALLEST",
+    ]
+
+    backend_model: Optional[str] = FieldInfo(alias="backendModel", default=None)
+
+    backend_reasoning_effort: Optional[Literal["low", "medium", "high"]] = FieldInfo(
+        alias="backendReasoningEffort", default=None
+    )
+
+    max_output_tokens: Optional[int] = FieldInfo(alias="maxOutputTokens", default=None)
+
+    temperature: Optional[float] = None
+
+    voice: Optional[str] = None
+
+
+class AgentConfigSettingSubAgentModelConfigUnionMember1(BaseModel):
+    speech_to_speech: AgentConfigSettingSubAgentModelConfigUnionMember1SpeechToSpeech = FieldInfo(
+        alias="speechToSpeech"
+    )
+
+    type: Literal["SPEECH_TO_SPEECH"]
+
+
+class AgentConfigSettingSubAgent(BaseModel):
+    key: str
+
+    handoffs: Optional[List[AgentConfigSettingSubAgentHandoff]] = None
+
+    is_initial: Optional[bool] = FieldInfo(alias="isInitial", default=None)
+
+    model_configs: Optional[
+        List[
+            Union[AgentConfigSettingSubAgentModelConfigUnionMember0, AgentConfigSettingSubAgentModelConfigUnionMember1]
+        ]
+    ] = FieldInfo(alias="modelConfigs", default=None)
+
+    name: Optional[str] = None
+
+    system_prompt: Optional[str] = FieldInfo(alias="systemPrompt", default=None)
+
+    tools: Optional[List[str]] = None
+
+
+class AgentConfigSetting(BaseModel):
+    background_noise: Optional[
+        Literal[
+            "NONE",
+            "AIRPORT",
+            "CHILDREN_PLAYING",
+            "CITY",
+            "COFFEE_SHOP",
+            "CONSTRUCTION",
+            "CRYING_BABY",
+            "DRIVING",
+            "LIBRARY",
+            "OFFICE",
+            "THUNDERSTORM",
+            "TRAIN",
+        ]
+    ] = FieldInfo(alias="backgroundNoise", default=None)
+
+    background_noise_url: Optional[str] = FieldInfo(alias="backgroundNoiseUrl", default=None)
+
+    background_noise_volume: Optional[float] = FieldInfo(alias="backgroundNoiseVolume", default=None)
+
+    call_max_duration_seconds: Optional[int] = FieldInfo(alias="callMaxDurationSeconds", default=None)
+
+    call_silence_timeout_seconds: Optional[int] = FieldInfo(alias="callSilenceTimeoutSeconds", default=None)
+
+    chat_inactivity_timeout_seconds: Optional[int] = FieldInfo(alias="chatInactivityTimeoutSeconds", default=None)
+
+    chat_max_duration_seconds: Optional[int] = FieldInfo(alias="chatMaxDurationSeconds", default=None)
+
+    device_tool_source: Optional[Literal["AGENT", "DEVICE"]] = FieldInfo(alias="deviceToolSource", default=None)
+
+    end_call_goodbye_message: Optional[str] = FieldInfo(alias="endCallGoodbyeMessage", default=None)
+
+    end_detection_phrases: Optional[List[str]] = FieldInfo(alias="endDetectionPhrases", default=None)
+
+    end_detection_reasons: Optional[List[str]] = FieldInfo(alias="endDetectionReasons", default=None)
+
+    first_message: Optional[str] = FieldInfo(alias="firstMessage", default=None)
+
+    first_message_audio_url: Optional[str] = FieldInfo(alias="firstMessageAudioUrl", default=None)
+
+    first_message_mode: Optional[Literal["SPEAK_TEXT", "PLAY_AUDIO", "WAIT_FOR_CALLER"]] = FieldInfo(
+        alias="firstMessageMode", default=None
+    )
+
+    idle_max_count: Optional[int] = FieldInfo(alias="idleMaxCount", default=None)
+
+    idle_messages: Optional[List[str]] = FieldInfo(alias="idleMessages", default=None)
+
+    idle_timeout_seconds: Optional[int] = FieldInfo(alias="idleTimeoutSeconds", default=None)
+
+    interruption_mode: Optional[Literal["ALLOW", "BLOCK"]] = FieldInfo(alias="interruptionMode", default=None)
+
+    knowledge_bases: Optional[List[str]] = FieldInfo(alias="knowledgeBases", default=None)
+
+    language: Optional[str] = None
+
+    modalities: Optional[List[Literal["voice", "chat", "call"]]] = None
+
+    sub_agents: Optional[List[AgentConfigSettingSubAgent]] = FieldInfo(alias="subAgents", default=None)
+
+    vad_max_silence_secs: Optional[float] = FieldInfo(alias="vadMaxSilenceSecs", default=None)
+
+    vad_start_secs: Optional[float] = FieldInfo(alias="vadStartSecs", default=None)
+
+    vad_stop_secs: Optional[float] = FieldInfo(alias="vadStopSecs", default=None)
+
+
 class AgentConfigStt(BaseModel):
     model: str
 
@@ -185,6 +399,8 @@ class AgentConfig(BaseModel):
 
     knowledge_bases: Optional[List[str]] = FieldInfo(alias="knowledgeBases", default=None)
 
+    language: Optional[str] = None
+
     llm: Optional[AgentConfigLlm] = None
 
     modalities: Optional[List[Literal["voice", "chat", "call"]]] = None
@@ -214,7 +430,11 @@ class AgentConfig(BaseModel):
 
     set_up_tests: Optional[bool] = FieldInfo(alias="setUpTests", default=None)
 
+    settings: Optional[AgentConfigSetting] = None
+
     stt: Optional[AgentConfigStt] = None
+
+    tools: Optional[List[str]] = None
 
     tts: Optional[AgentConfigTt] = None
 
@@ -1620,3 +1840,5 @@ class Bundle(BaseModel):
     ]
 
     prune: Optional[bool] = None
+
+    save_as_draft: Optional[bool] = FieldInfo(alias="saveAsDraft", default=None)

@@ -51,18 +51,67 @@ class TestConfig:
                     "greeting": "x",
                     "job_description": "x",
                     "knowledge_bases": ["x"],
+                    "language": "xx",
                     "llm": {"model": "x", "provider": "OPENAI"},
                     "modalities": ["voice"],
                     "prompt": "prompt",
                     "provider": "roark",
                     "set_up_metrics": True,
                     "set_up_tests": True,
+                    "settings": {
+                        "background_noise": "NONE",
+                        "background_noise_url": "https://example.com",
+                        "background_noise_volume": 0,
+                        "call_max_duration_seconds": 30,
+                        "call_silence_timeout_seconds": 5,
+                        "chat_inactivity_timeout_seconds": 60,
+                        "chat_max_duration_seconds": 30,
+                        "device_tool_source": "AGENT",
+                        "end_call_goodbye_message": "x",
+                        "end_detection_phrases": ["x"],
+                        "end_detection_reasons": ["x"],
+                        "first_message": "x",
+                        "first_message_audio_url": "https://example.com",
+                        "first_message_mode": "SPEAK_TEXT",
+                        "idle_max_count": 1,
+                        "idle_messages": ["x"],
+                        "idle_timeout_seconds": 1,
+                        "interruption_mode": "ALLOW",
+                        "knowledge_bases": ["x"],
+                        "language": "xx",
+                        "modalities": ["voice"],
+                        "sub_agents": [
+                            {
+                                "key": "x",
+                                "handoffs": [
+                                    {"description": "x", "to": "x", "history": "SHARED", "note": "x", "once": True}
+                                ],
+                                "is_initial": True,
+                                "model_configs": [
+                                    {
+                                        "llm": [{"model": "x", "provider": "OPENAI"}],
+                                        "stt": [{"model": "x", "provider": "DEEPGRAM"}],
+                                        "tts": [{"model": "x", "provider": "CARTESIA", "voice_id": "x"}],
+                                        "type": "CASCADE",
+                                    }
+                                ],
+                                "name": "x",
+                                "system_prompt": "systemPrompt",
+                                "tools": ["x"],
+                            }
+                        ],
+                        "vad_max_silence_secs": 0,
+                        "vad_start_secs": 0,
+                        "vad_stop_secs": 0,
+                    },
                     "stt": {"model": "x", "provider": "DEEPGRAM"},
+                    "tools": ["x"],
                     "tts": {"provider": "CARTESIA", "voice_id": "x", "model": "x"},
                     "voice": "x",
                 }
             ],
             prune=True,
+            save_as_draft=True,
         )
         assert_matches_type(ConfigApplyResponse, config, path=["response"])
 
@@ -121,18 +170,67 @@ class TestConfig:
                     "greeting": "x",
                     "job_description": "x",
                     "knowledge_bases": ["x"],
+                    "language": "xx",
                     "llm": {"model": "x", "provider": "OPENAI"},
                     "modalities": ["voice"],
                     "prompt": "prompt",
                     "provider": "roark",
                     "set_up_metrics": True,
                     "set_up_tests": True,
+                    "settings": {
+                        "background_noise": "NONE",
+                        "background_noise_url": "https://example.com",
+                        "background_noise_volume": 0,
+                        "call_max_duration_seconds": 30,
+                        "call_silence_timeout_seconds": 5,
+                        "chat_inactivity_timeout_seconds": 60,
+                        "chat_max_duration_seconds": 30,
+                        "device_tool_source": "AGENT",
+                        "end_call_goodbye_message": "x",
+                        "end_detection_phrases": ["x"],
+                        "end_detection_reasons": ["x"],
+                        "first_message": "x",
+                        "first_message_audio_url": "https://example.com",
+                        "first_message_mode": "SPEAK_TEXT",
+                        "idle_max_count": 1,
+                        "idle_messages": ["x"],
+                        "idle_timeout_seconds": 1,
+                        "interruption_mode": "ALLOW",
+                        "knowledge_bases": ["x"],
+                        "language": "xx",
+                        "modalities": ["voice"],
+                        "sub_agents": [
+                            {
+                                "key": "x",
+                                "handoffs": [
+                                    {"description": "x", "to": "x", "history": "SHARED", "note": "x", "once": True}
+                                ],
+                                "is_initial": True,
+                                "model_configs": [
+                                    {
+                                        "llm": [{"model": "x", "provider": "OPENAI"}],
+                                        "stt": [{"model": "x", "provider": "DEEPGRAM"}],
+                                        "tts": [{"model": "x", "provider": "CARTESIA", "voice_id": "x"}],
+                                        "type": "CASCADE",
+                                    }
+                                ],
+                                "name": "x",
+                                "system_prompt": "systemPrompt",
+                                "tools": ["x"],
+                            }
+                        ],
+                        "vad_max_silence_secs": 0,
+                        "vad_start_secs": 0,
+                        "vad_stop_secs": 0,
+                    },
                     "stt": {"model": "x", "provider": "DEEPGRAM"},
+                    "tools": ["x"],
                     "tts": {"provider": "CARTESIA", "voice_id": "x", "model": "x"},
                     "voice": "x",
                 }
             ],
             prune=True,
+            save_as_draft=True,
         )
         assert_matches_type(ConfigDiffResponse, config, path=["response"])
 
@@ -197,18 +295,67 @@ class TestAsyncConfig:
                     "greeting": "x",
                     "job_description": "x",
                     "knowledge_bases": ["x"],
+                    "language": "xx",
                     "llm": {"model": "x", "provider": "OPENAI"},
                     "modalities": ["voice"],
                     "prompt": "prompt",
                     "provider": "roark",
                     "set_up_metrics": True,
                     "set_up_tests": True,
+                    "settings": {
+                        "background_noise": "NONE",
+                        "background_noise_url": "https://example.com",
+                        "background_noise_volume": 0,
+                        "call_max_duration_seconds": 30,
+                        "call_silence_timeout_seconds": 5,
+                        "chat_inactivity_timeout_seconds": 60,
+                        "chat_max_duration_seconds": 30,
+                        "device_tool_source": "AGENT",
+                        "end_call_goodbye_message": "x",
+                        "end_detection_phrases": ["x"],
+                        "end_detection_reasons": ["x"],
+                        "first_message": "x",
+                        "first_message_audio_url": "https://example.com",
+                        "first_message_mode": "SPEAK_TEXT",
+                        "idle_max_count": 1,
+                        "idle_messages": ["x"],
+                        "idle_timeout_seconds": 1,
+                        "interruption_mode": "ALLOW",
+                        "knowledge_bases": ["x"],
+                        "language": "xx",
+                        "modalities": ["voice"],
+                        "sub_agents": [
+                            {
+                                "key": "x",
+                                "handoffs": [
+                                    {"description": "x", "to": "x", "history": "SHARED", "note": "x", "once": True}
+                                ],
+                                "is_initial": True,
+                                "model_configs": [
+                                    {
+                                        "llm": [{"model": "x", "provider": "OPENAI"}],
+                                        "stt": [{"model": "x", "provider": "DEEPGRAM"}],
+                                        "tts": [{"model": "x", "provider": "CARTESIA", "voice_id": "x"}],
+                                        "type": "CASCADE",
+                                    }
+                                ],
+                                "name": "x",
+                                "system_prompt": "systemPrompt",
+                                "tools": ["x"],
+                            }
+                        ],
+                        "vad_max_silence_secs": 0,
+                        "vad_start_secs": 0,
+                        "vad_stop_secs": 0,
+                    },
                     "stt": {"model": "x", "provider": "DEEPGRAM"},
+                    "tools": ["x"],
                     "tts": {"provider": "CARTESIA", "voice_id": "x", "model": "x"},
                     "voice": "x",
                 }
             ],
             prune=True,
+            save_as_draft=True,
         )
         assert_matches_type(ConfigApplyResponse, config, path=["response"])
 
@@ -267,18 +414,67 @@ class TestAsyncConfig:
                     "greeting": "x",
                     "job_description": "x",
                     "knowledge_bases": ["x"],
+                    "language": "xx",
                     "llm": {"model": "x", "provider": "OPENAI"},
                     "modalities": ["voice"],
                     "prompt": "prompt",
                     "provider": "roark",
                     "set_up_metrics": True,
                     "set_up_tests": True,
+                    "settings": {
+                        "background_noise": "NONE",
+                        "background_noise_url": "https://example.com",
+                        "background_noise_volume": 0,
+                        "call_max_duration_seconds": 30,
+                        "call_silence_timeout_seconds": 5,
+                        "chat_inactivity_timeout_seconds": 60,
+                        "chat_max_duration_seconds": 30,
+                        "device_tool_source": "AGENT",
+                        "end_call_goodbye_message": "x",
+                        "end_detection_phrases": ["x"],
+                        "end_detection_reasons": ["x"],
+                        "first_message": "x",
+                        "first_message_audio_url": "https://example.com",
+                        "first_message_mode": "SPEAK_TEXT",
+                        "idle_max_count": 1,
+                        "idle_messages": ["x"],
+                        "idle_timeout_seconds": 1,
+                        "interruption_mode": "ALLOW",
+                        "knowledge_bases": ["x"],
+                        "language": "xx",
+                        "modalities": ["voice"],
+                        "sub_agents": [
+                            {
+                                "key": "x",
+                                "handoffs": [
+                                    {"description": "x", "to": "x", "history": "SHARED", "note": "x", "once": True}
+                                ],
+                                "is_initial": True,
+                                "model_configs": [
+                                    {
+                                        "llm": [{"model": "x", "provider": "OPENAI"}],
+                                        "stt": [{"model": "x", "provider": "DEEPGRAM"}],
+                                        "tts": [{"model": "x", "provider": "CARTESIA", "voice_id": "x"}],
+                                        "type": "CASCADE",
+                                    }
+                                ],
+                                "name": "x",
+                                "system_prompt": "systemPrompt",
+                                "tools": ["x"],
+                            }
+                        ],
+                        "vad_max_silence_secs": 0,
+                        "vad_start_secs": 0,
+                        "vad_stop_secs": 0,
+                    },
                     "stt": {"model": "x", "provider": "DEEPGRAM"},
+                    "tools": ["x"],
                     "tts": {"provider": "CARTESIA", "voice_id": "x", "model": "x"},
                     "voice": "x",
                 }
             ],
             prune=True,
+            save_as_draft=True,
         )
         assert_matches_type(ConfigDiffResponse, config, path=["response"])
 

@@ -142,10 +142,13 @@ class AgentVersionResource(SyncAPIResource):
     ) -> AgentVersionRollbackResponse:
         """
         Publishes a new version, numbered after the latest, with this version's settings
-        and makes it live. History stays append-only. An open draft started before this
-        is kept but can no longer be published (409 `agent_draft_base_changed`); discard
-        it or start a new one. Pass `expectedLiveVersionId` to be refused (409
-        `agent_live_version_changed`) if another version went live since you read it.
+        and makes it live. History stays append-only. An open draft moves onto the new
+        version with its own changes. When both changed the same setting it is kept as
+        it was and cannot be published (409 `agent_draft_base_changed`) until it is
+        brought up to date in the Roark app. Over the API, discard it and send its
+        settings again with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`. Pass
+        `expectedLiveVersionId` to be refused (409 `agent_live_version_changed`) if
+        another version went live since you read it.
 
         Args:
           expected_live_version_id: The live version when you decided to roll back. When sent, the rollback is
@@ -298,10 +301,13 @@ class AsyncAgentVersionResource(AsyncAPIResource):
     ) -> AgentVersionRollbackResponse:
         """
         Publishes a new version, numbered after the latest, with this version's settings
-        and makes it live. History stays append-only. An open draft started before this
-        is kept but can no longer be published (409 `agent_draft_base_changed`); discard
-        it or start a new one. Pass `expectedLiveVersionId` to be refused (409
-        `agent_live_version_changed`) if another version went live since you read it.
+        and makes it live. History stays append-only. An open draft moves onto the new
+        version with its own changes. When both changed the same setting it is kept as
+        it was and cannot be published (409 `agent_draft_base_changed`) until it is
+        brought up to date in the Roark app. Over the API, discard it and send its
+        settings again with `PUT /v1/agent/{agentId}` and `saveAsDraft: true`. Pass
+        `expectedLiveVersionId` to be refused (409 `agent_live_version_changed`) if
+        another version went live since you read it.
 
         Args:
           expected_live_version_id: The live version when you decided to roll back. When sent, the rollback is

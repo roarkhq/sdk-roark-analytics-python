@@ -170,6 +170,8 @@ class TestAgent:
     def test_method_update_with_all_params(self, client: Roark) -> None:
         agent = client.agent.update(
             agent_id="agentId",
+            add_knowledge_bases=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            add_tools=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             autoimprove={
                 "autopilot": "FIX_AND_GO_LIVE",
                 "autopilot_go_live": "TEST_THEN_DEPLOY",
@@ -177,10 +179,95 @@ class TestAgent:
                 "locked": ["PROMPT"],
             },
             capabilities=["APPOINTMENT_BOOKING"],
+            custom_id="customId",
             description="description",
+            expected_live_version_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            greeting="x",
             industry="HEALTHCARE",
             industry_description="industryDescription",
+            knowledge_bases=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            language="xx",
+            llm={"model": "x", "provider": "OPENAI"},
+            modalities=["voice"],
             name="x",
+            prompt="prompt",
+            provider="roark",
+            remove_knowledge_bases=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            remove_tools=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            save_as_draft=True,
+            settings={
+                "background_noise": "NONE",
+                "background_noise_url": "https://example.com",
+                "background_noise_volume": 0,
+                "call_max_duration_seconds": 30,
+                "call_silence_timeout_seconds": 5,
+                "chat_inactivity_timeout_seconds": 60,
+                "chat_max_duration_seconds": 30,
+                "device_tool_source": "AGENT",
+                "end_call_goodbye_message": "x",
+                "end_detection_phrases": ["x"],
+                "end_detection_reasons": ["x"],
+                "first_message": "x",
+                "first_message_audio_url": "https://example.com",
+                "first_message_mode": "SPEAK_TEXT",
+                "idle_max_count": 1,
+                "idle_messages": ["x"],
+                "idle_timeout_seconds": 1,
+                "interruption_mode": "ALLOW",
+                "knowledge_bases": [
+                    {
+                        "knowledge_base_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                        "pinned_content_hash": "pinnedContentHash",
+                    }
+                ],
+                "language": "xx",
+                "modalities": ["voice"],
+                "sub_agents": [
+                    {
+                        "handoffs": [
+                            {"description": "x", "history": "SHARED", "note": "x", "once": True, "to": "main"}
+                        ],
+                        "is_initial": True,
+                        "key": "main",
+                        "model_configs": [
+                            {
+                                "llm": [{"model": "x", "provider": "OPENAI", "max_tokens": 1, "temperature": 0}],
+                                "stt": [
+                                    {
+                                        "model": "x",
+                                        "provider": "DEEPGRAM",
+                                        "endpointing_ms": 10,
+                                        "keyterms": ["x"],
+                                        "smart_format": True,
+                                        "turn_detection": "pipeline",
+                                    }
+                                ],
+                                "tts": [
+                                    {
+                                        "model": "x",
+                                        "provider": "CARTESIA",
+                                        "voice_id": "x",
+                                        "similarity_boost": 0,
+                                        "speed": 0.5,
+                                        "stability": 0,
+                                    }
+                                ],
+                                "type": "CASCADE",
+                            }
+                        ],
+                        "name": "x",
+                        "system_prompt": "x",
+                        "tools": [{"pinned_version": 1, "tool_definition_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"}],
+                    }
+                ],
+                "vad_max_silence_secs": 0,
+                "vad_start_secs": 0,
+                "vad_stop_secs": 0,
+            },
+            stt={"model": "x", "provider": "DEEPGRAM"},
+            summary="x",
+            tools=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            tts={"provider": "CARTESIA", "voice_id": "x", "model": "x"},
             website_url="https://example.com",
         )
         assert_matches_type(AgentUpdateResponse, agent, path=["response"])
@@ -504,6 +591,8 @@ class TestAsyncAgent:
     async def test_method_update_with_all_params(self, async_client: AsyncRoark) -> None:
         agent = await async_client.agent.update(
             agent_id="agentId",
+            add_knowledge_bases=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            add_tools=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             autoimprove={
                 "autopilot": "FIX_AND_GO_LIVE",
                 "autopilot_go_live": "TEST_THEN_DEPLOY",
@@ -511,10 +600,95 @@ class TestAsyncAgent:
                 "locked": ["PROMPT"],
             },
             capabilities=["APPOINTMENT_BOOKING"],
+            custom_id="customId",
             description="description",
+            expected_live_version_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+            greeting="x",
             industry="HEALTHCARE",
             industry_description="industryDescription",
+            knowledge_bases=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            language="xx",
+            llm={"model": "x", "provider": "OPENAI"},
+            modalities=["voice"],
             name="x",
+            prompt="prompt",
+            provider="roark",
+            remove_knowledge_bases=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            remove_tools=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            save_as_draft=True,
+            settings={
+                "background_noise": "NONE",
+                "background_noise_url": "https://example.com",
+                "background_noise_volume": 0,
+                "call_max_duration_seconds": 30,
+                "call_silence_timeout_seconds": 5,
+                "chat_inactivity_timeout_seconds": 60,
+                "chat_max_duration_seconds": 30,
+                "device_tool_source": "AGENT",
+                "end_call_goodbye_message": "x",
+                "end_detection_phrases": ["x"],
+                "end_detection_reasons": ["x"],
+                "first_message": "x",
+                "first_message_audio_url": "https://example.com",
+                "first_message_mode": "SPEAK_TEXT",
+                "idle_max_count": 1,
+                "idle_messages": ["x"],
+                "idle_timeout_seconds": 1,
+                "interruption_mode": "ALLOW",
+                "knowledge_bases": [
+                    {
+                        "knowledge_base_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                        "pinned_content_hash": "pinnedContentHash",
+                    }
+                ],
+                "language": "xx",
+                "modalities": ["voice"],
+                "sub_agents": [
+                    {
+                        "handoffs": [
+                            {"description": "x", "history": "SHARED", "note": "x", "once": True, "to": "main"}
+                        ],
+                        "is_initial": True,
+                        "key": "main",
+                        "model_configs": [
+                            {
+                                "llm": [{"model": "x", "provider": "OPENAI", "max_tokens": 1, "temperature": 0}],
+                                "stt": [
+                                    {
+                                        "model": "x",
+                                        "provider": "DEEPGRAM",
+                                        "endpointing_ms": 10,
+                                        "keyterms": ["x"],
+                                        "smart_format": True,
+                                        "turn_detection": "pipeline",
+                                    }
+                                ],
+                                "tts": [
+                                    {
+                                        "model": "x",
+                                        "provider": "CARTESIA",
+                                        "voice_id": "x",
+                                        "similarity_boost": 0,
+                                        "speed": 0.5,
+                                        "stability": 0,
+                                    }
+                                ],
+                                "type": "CASCADE",
+                            }
+                        ],
+                        "name": "x",
+                        "system_prompt": "x",
+                        "tools": [{"pinned_version": 1, "tool_definition_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"}],
+                    }
+                ],
+                "vad_max_silence_secs": 0,
+                "vad_start_secs": 0,
+                "vad_stop_secs": 0,
+            },
+            stt={"model": "x", "provider": "DEEPGRAM"},
+            summary="x",
+            tools=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
+            tts={"provider": "CARTESIA", "voice_id": "x", "model": "x"},
             website_url="https://example.com",
         )
         assert_matches_type(AgentUpdateResponse, agent, path=["response"])
