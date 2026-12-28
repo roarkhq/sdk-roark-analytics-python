@@ -94,6 +94,7 @@ class TestCall:
                     "agent": {"custom_id": "customId", "roark_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
                     "description": "description",
                     "end_offset_ms": 0,
+                    "is_error": True,
                 }
             ],
             transcript=[
@@ -247,6 +248,7 @@ class TestCall:
                     "agent": {"custom_id": "customId", "roark_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
                     "description": "description",
                     "end_offset_ms": 0,
+                    "is_error": True,
                 }
             ],
             metrics=[{"id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"}],
@@ -653,6 +655,7 @@ class TestAsyncCall:
                     "agent": {"custom_id": "customId", "roark_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
                     "description": "description",
                     "end_offset_ms": 0,
+                    "is_error": True,
                 }
             ],
             transcript=[
@@ -806,6 +809,7 @@ class TestAsyncCall:
                     "agent": {"custom_id": "customId", "roark_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
                     "description": "description",
                     "end_offset_ms": 0,
+                    "is_error": True,
                 }
             ],
             metrics=[{"id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"}],
