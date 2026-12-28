@@ -1,5 +1,21 @@
 # Changelog
 
+## [11.0.0](https://github.com/roarkhq/sdk-roark-analytics-python/compare/v10.6.0...v11.0.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** agent.build is removed; use agent.create with provider "roark". Some response type names changed; import them from roark_analytics.types under their new names.
+
+### Features
+
+* **api:** api update ([#752](https://github.com/roarkhq/sdk-roark-analytics-python/issues/752)) ([b12e499](https://github.com/roarkhq/sdk-roark-analytics-python/commit/b12e499375b035483f041d1e44ac8be679d45255))
+
+
+### Chores
+
+* fold next into main ([3409e09](https://github.com/roarkhq/sdk-roark-analytics-python/commit/3409e099813784f19119f53d2ec878fd420524ac))
+
 ## [10.6.0](https://github.com/roarkhq/sdk-roark-analytics-python/compare/v10.5.0...v10.6.0) (2026-12-02)
 
 
