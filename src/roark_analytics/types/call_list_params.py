@@ -47,6 +47,9 @@ class CallListParams(TypedDict, total=False):
     false is the same as leaving it out.
     """
 
+    interface_type: Annotated[str, PropertyInfo(alias="interfaceType")]
+    """Calls that came through any of these: PHONE, WEB or DEVICE, comma-separated"""
+
     limit: int
     """Maximum number of calls to return (default: 20, max: 100)"""
 

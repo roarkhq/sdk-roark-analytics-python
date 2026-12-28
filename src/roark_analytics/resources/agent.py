@@ -7,8 +7,8 @@ from typing_extensions import Literal
 
 import httpx
 
-from ..types import agent_list_params, agent_build_params, agent_create_params, agent_update_params
-from .._types import Body, Omit, Query, Headers, NotGiven, omit, not_given
+from ..types import agent_list_params, agent_create_params, agent_update_params
+from .._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
 from .._utils import maybe_transform, async_maybe_transform
 from .._compat import cached_property
 from .._resource import SyncAPIResource, AsyncAPIResource
@@ -20,10 +20,11 @@ from .._response import (
 )
 from .._base_client import make_request_options
 from ..types.agent_list_response import AgentListResponse
-from ..types.agent_build_response import AgentBuildResponse
 from ..types.agent_create_response import AgentCreateResponse
+from ..types.agent_delete_response import AgentDeleteResponse
 from ..types.agent_update_response import AgentUpdateResponse
 from ..types.agent_get_by_id_response import AgentGetByIDResponse
+from ..types.agent_list_options_response import AgentListOptionsResponse
 
 __all__ = ["AgentResource", "AsyncAgentResource"]
 
@@ -73,6 +74,7 @@ class AgentResource(SyncAPIResource):
         custom_id: Optional[str] | Omit = omit,
         description: Optional[str] | Omit = omit,
         endpoint: Optional[agent_create_params.Endpoint] | Omit = omit,
+        greeting: Optional[str] | Omit = omit,
         industry: Optional[
             Literal[
                 "HEALTHCARE",
@@ -96,7 +98,21 @@ class AgentResource(SyncAPIResource):
         ]
         | Omit = omit,
         industry_description: Optional[str] | Omit = omit,
+        job_description: Optional[str] | Omit = omit,
+        knowledge_bases: Optional[SequenceNotStr[str]] | Omit = omit,
+        language: Optional[str] | Omit = omit,
+        llm: Optional[agent_create_params.Llm] | Omit = omit,
+        modalities: Optional[List[Literal["voice", "chat", "call"]]] | Omit = omit,
         prompt: Optional[str] | Omit = omit,
+        provider: Literal["roark", "custom"] | Omit = omit,
+        set_up_metrics: bool | Omit = omit,
+        set_up_tests: bool | Omit = omit,
+        settings: Optional[agent_create_params.Setting] | Omit = omit,
+        stt: Optional[agent_create_params.Stt] | Omit = omit,
+        template: Optional[Literal["HOME_ASSISTANT"]] | Omit = omit,
+        tools: Optional[SequenceNotStr[str]] | Omit = omit,
+        tts: Optional[agent_create_params.Tt] | Omit = omit,
+        voice: Optional[str] | Omit = omit,
         website_url: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -105,8 +121,18 @@ class AgentResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentCreateResponse:
-        """
-        Creates a new agent for the authenticated project.
+        """Creates a new agent for the authenticated project.
+
+        With `provider: roark`, Roark
+        runs the agent: send its `prompt`, a `template`, or a `jobDescription` for Roark
+        to write a prompt from, and its first version is live when the request returns.
+        It takes voice and chat, or voice alone when it cannot chat, unless `modalities`
+        says otherwise. Nobody can reach it until you give it a phone number or start a
+        conversation with it. Left out, you run the agent and Roark tests and monitors
+        it. Roark sets up its tests only when `setUpTests` is true, in the background
+        and with no calls to it: `setup.tests` in the response says which generation to
+        follow. Send an `Idempotency-Key` header, so a retry gets the agent the first
+        request created.
 
         Args:
           name: Name of the agent
@@ -117,16 +143,92 @@ class AgentResource(SyncAPIResource):
 
           description: Description of the agent
 
-          endpoint: The phone number Roark calls to test the agent.
+          endpoint: The phone number Roark calls to test the agent. Not for `provider: roark`: Roark
+              already reaches that agent.
 
-          industry: The industry the agent serves.
+          greeting: With `provider: roark` only. The line the agent opens a conversation with.
+
+          industry: The industry the agent serves. With `provider: roark` it also picks the models
+              recommended for whichever of `stt`, `llm` and `tts` you leave out.
 
           industry_description: The industry in your own words, when none of the listed ones fits. Use it with
               industry OTHER.
 
-          prompt: The agent's system prompt.
+          job_description: With `provider: roark` only. What the agent should do, in plain sentences. When
+              you send no `prompt`, Roark writes the prompt and the greeting from it, which
+              can take up to a minute. It is also the agent's description unless you send one.
 
-          website_url: The business's website. Simulation setup reads it.
+          knowledge_bases: With `provider: roark` only. The ids of the project's knowledge bases the agent
+              answers from.
+
+          language: With `provider: roark` only. The language the agent speaks, as ISO 639-1, for
+              example en.
+
+          llm: With `provider: roark` only. The text model the agent thinks with. The one
+              recommended for the agent's industry when omitted. `GET /v1/agent/options` lists
+              them.
+
+          modalities: With `provider: roark` only. Whether the agent talks by voice, in chats, or
+              both: `voice`, `chat`. Left out, both, or voice alone when its `llm` cannot run
+              a chat (chats run on OPENAI and ANTHROPIC models) or its `template` starts with
+              voice.
+
+          prompt: The agent's system prompt. With `provider: roark` it is the prompt the agent
+              runs, word for word without the blank space around it, at most 100,000
+              characters. Otherwise Roark keeps it for reference.
+
+          provider: Who runs the agent. `roark`: Roark does, and its first version is live once it
+              is created. `custom`, or left out: you do, and Roark tests and monitors it. To
+              add agents from a voice platform you already use, connect that platform instead.
+
+          set_up_metrics: With `provider: roark` only. Turn on Roark's starter metrics for the agent's
+              live calls. Off by default, and billed for each call they run on. It creates a
+              metric policy you can change or delete, for this agent, or for every agent when
+              this is the project's first. A project gets one: when it already had it, nothing
+              is added. It needs the 'metric:create' permission and is refused with 403
+              without it.
+
+          set_up_tests: Set up the agent's tests once it is created. Off by default. With `provider:
+              roark` the tests run by voice, so an agent that takes only chats is refused with
+              400. Roark reads the agent's prompt, description and website and writes flows,
+              checks and a run plan, usually within a few minutes. It places no calls to the
+              agent, so nothing is billed per minute. To have Roark call the agent to explore
+              it afterwards, request a resource generation (POST
+              /v1/simulation/generations/resources) with explore enabled. It needs the
+              'simulation:create' and 'metric:create' permissions. For a key without them, a
+              connected agent is created without its tests and `provider: roark` is refused
+              with 403.
+
+          settings: With `provider: roark` only. Every other setting of the agent's first version,
+              such as sub-agents, handoffs, fallback models, turn taking and limits. A setting
+              sent both here and in its own field above is refused. When `subAgents` is sent
+              it must include `main`, and whatever `main` leaves empty comes from the fields
+              above.
+
+          stt: With `provider: roark` only. The transcriber the agent hears with. The one
+              recommended for the agent's industry when omitted. `GET /v1/agent/options` lists
+              them.
+
+          template: With `provider: roark` only. Build from a template. HOME_ASSISTANT: a voice
+              assistant for a device at home, such as a Raspberry Pi with a wake word. The
+              agent runs a fixed starter prompt, or the `prompt` you send, with no opening
+              line unless you send a `greeting`. It gets industry OTHER and the device tools
+              get_time and get_weather as its own tools. It takes voice alone unless you send
+              `modalities`, because device tools do not run in chats. It replaces `industry`
+              and `industryDescription`, and its prompt is not written from `jobDescription`
+              or `websiteUrl`.
+
+          tools: With `provider: roark` only. The ids of the project's tools the agent can call.
+
+          tts: With `provider: roark` only. The voice the agent speaks with. When omitted along
+              with `voice`, a voice on the model recommended for the agent's industry. `GET
+              /v1/agent/options` lists the voices.
+
+          voice: With `provider: roark` only. The display name of the voice. A prompt Roark
+              writes matches its delivery to it. Choose the voice itself with `tts`.
+
+          website_url: The business's website. Simulation setup reads it, and so does Roark when it
+              writes the agent's prompt.
 
           extra_headers: Send extra headers
 
@@ -145,9 +247,24 @@ class AgentResource(SyncAPIResource):
                     "custom_id": custom_id,
                     "description": description,
                     "endpoint": endpoint,
+                    "greeting": greeting,
                     "industry": industry,
                     "industry_description": industry_description,
+                    "job_description": job_description,
+                    "knowledge_bases": knowledge_bases,
+                    "language": language,
+                    "llm": llm,
+                    "modalities": modalities,
                     "prompt": prompt,
+                    "provider": provider,
+                    "set_up_metrics": set_up_metrics,
+                    "set_up_tests": set_up_tests,
+                    "settings": settings,
+                    "stt": stt,
+                    "template": template,
+                    "tools": tools,
+                    "tts": tts,
+                    "voice": voice,
                     "website_url": website_url,
                 },
                 agent_create_params.AgentCreateParams,
@@ -162,6 +279,7 @@ class AgentResource(SyncAPIResource):
         self,
         agent_id: str,
         *,
+        autoimprove: agent_update_params.Autoimprove | Omit = omit,
         capabilities: Optional[
             List[
                 Literal[
@@ -213,10 +331,15 @@ class AgentResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentUpdateResponse:
-        """
-        Updates an existing agent by its ID.
+        """Updates an existing agent by its ID.
+
+        Fields left out keep their values,
+        `autoimprove` included.
 
         Args:
+          autoimprove: What Roarky may change on the agent, and how far it takes a fix by itself. A
+              field left out stays as it is.
+
           capabilities: What the agent handles. Simulation setup tests each one.
 
           description: Description of the agent
@@ -244,6 +367,7 @@ class AgentResource(SyncAPIResource):
             f"/v1/agent/{agent_id}",
             body=maybe_transform(
                 {
+                    "autoimprove": autoimprove,
                     "capabilities": capabilities,
                     "description": description,
                     "industry": industry,
@@ -264,6 +388,21 @@ class AgentResource(SyncAPIResource):
         *,
         after: str | Omit = omit,
         limit: int | Omit = omit,
+        provider: Literal[
+            "roark",
+            "custom",
+            "vapi",
+            "retell",
+            "elevenlabs",
+            "livekit",
+            "livekit-self-hosted",
+            "bland",
+            "kore",
+            "google-ces",
+            "pipecat-cloud",
+            "pipecat-self-hosted",
+        ]
+        | Omit = omit,
         search_text: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -295,6 +434,7 @@ class AgentResource(SyncAPIResource):
                     {
                         "after": after,
                         "limit": limit,
+                        "provider": provider,
                         "search_text": search_text,
                     },
                     agent_list_params.AgentListParams,
@@ -303,96 +443,29 @@ class AgentResource(SyncAPIResource):
             cast_to=AgentListResponse,
         )
 
-    def build(
+    def delete(
         self,
+        agent_id: str,
         *,
-        job_description: str,
-        name: str,
-        capabilities: Optional[
-            List[
-                Literal[
-                    "APPOINTMENT_BOOKING",
-                    "FAQ",
-                    "IDENTITY_VERIFICATION",
-                    "ACCOUNT_MANAGEMENT",
-                    "BILLING_AND_PAYMENTS",
-                    "ORDER_MANAGEMENT",
-                    "TROUBLESHOOTING",
-                    "CALL_ROUTING",
-                    "LEAD_QUALIFICATION",
-                    "COLLECTIONS",
-                    "OUTBOUND_CALLING",
-                ]
-            ]
-        ]
-        | Omit = omit,
-        industry: Optional[
-            Literal[
-                "HEALTHCARE",
-                "FINANCIAL_SERVICES",
-                "INSURANCE",
-                "DEBT_COLLECTION",
-                "RETAIL",
-                "TRAVEL_AND_HOSPITALITY",
-                "TELECOMMUNICATIONS",
-                "TECHNOLOGY",
-                "PUBLIC_SECTOR",
-                "UTILITIES",
-                "LOGISTICS",
-                "AUTOMOTIVE",
-                "HOME_SERVICES",
-                "RESTAURANTS",
-                "EDUCATION",
-                "RECRUITING_AND_STAFFING",
-                "OTHER",
-            ]
-        ]
-        | Omit = omit,
-        industry_description: Optional[str] | Omit = omit,
-        llm: Optional[agent_build_params.Llm] | Omit = omit,
-        stt: Optional[agent_build_params.Stt] | Omit = omit,
-        tts: Optional[agent_build_params.Tt] | Omit = omit,
-        voice: Optional[str] | Omit = omit,
-        website_url: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AgentBuildResponse:
-        """Creates a new Roark-hosted agent from a one-line job description.
+    ) -> AgentDeleteResponse:
+        """Soft-deletes an agent by its ID.
 
-        Roark authors
-        the system prompt and hosts the config, so the agent is live and self-improvable
-        from creation.
+        The agent is hidden from all reads and stops
+        being attributed to new calls, but its record and history are retained. Fails
+        with 409 if the agent is still used by saved simulation run plans; the error
+        names each one with its id. Remove the agent from those plans or delete them
+        first (GET /v1/simulation/plan?agentId=... lists them). Runs started without
+        `saveAsPlan` never block deletion. Note: if the agent syncs from a provider
+        integration, also exclude it in the integration settings (or delete the
+        integration) so its calls stop reaching Roark.
 
         Args:
-          job_description: One-line description of what the agent should do. Roark authors the system
-              prompt from this.
-
-          name: Name of the agent
-
-          capabilities: What the agent handles. Recorded on the agent, so its simulation setup tests
-              each.
-
-          industry: The industry the agent serves. Recorded on the agent, so its simulation setup
-              starts from that industry.
-
-          industry_description: The industry in your own words, when none of the listed ones fits. Use it with
-              industry OTHER.
-
-          llm: Optional text model the hosted agent thinks with. Roark's default when omitted
-
-          stt: Optional transcriber the hosted agent hears with. Roark's default when omitted
-
-          tts: Optional provider voice the hosted agent speaks with
-
-          voice: Optional display name of the agent's voice. The authored prompt matches its
-              delivery to it.
-
-          website_url: The business's website. The agent's prompt is written from the facts it states.
-
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -401,27 +474,14 @@ class AgentResource(SyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        return self._post(
-            "/v1/agent/build",
-            body=maybe_transform(
-                {
-                    "job_description": job_description,
-                    "name": name,
-                    "capabilities": capabilities,
-                    "industry": industry,
-                    "industry_description": industry_description,
-                    "llm": llm,
-                    "stt": stt,
-                    "tts": tts,
-                    "voice": voice,
-                    "website_url": website_url,
-                },
-                agent_build_params.AgentBuildParams,
-            ),
+        if not agent_id:
+            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
+        return self._delete(
+            f"/v1/agent/{agent_id}",
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=AgentBuildResponse,
+            cast_to=AgentDeleteResponse,
         )
 
     def get_by_id(
@@ -455,6 +515,38 @@ class AgentResource(SyncAPIResource):
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
             cast_to=AgentGetByIDResponse,
+        )
+
+    def list_options(
+        self,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AgentListOptionsResponse:
+        """
+        Returns the models, transcribers and voices an agent Roark runs can use in this
+        project: what you can send as `llm`, `stt` and `tts` when you create an agent
+        with `provider: roark`.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        return self._get(
+            "/v1/agent/options",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=AgentListOptionsResponse,
         )
 
 
@@ -503,6 +595,7 @@ class AsyncAgentResource(AsyncAPIResource):
         custom_id: Optional[str] | Omit = omit,
         description: Optional[str] | Omit = omit,
         endpoint: Optional[agent_create_params.Endpoint] | Omit = omit,
+        greeting: Optional[str] | Omit = omit,
         industry: Optional[
             Literal[
                 "HEALTHCARE",
@@ -526,7 +619,21 @@ class AsyncAgentResource(AsyncAPIResource):
         ]
         | Omit = omit,
         industry_description: Optional[str] | Omit = omit,
+        job_description: Optional[str] | Omit = omit,
+        knowledge_bases: Optional[SequenceNotStr[str]] | Omit = omit,
+        language: Optional[str] | Omit = omit,
+        llm: Optional[agent_create_params.Llm] | Omit = omit,
+        modalities: Optional[List[Literal["voice", "chat", "call"]]] | Omit = omit,
         prompt: Optional[str] | Omit = omit,
+        provider: Literal["roark", "custom"] | Omit = omit,
+        set_up_metrics: bool | Omit = omit,
+        set_up_tests: bool | Omit = omit,
+        settings: Optional[agent_create_params.Setting] | Omit = omit,
+        stt: Optional[agent_create_params.Stt] | Omit = omit,
+        template: Optional[Literal["HOME_ASSISTANT"]] | Omit = omit,
+        tools: Optional[SequenceNotStr[str]] | Omit = omit,
+        tts: Optional[agent_create_params.Tt] | Omit = omit,
+        voice: Optional[str] | Omit = omit,
         website_url: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -535,8 +642,18 @@ class AsyncAgentResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentCreateResponse:
-        """
-        Creates a new agent for the authenticated project.
+        """Creates a new agent for the authenticated project.
+
+        With `provider: roark`, Roark
+        runs the agent: send its `prompt`, a `template`, or a `jobDescription` for Roark
+        to write a prompt from, and its first version is live when the request returns.
+        It takes voice and chat, or voice alone when it cannot chat, unless `modalities`
+        says otherwise. Nobody can reach it until you give it a phone number or start a
+        conversation with it. Left out, you run the agent and Roark tests and monitors
+        it. Roark sets up its tests only when `setUpTests` is true, in the background
+        and with no calls to it: `setup.tests` in the response says which generation to
+        follow. Send an `Idempotency-Key` header, so a retry gets the agent the first
+        request created.
 
         Args:
           name: Name of the agent
@@ -547,16 +664,92 @@ class AsyncAgentResource(AsyncAPIResource):
 
           description: Description of the agent
 
-          endpoint: The phone number Roark calls to test the agent.
+          endpoint: The phone number Roark calls to test the agent. Not for `provider: roark`: Roark
+              already reaches that agent.
 
-          industry: The industry the agent serves.
+          greeting: With `provider: roark` only. The line the agent opens a conversation with.
+
+          industry: The industry the agent serves. With `provider: roark` it also picks the models
+              recommended for whichever of `stt`, `llm` and `tts` you leave out.
 
           industry_description: The industry in your own words, when none of the listed ones fits. Use it with
               industry OTHER.
 
-          prompt: The agent's system prompt.
+          job_description: With `provider: roark` only. What the agent should do, in plain sentences. When
+              you send no `prompt`, Roark writes the prompt and the greeting from it, which
+              can take up to a minute. It is also the agent's description unless you send one.
 
-          website_url: The business's website. Simulation setup reads it.
+          knowledge_bases: With `provider: roark` only. The ids of the project's knowledge bases the agent
+              answers from.
+
+          language: With `provider: roark` only. The language the agent speaks, as ISO 639-1, for
+              example en.
+
+          llm: With `provider: roark` only. The text model the agent thinks with. The one
+              recommended for the agent's industry when omitted. `GET /v1/agent/options` lists
+              them.
+
+          modalities: With `provider: roark` only. Whether the agent talks by voice, in chats, or
+              both: `voice`, `chat`. Left out, both, or voice alone when its `llm` cannot run
+              a chat (chats run on OPENAI and ANTHROPIC models) or its `template` starts with
+              voice.
+
+          prompt: The agent's system prompt. With `provider: roark` it is the prompt the agent
+              runs, word for word without the blank space around it, at most 100,000
+              characters. Otherwise Roark keeps it for reference.
+
+          provider: Who runs the agent. `roark`: Roark does, and its first version is live once it
+              is created. `custom`, or left out: you do, and Roark tests and monitors it. To
+              add agents from a voice platform you already use, connect that platform instead.
+
+          set_up_metrics: With `provider: roark` only. Turn on Roark's starter metrics for the agent's
+              live calls. Off by default, and billed for each call they run on. It creates a
+              metric policy you can change or delete, for this agent, or for every agent when
+              this is the project's first. A project gets one: when it already had it, nothing
+              is added. It needs the 'metric:create' permission and is refused with 403
+              without it.
+
+          set_up_tests: Set up the agent's tests once it is created. Off by default. With `provider:
+              roark` the tests run by voice, so an agent that takes only chats is refused with
+              400. Roark reads the agent's prompt, description and website and writes flows,
+              checks and a run plan, usually within a few minutes. It places no calls to the
+              agent, so nothing is billed per minute. To have Roark call the agent to explore
+              it afterwards, request a resource generation (POST
+              /v1/simulation/generations/resources) with explore enabled. It needs the
+              'simulation:create' and 'metric:create' permissions. For a key without them, a
+              connected agent is created without its tests and `provider: roark` is refused
+              with 403.
+
+          settings: With `provider: roark` only. Every other setting of the agent's first version,
+              such as sub-agents, handoffs, fallback models, turn taking and limits. A setting
+              sent both here and in its own field above is refused. When `subAgents` is sent
+              it must include `main`, and whatever `main` leaves empty comes from the fields
+              above.
+
+          stt: With `provider: roark` only. The transcriber the agent hears with. The one
+              recommended for the agent's industry when omitted. `GET /v1/agent/options` lists
+              them.
+
+          template: With `provider: roark` only. Build from a template. HOME_ASSISTANT: a voice
+              assistant for a device at home, such as a Raspberry Pi with a wake word. The
+              agent runs a fixed starter prompt, or the `prompt` you send, with no opening
+              line unless you send a `greeting`. It gets industry OTHER and the device tools
+              get_time and get_weather as its own tools. It takes voice alone unless you send
+              `modalities`, because device tools do not run in chats. It replaces `industry`
+              and `industryDescription`, and its prompt is not written from `jobDescription`
+              or `websiteUrl`.
+
+          tools: With `provider: roark` only. The ids of the project's tools the agent can call.
+
+          tts: With `provider: roark` only. The voice the agent speaks with. When omitted along
+              with `voice`, a voice on the model recommended for the agent's industry. `GET
+              /v1/agent/options` lists the voices.
+
+          voice: With `provider: roark` only. The display name of the voice. A prompt Roark
+              writes matches its delivery to it. Choose the voice itself with `tts`.
+
+          website_url: The business's website. Simulation setup reads it, and so does Roark when it
+              writes the agent's prompt.
 
           extra_headers: Send extra headers
 
@@ -575,9 +768,24 @@ class AsyncAgentResource(AsyncAPIResource):
                     "custom_id": custom_id,
                     "description": description,
                     "endpoint": endpoint,
+                    "greeting": greeting,
                     "industry": industry,
                     "industry_description": industry_description,
+                    "job_description": job_description,
+                    "knowledge_bases": knowledge_bases,
+                    "language": language,
+                    "llm": llm,
+                    "modalities": modalities,
                     "prompt": prompt,
+                    "provider": provider,
+                    "set_up_metrics": set_up_metrics,
+                    "set_up_tests": set_up_tests,
+                    "settings": settings,
+                    "stt": stt,
+                    "template": template,
+                    "tools": tools,
+                    "tts": tts,
+                    "voice": voice,
                     "website_url": website_url,
                 },
                 agent_create_params.AgentCreateParams,
@@ -592,6 +800,7 @@ class AsyncAgentResource(AsyncAPIResource):
         self,
         agent_id: str,
         *,
+        autoimprove: agent_update_params.Autoimprove | Omit = omit,
         capabilities: Optional[
             List[
                 Literal[
@@ -643,10 +852,15 @@ class AsyncAgentResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentUpdateResponse:
-        """
-        Updates an existing agent by its ID.
+        """Updates an existing agent by its ID.
+
+        Fields left out keep their values,
+        `autoimprove` included.
 
         Args:
+          autoimprove: What Roarky may change on the agent, and how far it takes a fix by itself. A
+              field left out stays as it is.
+
           capabilities: What the agent handles. Simulation setup tests each one.
 
           description: Description of the agent
@@ -674,6 +888,7 @@ class AsyncAgentResource(AsyncAPIResource):
             f"/v1/agent/{agent_id}",
             body=await async_maybe_transform(
                 {
+                    "autoimprove": autoimprove,
                     "capabilities": capabilities,
                     "description": description,
                     "industry": industry,
@@ -694,6 +909,21 @@ class AsyncAgentResource(AsyncAPIResource):
         *,
         after: str | Omit = omit,
         limit: int | Omit = omit,
+        provider: Literal[
+            "roark",
+            "custom",
+            "vapi",
+            "retell",
+            "elevenlabs",
+            "livekit",
+            "livekit-self-hosted",
+            "bland",
+            "kore",
+            "google-ces",
+            "pipecat-cloud",
+            "pipecat-self-hosted",
+        ]
+        | Omit = omit,
         search_text: str | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -725,6 +955,7 @@ class AsyncAgentResource(AsyncAPIResource):
                     {
                         "after": after,
                         "limit": limit,
+                        "provider": provider,
                         "search_text": search_text,
                     },
                     agent_list_params.AgentListParams,
@@ -733,96 +964,29 @@ class AsyncAgentResource(AsyncAPIResource):
             cast_to=AgentListResponse,
         )
 
-    async def build(
+    async def delete(
         self,
+        agent_id: str,
         *,
-        job_description: str,
-        name: str,
-        capabilities: Optional[
-            List[
-                Literal[
-                    "APPOINTMENT_BOOKING",
-                    "FAQ",
-                    "IDENTITY_VERIFICATION",
-                    "ACCOUNT_MANAGEMENT",
-                    "BILLING_AND_PAYMENTS",
-                    "ORDER_MANAGEMENT",
-                    "TROUBLESHOOTING",
-                    "CALL_ROUTING",
-                    "LEAD_QUALIFICATION",
-                    "COLLECTIONS",
-                    "OUTBOUND_CALLING",
-                ]
-            ]
-        ]
-        | Omit = omit,
-        industry: Optional[
-            Literal[
-                "HEALTHCARE",
-                "FINANCIAL_SERVICES",
-                "INSURANCE",
-                "DEBT_COLLECTION",
-                "RETAIL",
-                "TRAVEL_AND_HOSPITALITY",
-                "TELECOMMUNICATIONS",
-                "TECHNOLOGY",
-                "PUBLIC_SECTOR",
-                "UTILITIES",
-                "LOGISTICS",
-                "AUTOMOTIVE",
-                "HOME_SERVICES",
-                "RESTAURANTS",
-                "EDUCATION",
-                "RECRUITING_AND_STAFFING",
-                "OTHER",
-            ]
-        ]
-        | Omit = omit,
-        industry_description: Optional[str] | Omit = omit,
-        llm: Optional[agent_build_params.Llm] | Omit = omit,
-        stt: Optional[agent_build_params.Stt] | Omit = omit,
-        tts: Optional[agent_build_params.Tt] | Omit = omit,
-        voice: Optional[str] | Omit = omit,
-        website_url: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
         extra_query: Query | None = None,
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
-    ) -> AgentBuildResponse:
-        """Creates a new Roark-hosted agent from a one-line job description.
+    ) -> AgentDeleteResponse:
+        """Soft-deletes an agent by its ID.
 
-        Roark authors
-        the system prompt and hosts the config, so the agent is live and self-improvable
-        from creation.
+        The agent is hidden from all reads and stops
+        being attributed to new calls, but its record and history are retained. Fails
+        with 409 if the agent is still used by saved simulation run plans; the error
+        names each one with its id. Remove the agent from those plans or delete them
+        first (GET /v1/simulation/plan?agentId=... lists them). Runs started without
+        `saveAsPlan` never block deletion. Note: if the agent syncs from a provider
+        integration, also exclude it in the integration settings (or delete the
+        integration) so its calls stop reaching Roark.
 
         Args:
-          job_description: One-line description of what the agent should do. Roark authors the system
-              prompt from this.
-
-          name: Name of the agent
-
-          capabilities: What the agent handles. Recorded on the agent, so its simulation setup tests
-              each.
-
-          industry: The industry the agent serves. Recorded on the agent, so its simulation setup
-              starts from that industry.
-
-          industry_description: The industry in your own words, when none of the listed ones fits. Use it with
-              industry OTHER.
-
-          llm: Optional text model the hosted agent thinks with. Roark's default when omitted
-
-          stt: Optional transcriber the hosted agent hears with. Roark's default when omitted
-
-          tts: Optional provider voice the hosted agent speaks with
-
-          voice: Optional display name of the agent's voice. The authored prompt matches its
-              delivery to it.
-
-          website_url: The business's website. The agent's prompt is written from the facts it states.
-
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -831,27 +995,14 @@ class AsyncAgentResource(AsyncAPIResource):
 
           timeout: Override the client-level default timeout for this request, in seconds
         """
-        return await self._post(
-            "/v1/agent/build",
-            body=await async_maybe_transform(
-                {
-                    "job_description": job_description,
-                    "name": name,
-                    "capabilities": capabilities,
-                    "industry": industry,
-                    "industry_description": industry_description,
-                    "llm": llm,
-                    "stt": stt,
-                    "tts": tts,
-                    "voice": voice,
-                    "website_url": website_url,
-                },
-                agent_build_params.AgentBuildParams,
-            ),
+        if not agent_id:
+            raise ValueError(f"Expected a non-empty value for `agent_id` but received {agent_id!r}")
+        return await self._delete(
+            f"/v1/agent/{agent_id}",
             options=make_request_options(
                 extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
             ),
-            cast_to=AgentBuildResponse,
+            cast_to=AgentDeleteResponse,
         )
 
     async def get_by_id(
@@ -887,6 +1038,38 @@ class AsyncAgentResource(AsyncAPIResource):
             cast_to=AgentGetByIDResponse,
         )
 
+    async def list_options(
+        self,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AgentListOptionsResponse:
+        """
+        Returns the models, transcribers and voices an agent Roark runs can use in this
+        project: what you can send as `llm`, `stt` and `tts` when you create an agent
+        with `provider: roark`.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        return await self._get(
+            "/v1/agent/options",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=AgentListOptionsResponse,
+        )
+
 
 class AgentResourceWithRawResponse:
     def __init__(self, agent: AgentResource) -> None:
@@ -901,11 +1084,14 @@ class AgentResourceWithRawResponse:
         self.list = to_raw_response_wrapper(
             agent.list,
         )
-        self.build = to_raw_response_wrapper(
-            agent.build,
+        self.delete = to_raw_response_wrapper(
+            agent.delete,
         )
         self.get_by_id = to_raw_response_wrapper(
             agent.get_by_id,
+        )
+        self.list_options = to_raw_response_wrapper(
+            agent.list_options,
         )
 
 
@@ -922,11 +1108,14 @@ class AsyncAgentResourceWithRawResponse:
         self.list = async_to_raw_response_wrapper(
             agent.list,
         )
-        self.build = async_to_raw_response_wrapper(
-            agent.build,
+        self.delete = async_to_raw_response_wrapper(
+            agent.delete,
         )
         self.get_by_id = async_to_raw_response_wrapper(
             agent.get_by_id,
+        )
+        self.list_options = async_to_raw_response_wrapper(
+            agent.list_options,
         )
 
 
@@ -943,11 +1132,14 @@ class AgentResourceWithStreamingResponse:
         self.list = to_streamed_response_wrapper(
             agent.list,
         )
-        self.build = to_streamed_response_wrapper(
-            agent.build,
+        self.delete = to_streamed_response_wrapper(
+            agent.delete,
         )
         self.get_by_id = to_streamed_response_wrapper(
             agent.get_by_id,
+        )
+        self.list_options = to_streamed_response_wrapper(
+            agent.list_options,
         )
 
 
@@ -964,9 +1156,12 @@ class AsyncAgentResourceWithStreamingResponse:
         self.list = async_to_streamed_response_wrapper(
             agent.list,
         )
-        self.build = async_to_streamed_response_wrapper(
-            agent.build,
+        self.delete = async_to_streamed_response_wrapper(
+            agent.delete,
         )
         self.get_by_id = async_to_streamed_response_wrapper(
             agent.get_by_id,
+        )
+        self.list_options = async_to_streamed_response_wrapper(
+            agent.list_options,
         )

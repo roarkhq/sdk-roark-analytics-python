@@ -24,10 +24,12 @@ class Data(BaseModel):
 
     simulation_job_id: str = FieldInfo(alias="simulationJobId")
 
-    source: Literal["GENERATED", "FIXTURE"]
+    source: Literal["GENERATED", "FIXTURE", "MISSING_FIXTURE"]
     """
     GENERATED = the scenario-aware model answered; FIXTURE = a pinned deterministic
-    response you configured answered.
+    response you configured answered; MISSING_FIXTURE = the run plan answers tools
+    from fixtures only and none matched this call, so `result` is an error. Return
+    it to the agent like any other result.
     """
 
     tool_name: str = FieldInfo(alias="toolName")

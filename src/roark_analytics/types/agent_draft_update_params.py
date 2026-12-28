@@ -11,6 +11,7 @@ from .._utils import PropertyInfo
 __all__ = [
     "AgentDraftUpdateParams",
     "Setting",
+    "SettingKnowledgeBase",
     "SettingSubAgent",
     "SettingSubAgentHandoff",
     "SettingSubAgentModelConfigUnionMember0",
@@ -21,6 +22,17 @@ __all__ = [
     "SettingSubAgentModelConfigUnionMember1SpeechToSpeech",
     "SettingSubAgentTool",
 ]
+
+
+class SettingKnowledgeBase(TypedDict, total=False):
+    knowledge_base_id: Required[Annotated[str, PropertyInfo(alias="knowledgeBaseId")]]
+    """A knowledge base of the project."""
+
+    pinned_content_hash: Annotated[Optional[str], PropertyInfo(alias="pinnedContentHash")]
+    """
+    Omit to follow the latest copy until the next publish. Send back the
+    pinnedContentHash you read to keep that copy.
+    """
 
 
 class SettingSubAgentHandoff(TypedDict, total=False):
@@ -41,6 +53,7 @@ class SettingSubAgentModelConfigUnionMember0Llm(TypedDict, total=False):
     provider: Required[
         Literal[
             "OPENAI",
+            "AZURE",
             "ANTHROPIC",
             "GOOGLE",
             "XAI",
@@ -64,7 +77,9 @@ class SettingSubAgentModelConfigUnionMember0Stt(TypedDict, total=False):
     model: Required[str]
 
     provider: Required[
-        Literal["DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST"]
+        Literal[
+            "DEEPGRAM", "OPENAI_WHISPER", "SPEECHMATICS", "ASSEMBLYAI", "ELEVENLABS", "SONIOX", "SMALLEST", "AIRCAPS"
+        ]
     ]
 
     endpointing_ms: Annotated[Optional[int], PropertyInfo(alias="endpointingMs")]
@@ -108,6 +123,7 @@ class SettingSubAgentModelConfigUnionMember1SpeechToSpeech(TypedDict, total=Fals
     provider: Required[
         Literal[
             "OPENAI",
+            "AZURE",
             "ANTHROPIC",
             "GOOGLE",
             "XAI",
@@ -123,6 +139,10 @@ class SettingSubAgentModelConfigUnionMember1SpeechToSpeech(TypedDict, total=Fals
     ]
 
     backend_model: Annotated[Optional[str], PropertyInfo(alias="backendModel")]
+
+    backend_reasoning_effort: Annotated[
+        Optional[Literal["low", "medium", "high"]], PropertyInfo(alias="backendReasoningEffort")
+    ]
 
     max_output_tokens: Annotated[Optional[int], PropertyInfo(alias="maxOutputTokens")]
 
@@ -171,7 +191,12 @@ class Setting(TypedDict, total=False):
     The settings to change. Omitted settings stay as they are; null clears one to
     the runtime default. subAgents replaces every speaker, model configs included,
     and must include `main`; in a model config, omitted fields use the runtime
-    default.
+    default. A speaker's actions go in its `systemPrompt` as tokens:
+    `#{press_keys:1w2#}` presses keys on the keypad (`w` waits), `#{caller_keys:1}`
+    is the caller pressing keys, `#{end_call}` ends the call,
+    `#{tool:<toolDefinitionId>}` calls a bound tool, and `@{agent:<key>}` hands off.
+    A speaker's `tools` are custom, calendar and MCP tools only: binding the
+    built-in dtmf, end_call or handoff tool stops the draft from publishing.
     """
 
     background_noise: Annotated[
@@ -206,6 +231,8 @@ class Setting(TypedDict, total=False):
 
     chat_max_duration_seconds: Annotated[Optional[int], PropertyInfo(alias="chatMaxDurationSeconds")]
 
+    device_tool_source: Annotated[Optional[Literal["AGENT", "DEVICE"]], PropertyInfo(alias="deviceToolSource")]
+
     end_call_goodbye_message: Annotated[Optional[str], PropertyInfo(alias="endCallGoodbyeMessage")]
 
     end_detection_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="endDetectionPhrases")]
@@ -228,6 +255,9 @@ class Setting(TypedDict, total=False):
 
     interruption_mode: Annotated[Optional[Literal["ALLOW", "BLOCK"]], PropertyInfo(alias="interruptionMode")]
 
+    knowledge_bases: Annotated[Iterable[SettingKnowledgeBase], PropertyInfo(alias="knowledgeBases")]
+    """Replaces every knowledge base, at most 20."""
+
     language: Optional[str]
 
     modalities: List[Literal["voice", "chat", "call"]]
@@ -247,7 +277,12 @@ class AgentDraftUpdateParams(TypedDict, total=False):
     The settings to change. Omitted settings stay as they are; null clears one to
     the runtime default. subAgents replaces every speaker, model configs included,
     and must include `main`; in a model config, omitted fields use the runtime
-    default.
+    default. A speaker's actions go in its `systemPrompt` as tokens:
+    `#{press_keys:1w2#}` presses keys on the keypad (`w` waits), `#{caller_keys:1}`
+    is the caller pressing keys, `#{end_call}` ends the call,
+    `#{tool:<toolDefinitionId>}` calls a bound tool, and `@{agent:<key>}` hands off.
+    A speaker's `tools` are custom, calendar and MCP tools only: binding the
+    built-in dtmf, end_call or handoff tool stops the draft from publishing.
     """
 
     expected_revision: Annotated[int, PropertyInfo(alias="expectedRevision")]

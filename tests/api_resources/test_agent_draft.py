@@ -89,6 +89,7 @@ class TestAgentDraft:
                 "call_silence_timeout_seconds": 5,
                 "chat_inactivity_timeout_seconds": 60,
                 "chat_max_duration_seconds": 30,
+                "device_tool_source": "AGENT",
                 "end_call_goodbye_message": "x",
                 "end_detection_phrases": ["x"],
                 "end_detection_reasons": ["x"],
@@ -99,6 +100,12 @@ class TestAgentDraft:
                 "idle_messages": ["x"],
                 "idle_timeout_seconds": 1,
                 "interruption_mode": "ALLOW",
+                "knowledge_bases": [
+                    {
+                        "knowledge_base_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                        "pinned_content_hash": "pinnedContentHash",
+                    }
+                ],
                 "language": "xx",
                 "modalities": ["voice"],
                 "sub_agents": [
@@ -380,6 +387,7 @@ class TestAsyncAgentDraft:
                 "call_silence_timeout_seconds": 5,
                 "chat_inactivity_timeout_seconds": 60,
                 "chat_max_duration_seconds": 30,
+                "device_tool_source": "AGENT",
                 "end_call_goodbye_message": "x",
                 "end_detection_phrases": ["x"],
                 "end_detection_reasons": ["x"],
@@ -390,6 +398,12 @@ class TestAsyncAgentDraft:
                 "idle_messages": ["x"],
                 "idle_timeout_seconds": 1,
                 "interruption_mode": "ALLOW",
+                "knowledge_bases": [
+                    {
+                        "knowledge_base_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
+                        "pinned_content_hash": "pinnedContentHash",
+                    }
+                ],
                 "language": "xx",
                 "modalities": ["voice"],
                 "sub_agents": [

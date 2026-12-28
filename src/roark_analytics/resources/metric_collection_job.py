@@ -7,7 +7,11 @@ from typing_extensions import Literal
 
 import httpx
 
-from ..types import metric_collection_job_list_params, metric_collection_job_create_params
+from ..types import (
+    metric_collection_job_list_params,
+    metric_collection_job_create_params,
+    metric_collection_job_estimate_params,
+)
 from .._types import Body, Omit, Query, Headers, NotGiven, SequenceNotStr, omit, not_given
 from .._utils import maybe_transform, async_maybe_transform
 from .._compat import cached_property
@@ -22,6 +26,7 @@ from .._base_client import make_request_options
 from ..types.metric_collection_job_list_response import MetricCollectionJobListResponse
 from ..types.metric_collection_job_cancel_response import MetricCollectionJobCancelResponse
 from ..types.metric_collection_job_create_response import MetricCollectionJobCreateResponse
+from ..types.metric_collection_job_estimate_response import MetricCollectionJobEstimateResponse
 from ..types.metric_collection_job_get_by_id_response import MetricCollectionJobGetByIDResponse
 
 __all__ = ["MetricCollectionJobResource", "AsyncMetricCollectionJobResource"]
@@ -54,6 +59,7 @@ class MetricCollectionJobResource(SyncAPIResource):
         chat_ids: SequenceNotStr[str] | Omit = omit,
         metrics: Iterable[metric_collection_job_create_params.Metric] | Omit = omit,
         policy_id: str | Omit = omit,
+        source_values: Literal["STORED", "MEASURE"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -86,6 +92,13 @@ class MetricCollectionJobResource(SyncAPIResource):
               The policy's conditions are not applied: the listed conversations are scored as
               given. Use it to re-score past conversations after changing a policy's settings.
 
+          source_values: Where thresholds get the figures they compare. `MEASURE` (default) measures
+              their source metrics again in the job. `STORED` compares the figures already
+              stored for each conversation with the threshold's current limit and measures
+              nothing, so it costs nothing: use it after changing a limit. `STORED` takes
+              thresholds (and other metrics derived from another metric) only; a conversation
+              with no stored figure is skipped.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -102,6 +115,7 @@ class MetricCollectionJobResource(SyncAPIResource):
                     "chat_ids": chat_ids,
                     "metrics": metrics,
                     "policy_id": policy_id,
+                    "source_values": source_values,
                 },
                 metric_collection_job_create_params.MetricCollectionJobCreateParams,
             ),
@@ -200,6 +214,78 @@ class MetricCollectionJobResource(SyncAPIResource):
             cast_to=MetricCollectionJobCancelResponse,
         )
 
+    def estimate(
+        self,
+        *,
+        call_ids: SequenceNotStr[str] | Omit = omit,
+        chat_ids: SequenceNotStr[str] | Omit = omit,
+        metrics: Iterable[metric_collection_job_estimate_params.Metric] | Omit = omit,
+        policy_id: str | Omit = omit,
+        source_values: Literal["STORED", "MEASURE"] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricCollectionJobEstimateResponse:
+        """
+        Works out what POST /v1/metric/collection-jobs would grade and cost for the same
+        input, without creating a job or holding credit. The cost is the figure the job
+        would hold credit for. Comparing stored figures (`sourceValues: STORED`) on
+        thresholds costs nothing.
+
+        Args:
+          call_ids: Call IDs to collect metrics for. Mutually exclusive with chatIds. Max 500 per
+              request.
+
+          chat_ids: Chat IDs to collect metrics for. Mutually exclusive with callIds. Max 500 per
+              request.
+
+          metrics: Metric definitions to collect. Max 20 per request. Required unless policyId is
+              given; with policyId, defaults to every metric that policy collects, and each
+              one listed must be in it.
+
+          policy_id: Optional. A metric policy (collector) whose settings to score with: each metric
+              runs at the version that policy runs it at, with its per-collector setting (such
+              as the properties Property Verification checks), instead of the metric's
+              default. A metric the policy runs at its default runs at its default here too.
+              The policy's conditions are not applied: the listed conversations are scored as
+              given. Use it to re-score past conversations after changing a policy's settings.
+
+          source_values: Where thresholds get the figures they compare. `MEASURE` (default) measures
+              their source metrics again in the job. `STORED` compares the figures already
+              stored for each conversation with the threshold's current limit and measures
+              nothing, so it costs nothing: use it after changing a limit. `STORED` takes
+              thresholds (and other metrics derived from another metric) only; a conversation
+              with no stored figure is skipped.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        return self._post(
+            "/v1/metric/collection-jobs/estimate",
+            body=maybe_transform(
+                {
+                    "call_ids": call_ids,
+                    "chat_ids": chat_ids,
+                    "metrics": metrics,
+                    "policy_id": policy_id,
+                    "source_values": source_values,
+                },
+                metric_collection_job_estimate_params.MetricCollectionJobEstimateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricCollectionJobEstimateResponse,
+        )
+
     def get_by_id(
         self,
         job_id: str,
@@ -261,6 +347,7 @@ class AsyncMetricCollectionJobResource(AsyncAPIResource):
         chat_ids: SequenceNotStr[str] | Omit = omit,
         metrics: Iterable[metric_collection_job_create_params.Metric] | Omit = omit,
         policy_id: str | Omit = omit,
+        source_values: Literal["STORED", "MEASURE"] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -293,6 +380,13 @@ class AsyncMetricCollectionJobResource(AsyncAPIResource):
               The policy's conditions are not applied: the listed conversations are scored as
               given. Use it to re-score past conversations after changing a policy's settings.
 
+          source_values: Where thresholds get the figures they compare. `MEASURE` (default) measures
+              their source metrics again in the job. `STORED` compares the figures already
+              stored for each conversation with the threshold's current limit and measures
+              nothing, so it costs nothing: use it after changing a limit. `STORED` takes
+              thresholds (and other metrics derived from another metric) only; a conversation
+              with no stored figure is skipped.
+
           extra_headers: Send extra headers
 
           extra_query: Add additional query parameters to the request
@@ -309,6 +403,7 @@ class AsyncMetricCollectionJobResource(AsyncAPIResource):
                     "chat_ids": chat_ids,
                     "metrics": metrics,
                     "policy_id": policy_id,
+                    "source_values": source_values,
                 },
                 metric_collection_job_create_params.MetricCollectionJobCreateParams,
             ),
@@ -407,6 +502,78 @@ class AsyncMetricCollectionJobResource(AsyncAPIResource):
             cast_to=MetricCollectionJobCancelResponse,
         )
 
+    async def estimate(
+        self,
+        *,
+        call_ids: SequenceNotStr[str] | Omit = omit,
+        chat_ids: SequenceNotStr[str] | Omit = omit,
+        metrics: Iterable[metric_collection_job_estimate_params.Metric] | Omit = omit,
+        policy_id: str | Omit = omit,
+        source_values: Literal["STORED", "MEASURE"] | Omit = omit,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> MetricCollectionJobEstimateResponse:
+        """
+        Works out what POST /v1/metric/collection-jobs would grade and cost for the same
+        input, without creating a job or holding credit. The cost is the figure the job
+        would hold credit for. Comparing stored figures (`sourceValues: STORED`) on
+        thresholds costs nothing.
+
+        Args:
+          call_ids: Call IDs to collect metrics for. Mutually exclusive with chatIds. Max 500 per
+              request.
+
+          chat_ids: Chat IDs to collect metrics for. Mutually exclusive with callIds. Max 500 per
+              request.
+
+          metrics: Metric definitions to collect. Max 20 per request. Required unless policyId is
+              given; with policyId, defaults to every metric that policy collects, and each
+              one listed must be in it.
+
+          policy_id: Optional. A metric policy (collector) whose settings to score with: each metric
+              runs at the version that policy runs it at, with its per-collector setting (such
+              as the properties Property Verification checks), instead of the metric's
+              default. A metric the policy runs at its default runs at its default here too.
+              The policy's conditions are not applied: the listed conversations are scored as
+              given. Use it to re-score past conversations after changing a policy's settings.
+
+          source_values: Where thresholds get the figures they compare. `MEASURE` (default) measures
+              their source metrics again in the job. `STORED` compares the figures already
+              stored for each conversation with the threshold's current limit and measures
+              nothing, so it costs nothing: use it after changing a limit. `STORED` takes
+              thresholds (and other metrics derived from another metric) only; a conversation
+              with no stored figure is skipped.
+
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        return await self._post(
+            "/v1/metric/collection-jobs/estimate",
+            body=await async_maybe_transform(
+                {
+                    "call_ids": call_ids,
+                    "chat_ids": chat_ids,
+                    "metrics": metrics,
+                    "policy_id": policy_id,
+                    "source_values": source_values,
+                },
+                metric_collection_job_estimate_params.MetricCollectionJobEstimateParams,
+            ),
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=MetricCollectionJobEstimateResponse,
+        )
+
     async def get_by_id(
         self,
         job_id: str,
@@ -454,6 +621,9 @@ class MetricCollectionJobResourceWithRawResponse:
         self.cancel = to_raw_response_wrapper(
             metric_collection_job.cancel,
         )
+        self.estimate = to_raw_response_wrapper(
+            metric_collection_job.estimate,
+        )
         self.get_by_id = to_raw_response_wrapper(
             metric_collection_job.get_by_id,
         )
@@ -471,6 +641,9 @@ class AsyncMetricCollectionJobResourceWithRawResponse:
         )
         self.cancel = async_to_raw_response_wrapper(
             metric_collection_job.cancel,
+        )
+        self.estimate = async_to_raw_response_wrapper(
+            metric_collection_job.estimate,
         )
         self.get_by_id = async_to_raw_response_wrapper(
             metric_collection_job.get_by_id,
@@ -490,6 +663,9 @@ class MetricCollectionJobResourceWithStreamingResponse:
         self.cancel = to_streamed_response_wrapper(
             metric_collection_job.cancel,
         )
+        self.estimate = to_streamed_response_wrapper(
+            metric_collection_job.estimate,
+        )
         self.get_by_id = to_streamed_response_wrapper(
             metric_collection_job.get_by_id,
         )
@@ -507,6 +683,9 @@ class AsyncMetricCollectionJobResourceWithStreamingResponse:
         )
         self.cancel = async_to_streamed_response_wrapper(
             metric_collection_job.cancel,
+        )
+        self.estimate = async_to_streamed_response_wrapper(
+            metric_collection_job.estimate,
         )
         self.get_by_id = async_to_streamed_response_wrapper(
             metric_collection_job.get_by_id,

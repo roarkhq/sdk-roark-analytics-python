@@ -23,10 +23,11 @@ class Data(BaseModel):
 
     session_id: Optional[str] = FieldInfo(alias="sessionId")
 
-    source: Literal["GENERATED", "FIXTURE"]
+    source: Literal["GENERATED", "FIXTURE", "MISSING_FIXTURE"]
     """
     GENERATED = the scenario-aware model answered; FIXTURE = a pinned deterministic
-    response.
+    response; MISSING_FIXTURE = a fixtures-only run had no fixture for the call and
+    the tool got an error.
     """
 
     tool_name: str = FieldInfo(alias="toolName")

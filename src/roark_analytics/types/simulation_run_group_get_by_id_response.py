@@ -10,9 +10,14 @@ from .._models import BaseModel
 __all__ = [
     "SimulationRunGroupGetByIDResponse",
     "Data",
+    "DataHistory",
+    "DataHistoryAggregate",
     "DataLatestReport",
     "DataLatestReportDocument",
-    "DataLatestReportDocumentAggregate",
+    "DataLatestReportDocumentAcknowledged",
+    "DataLatestReportDocumentAutoOptimization",
+    "DataLatestReportDocumentAutoOptimizationNotReproduced",
+    "DataLatestReportDocumentAutoOptimizationRound",
     "DataLatestReportDocumentExecutiveSummary",
     "DataLatestReportDocumentHeadline",
     "DataLatestReportDocumentHeadlineStatTile",
@@ -20,15 +25,18 @@ __all__ = [
     "DataLatestReportDocumentIssueCall",
     "DataLatestReportDocumentIssueEvidence",
     "DataLatestReportDocumentIssueSourceTheme",
+    "DataLatestReportDocumentQuestion",
+    "DataLatestReportDocumentQuestionSourceQuestion",
     "DataLatestReportDocumentRecommendation",
     "DataLatestReportDocumentRun",
     "DataLatestReportDocumentScorecard",
     "DataLatestReportDocumentWentWell",
     "DataRun",
+    "DataRunAggregate",
 ]
 
 
-class DataLatestReportDocumentAggregate(BaseModel):
+class DataHistoryAggregate(BaseModel):
     average_label: Optional[str] = FieldInfo(alias="averageLabel")
 
     evaluated_count: int = FieldInfo(alias="evaluatedCount")
@@ -41,7 +49,22 @@ class DataLatestReportDocumentAggregate(BaseModel):
 
     is_core: Optional[Literal[True]] = FieldInfo(alias="isCore", default=None)
 
+    metric_definition_id: Optional[str] = FieldInfo(alias="metricDefinitionId", default=None)
+
     non_zero_count: Optional[int] = FieldInfo(alias="nonZeroCount", default=None)
+
+    participant_role: Optional[Literal["AGENT", "CUSTOMER"]] = FieldInfo(alias="participantRole", default=None)
+
+
+class DataHistory(BaseModel):
+    aggregates: List[DataHistoryAggregate]
+    """That run's metric figures, from its latest ready group report."""
+
+    created_at: str = FieldInfo(alias="createdAt")
+    """ISO 8601"""
+
+    simulation_run_group_id: str = FieldInfo(alias="simulationRunGroupId")
+    """A run of the same saved group."""
 
 
 class DataLatestReportDocumentExecutiveSummary(BaseModel):
@@ -111,6 +134,8 @@ class DataLatestReportDocumentIssueSourceTheme(BaseModel):
 
     slug: str
 
+    issue_id: Optional[str] = FieldInfo(alias="issueId", default=None)
+
 
 class DataLatestReportDocumentIssue(BaseModel):
     affected_call_count: int = FieldInfo(alias="affectedCallCount")
@@ -136,6 +161,10 @@ class DataLatestReportDocumentIssue(BaseModel):
     source_themes: List[DataLatestReportDocumentIssueSourceTheme] = FieldInfo(alias="sourceThemes")
 
     title: str
+
+    missed_by_metrics: Optional[List[str]] = FieldInfo(alias="missedByMetrics", default=None)
+
+    source: Optional[Literal["CHECK", "REVIEW"]] = None
 
 
 class DataLatestReportDocumentRecommendation(BaseModel):
@@ -200,11 +229,113 @@ class DataLatestReportDocumentScorecard(BaseModel):
 
     run_count: int = FieldInfo(alias="runCount")
 
+    metric_definition_id: Optional[str] = FieldInfo(alias="metricDefinitionId", default=None)
+
 
 class DataLatestReportDocumentWentWell(BaseModel):
     body: str
 
     evidence: List[DataLatestReportDocumentIssueEvidence]
+
+    title: str
+
+
+class DataLatestReportDocumentAcknowledged(BaseModel):
+    affected_call_count: int = FieldInfo(alias="affectedCallCount")
+
+    issue_id: str = FieldInfo(alias="issueId")
+
+    source_themes: List[DataLatestReportDocumentIssueSourceTheme] = FieldInfo(alias="sourceThemes")
+
+    title: str
+
+
+class DataLatestReportDocumentAutoOptimizationNotReproduced(BaseModel):
+    affected_call_count: int = FieldInfo(alias="affectedCallCount")
+
+    body: str
+
+    calls: List[DataLatestReportDocumentIssueCall]
+
+    check_names: List[str] = FieldInfo(alias="checkNames")
+
+    evidence: List[DataLatestReportDocumentIssueEvidence]
+
+    not_seen_in_round: int = FieldInfo(alias="notSeenInRound")
+
+    order: int
+
+    root_cause_channel: Optional[
+        Literal["PROMPT", "VOICE_CONFIG", "STT", "SPEECH_MODEL", "LLM_MODEL", "INFRA", "EXTERNAL"]
+    ] = FieldInfo(alias="rootCauseChannel")
+
+    run_labels: List[str] = FieldInfo(alias="runLabels")
+
+    seen_in_rounds: List[int] = FieldInfo(alias="seenInRounds")
+
+    severity: Literal["HIGH", "MEDIUM", "LOW"]
+
+    source_themes: List[DataLatestReportDocumentIssueSourceTheme] = FieldInfo(alias="sourceThemes")
+
+    title: str
+
+    missed_by_metrics: Optional[List[str]] = FieldInfo(alias="missedByMetrics", default=None)
+
+    source: Optional[Literal["CHECK", "REVIEW"]] = None
+
+
+class DataLatestReportDocumentAutoOptimizationRound(BaseModel):
+    aim: str
+
+    conversation_count: Optional[int] = FieldInfo(alias="conversationCount")
+
+    number: int
+
+    passed_conversation_count: Optional[int] = FieldInfo(alias="passedConversationCount")
+
+    simulation_run_plan_job_id: str = FieldInfo(alias="simulationRunPlanJobId")
+
+
+class DataLatestReportDocumentAutoOptimization(BaseModel):
+    end_line: Optional[str] = FieldInfo(alias="endLine")
+
+    max_rounds: int = FieldInfo(alias="maxRounds")
+
+    not_reproduced: List[DataLatestReportDocumentAutoOptimizationNotReproduced] = FieldInfo(alias="notReproduced")
+
+    rounds: List[DataLatestReportDocumentAutoOptimizationRound]
+
+    simulation_auto_optimization_id: str = FieldInfo(alias="simulationAutoOptimizationId")
+
+    spend_cap_usd_micros: int = FieldInfo(alias="spendCapUsdMicros")
+
+    stopped: bool
+
+    spent_usd_micros: Optional[int] = FieldInfo(alias="spentUsdMicros", default=None)
+
+
+class DataLatestReportDocumentQuestionSourceQuestion(BaseModel):
+    simulation_run_plan_job_id: str = FieldInfo(alias="simulationRunPlanJobId")
+
+    slug: str
+
+
+class DataLatestReportDocumentQuestion(BaseModel):
+    affected_call_count: int = FieldInfo(alias="affectedCallCount")
+
+    body: str
+
+    calls: List[DataLatestReportDocumentIssueCall]
+
+    impact: Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+
+    order: int
+
+    question: str
+
+    run_labels: List[str] = FieldInfo(alias="runLabels")
+
+    source_questions: List[DataLatestReportDocumentQuestionSourceQuestion] = FieldInfo(alias="sourceQuestions")
 
     title: str
 
@@ -217,7 +348,7 @@ class DataLatestReportDocument(BaseModel):
     AI-written around those facts.
     """
 
-    aggregates: List[DataLatestReportDocumentAggregate]
+    aggregates: List[DataHistoryAggregate]
 
     executive_summary: List[DataLatestReportDocumentExecutiveSummary] = FieldInfo(alias="executiveSummary")
 
@@ -245,6 +376,14 @@ class DataLatestReportDocument(BaseModel):
 
     went_well: List[DataLatestReportDocumentWentWell] = FieldInfo(alias="wentWell")
 
+    acknowledged: Optional[List[DataLatestReportDocumentAcknowledged]] = None
+
+    auto_optimization: Optional[DataLatestReportDocumentAutoOptimization] = FieldInfo(
+        alias="autoOptimization", default=None
+    )
+
+    questions: Optional[List[DataLatestReportDocumentQuestion]] = None
+
 
 class DataLatestReport(BaseModel):
     """One generation of the group report."""
@@ -267,6 +406,18 @@ class DataLatestReport(BaseModel):
     PENDING and GENERATING are in flight; READY carries the document; FAILED carries
     errorMessage.
     """
+
+
+class DataRunAggregate(BaseModel):
+    """
+    One run's metric figures from its latest ready run summary: each metric's
+    average, median, 95th percentile and how many values it rests on, labelled in
+    the metric's unit.
+    """
+
+    aggregates: List[DataHistoryAggregate]
+
+    simulation_run_plan_job_id: str = FieldInfo(alias="simulationRunPlanJobId")
 
 
 class DataRun(BaseModel):
@@ -314,10 +465,23 @@ class Data(BaseModel):
     created_at: str = FieldInfo(alias="createdAt")
     """ISO 8601"""
 
+    history: List[DataHistory]
+    """
+    The saved group's runs up to and including this one (the latest 10), oldest to
+    newest, each with its latest ready report's metric figures, so a metric can be
+    compared across reruns. Empty for a group no saved group started.
+    """
+
     latest_report: Optional[DataLatestReport] = FieldInfo(alias="latestReport")
     """The latest group report in any status. Null when none has been requested."""
 
     name: str
+
+    run_aggregates: List[DataRunAggregate] = FieldInfo(alias="runAggregates")
+    """
+    Each run's metric figures, for the runs with a ready run summary, so a metric
+    can be compared run by run. A run with no ready summary is absent.
+    """
 
     run_count: int = FieldInfo(alias="runCount")
 
