@@ -225,8 +225,10 @@ class AgentDraftResource(SyncAPIResource):
     ) -> AgentDraftPublishResponse:
         """
         Makes the draft the live version, numbered v1, v2, ... Fails with 409 if the
-        draft was edited after expectedRevision, if another version was published since
-        the draft started, or if it changes nothing; with 400 and the issues if the
+        draft was edited after expectedRevision, if another version went live and both
+        changed the same setting (`agent_draft_base_changed`: over the API, discard the
+        draft and send its settings again with `PUT /v1/agent/{agentId}` and
+        `saveAsDraft: true`), or if it changes nothing; with 400 and the issues if the
         version cannot run.
 
         Args:
@@ -460,8 +462,10 @@ class AsyncAgentDraftResource(AsyncAPIResource):
     ) -> AgentDraftPublishResponse:
         """
         Makes the draft the live version, numbered v1, v2, ... Fails with 409 if the
-        draft was edited after expectedRevision, if another version was published since
-        the draft started, or if it changes nothing; with 400 and the issues if the
+        draft was edited after expectedRevision, if another version went live and both
+        changed the same setting (`agent_draft_base_changed`: over the API, discard the
+        draft and send its settings again with `PUT /v1/agent/{agentId}` and
+        `saveAsDraft: true`), or if it changes nothing; with 400 and the issues if the
         version cannot run.
 
         Args:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List, Optional
+from typing import List, Union, Optional
 from typing_extensions import Literal
 
 import httpx
@@ -279,6 +279,8 @@ class AgentResource(SyncAPIResource):
         self,
         agent_id: str,
         *,
+        add_knowledge_bases: List[Union[str, agent_update_params.AgentKnowledgeBasePin]] | Omit = omit,
+        add_tools: List[Union[str, agent_update_params.AgentToolPin]] | Omit = omit,
         autoimprove: agent_update_params.Autoimprove | Omit = omit,
         capabilities: Optional[
             List[
@@ -298,7 +300,10 @@ class AgentResource(SyncAPIResource):
             ]
         ]
         | Omit = omit,
+        custom_id: Optional[str] | Omit = omit,
         description: Optional[str] | Omit = omit,
+        expected_live_version_id: Optional[str] | Omit = omit,
+        greeting: Optional[str] | Omit = omit,
         industry: Optional[
             Literal[
                 "HEALTHCARE",
@@ -322,7 +327,35 @@ class AgentResource(SyncAPIResource):
         ]
         | Omit = omit,
         industry_description: Optional[str] | Omit = omit,
+        knowledge_bases: Optional[List[Union[str, agent_update_params.AgentKnowledgeBasePin]]] | Omit = omit,
+        language: Optional[str] | Omit = omit,
+        llm: Optional[agent_update_params.Llm] | Omit = omit,
+        modalities: Optional[List[Literal["voice", "chat", "call"]]] | Omit = omit,
         name: str | Omit = omit,
+        prompt: Optional[str] | Omit = omit,
+        provider: Literal[
+            "roark",
+            "custom",
+            "vapi",
+            "retell",
+            "elevenlabs",
+            "livekit",
+            "livekit-self-hosted",
+            "bland",
+            "kore",
+            "google-ces",
+            "pipecat-cloud",
+            "pipecat-self-hosted",
+        ]
+        | Omit = omit,
+        remove_knowledge_bases: SequenceNotStr[str] | Omit = omit,
+        remove_tools: SequenceNotStr[str] | Omit = omit,
+        save_as_draft: Optional[bool] | Omit = omit,
+        settings: Optional[agent_update_params.Setting] | Omit = omit,
+        stt: Optional[agent_update_params.Stt] | Omit = omit,
+        summary: Optional[str] | Omit = omit,
+        tools: Optional[List[Union[str, agent_update_params.AgentToolPin]]] | Omit = omit,
+        tts: Optional[agent_update_params.Tt] | Omit = omit,
         website_url: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -331,25 +364,104 @@ class AgentResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentUpdateResponse:
-        """Updates an existing agent by its ID.
+        """Changes an agent in one call.
 
-        Fields left out keep their values,
-        `autoimprove` included.
+        Fields left out keep their values, `autoimprove`
+        included, and a value the agent already has changes nothing, so a repeated
+        request is safe. For an agent Roark runs, a change to its prompt, models, tools
+        or other settings goes live as a new version within seconds, and conversations
+        in progress finish on the version they started on. Send `saveAsDraft: true` to
+        save it on the agent's draft instead. An open draft moves onto the new version
+        with its own changes; when both changed the same setting, the draft is kept as
+        it was and `update.draft` names what to review. A person can bring that draft up
+        to date in the Roark app; over the API, discard it and send its settings again
+        with `saveAsDraft: true`. All of the request is saved or none of it. A field
+        this update does not know is refused with 400. `PUT` changes only what is sent.
 
         Args:
+          add_knowledge_bases: For an agent Roark runs only. Knowledge bases to give the agent, keeping the
+              ones it has. Not together with `knowledgeBases`. An id alone keeps the version
+              the agent already has of it, and starts a new one on the latest.
+
+          add_tools: For an agent Roark runs only. Tools to give the main agent, keeping the ones it
+              has. Not together with `tools`. An id alone keeps the version the agent already
+              has of it, and starts a new one on the latest.
+
           autoimprove: What Roarky may change on the agent, and how far it takes a fix by itself. A
               field left out stays as it is.
 
           capabilities: What the agent handles. Simulation setup tests each one.
 
+          custom_id: Custom identifier for the agent. Must be unique in the project. Null clears it.
+
           description: Description of the agent
+
+          expected_live_version_id: For an agent Roark runs only. The `liveVersion.id` you read. When sent, a change
+              to the settings is refused with 409 `agent_live_version_changed` if another
+              version went live since. A request that changes no setting is not refused.
+
+          greeting: For an agent Roark runs only. The line the agent opens a conversation with. Null
+              leaves the opening to the default.
 
           industry: The industry the agent serves.
 
           industry_description: The industry in your own words, when none of the listed ones fits. Use it with
               industry OTHER.
 
+          knowledge_bases: For an agent Roark runs only. The knowledge bases the agent answers from.
+              Replaces the list: send [] to remove them all. An id alone keeps the version the
+              agent already has of it, and starts a new one on the latest. Null is taken only
+              where it is what you read.
+
+          language: For an agent Roark runs only. The language the agent speaks, as ISO 639-1, for
+              example en. Null uses the default.
+
+          llm: For an agent Roark runs only. The text model the main agent thinks with, and the
+              one chats run on. On the same provider its tuning stays. Null is taken only
+              where it is what you read.
+
+          modalities: For an agent Roark runs only. Whether the agent talks by voice, in chats, or
+              both: `voice`, `chat`. Null is taken only where it is what you read.
+
           name: Name of the agent
+
+          prompt: The agent's system prompt. For an agent Roark runs it is the main agent's, at
+              most 100,000 characters. Otherwise Roark keeps it for reference. Null is taken
+              only where it is what you read.
+
+          provider: Who runs the agent. It cannot be changed: leave it out, or send it back as you
+              read it.
+
+          remove_knowledge_bases: For an agent Roark runs only. The ids of knowledge bases to take from the agent.
+              One it does not have is ignored. Not together with `knowledgeBases`.
+
+          remove_tools: For an agent Roark runs only. The ids of tools to take from the main agent. One
+              it does not have is ignored. Not together with `tools`.
+
+          save_as_draft: For an agent Roark runs only. Save the settings on the agent's draft instead of
+              making them live. The name, the description and the other fields that have no
+              versions are saved at once either way. A value the live version already has is
+              not a change, so a draft that holds another one keeps it and
+              `update.draft.review` names it. Off by default.
+
+          settings: For an agent Roark runs only. Any other setting, such as sub-agents, fallback
+              models, turn taking and limits. Each one you send is replaced and the others
+              stay; null uses the default. `subAgents` replaces every speaker, so send all of
+              them, `main` included. A setting with a field of its own above can be sent in
+              either place; two different changes to it are refused.
+
+          stt: For an agent Roark runs only. The transcriber the main agent hears with. On the
+              same provider its tuning stays. Null is taken only where it is what you read.
+
+          summary: For an agent Roark runs only. What changed, kept on the new version.
+
+          tools: For an agent Roark runs only. The project's tools the main agent can call.
+              Replaces the list: send [] to remove them all. An id alone keeps the version the
+              agent already has of it, and starts a new one on the latest. Null is taken only
+              where it is what you read.
+
+          tts: For an agent Roark runs only. The voice the main agent speaks with. On the same
+              provider its tuning stays. Null is taken only where it is what you read.
 
           website_url: The business's website. Simulation setup reads it.
 
@@ -367,12 +479,31 @@ class AgentResource(SyncAPIResource):
             f"/v1/agent/{agent_id}",
             body=maybe_transform(
                 {
+                    "add_knowledge_bases": add_knowledge_bases,
+                    "add_tools": add_tools,
                     "autoimprove": autoimprove,
                     "capabilities": capabilities,
+                    "custom_id": custom_id,
                     "description": description,
+                    "expected_live_version_id": expected_live_version_id,
+                    "greeting": greeting,
                     "industry": industry,
                     "industry_description": industry_description,
+                    "knowledge_bases": knowledge_bases,
+                    "language": language,
+                    "llm": llm,
+                    "modalities": modalities,
                     "name": name,
+                    "prompt": prompt,
+                    "provider": provider,
+                    "remove_knowledge_bases": remove_knowledge_bases,
+                    "remove_tools": remove_tools,
+                    "save_as_draft": save_as_draft,
+                    "settings": settings,
+                    "stt": stt,
+                    "summary": summary,
+                    "tools": tools,
+                    "tts": tts,
                     "website_url": website_url,
                 },
                 agent_update_params.AgentUpdateParams,
@@ -495,8 +626,11 @@ class AgentResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentGetByIDResponse:
-        """
-        Returns a specific agent by its ID.
+        """Returns a specific agent by its ID.
+
+        For an agent Roark runs it includes the
+        settings of the live version, by the names an update takes: read it, change what
+        you want and send it back with `PUT /v1/agent/{agentId}`.
 
         Args:
           extra_headers: Send extra headers
@@ -800,6 +934,8 @@ class AsyncAgentResource(AsyncAPIResource):
         self,
         agent_id: str,
         *,
+        add_knowledge_bases: List[Union[str, agent_update_params.AgentKnowledgeBasePin]] | Omit = omit,
+        add_tools: List[Union[str, agent_update_params.AgentToolPin]] | Omit = omit,
         autoimprove: agent_update_params.Autoimprove | Omit = omit,
         capabilities: Optional[
             List[
@@ -819,7 +955,10 @@ class AsyncAgentResource(AsyncAPIResource):
             ]
         ]
         | Omit = omit,
+        custom_id: Optional[str] | Omit = omit,
         description: Optional[str] | Omit = omit,
+        expected_live_version_id: Optional[str] | Omit = omit,
+        greeting: Optional[str] | Omit = omit,
         industry: Optional[
             Literal[
                 "HEALTHCARE",
@@ -843,7 +982,35 @@ class AsyncAgentResource(AsyncAPIResource):
         ]
         | Omit = omit,
         industry_description: Optional[str] | Omit = omit,
+        knowledge_bases: Optional[List[Union[str, agent_update_params.AgentKnowledgeBasePin]]] | Omit = omit,
+        language: Optional[str] | Omit = omit,
+        llm: Optional[agent_update_params.Llm] | Omit = omit,
+        modalities: Optional[List[Literal["voice", "chat", "call"]]] | Omit = omit,
         name: str | Omit = omit,
+        prompt: Optional[str] | Omit = omit,
+        provider: Literal[
+            "roark",
+            "custom",
+            "vapi",
+            "retell",
+            "elevenlabs",
+            "livekit",
+            "livekit-self-hosted",
+            "bland",
+            "kore",
+            "google-ces",
+            "pipecat-cloud",
+            "pipecat-self-hosted",
+        ]
+        | Omit = omit,
+        remove_knowledge_bases: SequenceNotStr[str] | Omit = omit,
+        remove_tools: SequenceNotStr[str] | Omit = omit,
+        save_as_draft: Optional[bool] | Omit = omit,
+        settings: Optional[agent_update_params.Setting] | Omit = omit,
+        stt: Optional[agent_update_params.Stt] | Omit = omit,
+        summary: Optional[str] | Omit = omit,
+        tools: Optional[List[Union[str, agent_update_params.AgentToolPin]]] | Omit = omit,
+        tts: Optional[agent_update_params.Tt] | Omit = omit,
         website_url: Optional[str] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
@@ -852,25 +1019,104 @@ class AsyncAgentResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentUpdateResponse:
-        """Updates an existing agent by its ID.
+        """Changes an agent in one call.
 
-        Fields left out keep their values,
-        `autoimprove` included.
+        Fields left out keep their values, `autoimprove`
+        included, and a value the agent already has changes nothing, so a repeated
+        request is safe. For an agent Roark runs, a change to its prompt, models, tools
+        or other settings goes live as a new version within seconds, and conversations
+        in progress finish on the version they started on. Send `saveAsDraft: true` to
+        save it on the agent's draft instead. An open draft moves onto the new version
+        with its own changes; when both changed the same setting, the draft is kept as
+        it was and `update.draft` names what to review. A person can bring that draft up
+        to date in the Roark app; over the API, discard it and send its settings again
+        with `saveAsDraft: true`. All of the request is saved or none of it. A field
+        this update does not know is refused with 400. `PUT` changes only what is sent.
 
         Args:
+          add_knowledge_bases: For an agent Roark runs only. Knowledge bases to give the agent, keeping the
+              ones it has. Not together with `knowledgeBases`. An id alone keeps the version
+              the agent already has of it, and starts a new one on the latest.
+
+          add_tools: For an agent Roark runs only. Tools to give the main agent, keeping the ones it
+              has. Not together with `tools`. An id alone keeps the version the agent already
+              has of it, and starts a new one on the latest.
+
           autoimprove: What Roarky may change on the agent, and how far it takes a fix by itself. A
               field left out stays as it is.
 
           capabilities: What the agent handles. Simulation setup tests each one.
 
+          custom_id: Custom identifier for the agent. Must be unique in the project. Null clears it.
+
           description: Description of the agent
+
+          expected_live_version_id: For an agent Roark runs only. The `liveVersion.id` you read. When sent, a change
+              to the settings is refused with 409 `agent_live_version_changed` if another
+              version went live since. A request that changes no setting is not refused.
+
+          greeting: For an agent Roark runs only. The line the agent opens a conversation with. Null
+              leaves the opening to the default.
 
           industry: The industry the agent serves.
 
           industry_description: The industry in your own words, when none of the listed ones fits. Use it with
               industry OTHER.
 
+          knowledge_bases: For an agent Roark runs only. The knowledge bases the agent answers from.
+              Replaces the list: send [] to remove them all. An id alone keeps the version the
+              agent already has of it, and starts a new one on the latest. Null is taken only
+              where it is what you read.
+
+          language: For an agent Roark runs only. The language the agent speaks, as ISO 639-1, for
+              example en. Null uses the default.
+
+          llm: For an agent Roark runs only. The text model the main agent thinks with, and the
+              one chats run on. On the same provider its tuning stays. Null is taken only
+              where it is what you read.
+
+          modalities: For an agent Roark runs only. Whether the agent talks by voice, in chats, or
+              both: `voice`, `chat`. Null is taken only where it is what you read.
+
           name: Name of the agent
+
+          prompt: The agent's system prompt. For an agent Roark runs it is the main agent's, at
+              most 100,000 characters. Otherwise Roark keeps it for reference. Null is taken
+              only where it is what you read.
+
+          provider: Who runs the agent. It cannot be changed: leave it out, or send it back as you
+              read it.
+
+          remove_knowledge_bases: For an agent Roark runs only. The ids of knowledge bases to take from the agent.
+              One it does not have is ignored. Not together with `knowledgeBases`.
+
+          remove_tools: For an agent Roark runs only. The ids of tools to take from the main agent. One
+              it does not have is ignored. Not together with `tools`.
+
+          save_as_draft: For an agent Roark runs only. Save the settings on the agent's draft instead of
+              making them live. The name, the description and the other fields that have no
+              versions are saved at once either way. A value the live version already has is
+              not a change, so a draft that holds another one keeps it and
+              `update.draft.review` names it. Off by default.
+
+          settings: For an agent Roark runs only. Any other setting, such as sub-agents, fallback
+              models, turn taking and limits. Each one you send is replaced and the others
+              stay; null uses the default. `subAgents` replaces every speaker, so send all of
+              them, `main` included. A setting with a field of its own above can be sent in
+              either place; two different changes to it are refused.
+
+          stt: For an agent Roark runs only. The transcriber the main agent hears with. On the
+              same provider its tuning stays. Null is taken only where it is what you read.
+
+          summary: For an agent Roark runs only. What changed, kept on the new version.
+
+          tools: For an agent Roark runs only. The project's tools the main agent can call.
+              Replaces the list: send [] to remove them all. An id alone keeps the version the
+              agent already has of it, and starts a new one on the latest. Null is taken only
+              where it is what you read.
+
+          tts: For an agent Roark runs only. The voice the main agent speaks with. On the same
+              provider its tuning stays. Null is taken only where it is what you read.
 
           website_url: The business's website. Simulation setup reads it.
 
@@ -888,12 +1134,31 @@ class AsyncAgentResource(AsyncAPIResource):
             f"/v1/agent/{agent_id}",
             body=await async_maybe_transform(
                 {
+                    "add_knowledge_bases": add_knowledge_bases,
+                    "add_tools": add_tools,
                     "autoimprove": autoimprove,
                     "capabilities": capabilities,
+                    "custom_id": custom_id,
                     "description": description,
+                    "expected_live_version_id": expected_live_version_id,
+                    "greeting": greeting,
                     "industry": industry,
                     "industry_description": industry_description,
+                    "knowledge_bases": knowledge_bases,
+                    "language": language,
+                    "llm": llm,
+                    "modalities": modalities,
                     "name": name,
+                    "prompt": prompt,
+                    "provider": provider,
+                    "remove_knowledge_bases": remove_knowledge_bases,
+                    "remove_tools": remove_tools,
+                    "save_as_draft": save_as_draft,
+                    "settings": settings,
+                    "stt": stt,
+                    "summary": summary,
+                    "tools": tools,
+                    "tts": tts,
                     "website_url": website_url,
                 },
                 agent_update_params.AgentUpdateParams,
@@ -1016,8 +1281,11 @@ class AsyncAgentResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentGetByIDResponse:
-        """
-        Returns a specific agent by its ID.
+        """Returns a specific agent by its ID.
+
+        For an agent Roark runs it includes the
+        settings of the live version, by the names an update takes: read it, change what
+        you want and send it back with `PUT /v1/agent/{agentId}`.
 
         Args:
           extra_headers: Send extra headers

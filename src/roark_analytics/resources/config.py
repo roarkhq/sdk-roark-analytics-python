@@ -73,6 +73,7 @@ class ConfigResource(SyncAPIResource):
             ]
         ],
         prune: bool | Omit = omit,
+        save_as_draft: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -104,6 +105,7 @@ class ConfigResource(SyncAPIResource):
                 {
                     "resources": resources,
                     "prune": prune,
+                    "save_as_draft": save_as_draft,
                 },
                 config_apply_params.ConfigApplyParams,
             ),
@@ -142,6 +144,7 @@ class ConfigResource(SyncAPIResource):
             ]
         ],
         prune: bool | Omit = omit,
+        save_as_draft: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -169,6 +172,7 @@ class ConfigResource(SyncAPIResource):
                 {
                     "resources": resources,
                     "prune": prune,
+                    "save_as_draft": save_as_draft,
                 },
                 config_diff_params.ConfigDiffParams,
             ),
@@ -228,6 +232,7 @@ class AsyncConfigResource(AsyncAPIResource):
             ]
         ],
         prune: bool | Omit = omit,
+        save_as_draft: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -259,6 +264,7 @@ class AsyncConfigResource(AsyncAPIResource):
                 {
                     "resources": resources,
                     "prune": prune,
+                    "save_as_draft": save_as_draft,
                 },
                 config_apply_params.ConfigApplyParams,
             ),
@@ -297,6 +303,7 @@ class AsyncConfigResource(AsyncAPIResource):
             ]
         ],
         prune: bool | Omit = omit,
+        save_as_draft: bool | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
         # The extra values given here take precedence over values defined on the client or passed to this method.
         extra_headers: Headers | None = None,
@@ -324,6 +331,7 @@ class AsyncConfigResource(AsyncAPIResource):
                 {
                     "resources": resources,
                     "prune": prune,
+                    "save_as_draft": save_as_draft,
                 },
                 config_diff_params.ConfigDiffParams,
             ),
