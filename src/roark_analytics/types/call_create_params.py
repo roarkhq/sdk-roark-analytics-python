@@ -210,6 +210,13 @@ class ToolInvocation(TypedDict, total=False):
     completed. Used to calculate duration of the tool execution
     """
 
+    is_error: Annotated[bool, PropertyInfo(alias="isError")]
+    """
+    Whether the tool failed. Leave it out when you do not know: a result with an
+    `error`, a `status` of "error", an `isError` of true, or text that starts with
+    "error" then counts as failed.
+    """
+
 
 class TranscriptEntryAgent(TypedDict, total=False):
     end_offset_ms: Required[Annotated[int, PropertyInfo(alias="endOffsetMs")]]
