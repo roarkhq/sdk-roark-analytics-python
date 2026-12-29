@@ -245,12 +245,13 @@ class SimulationRunPlanResource(SyncAPIResource):
               Roark’s side affected it. Failed checks are never retried. Each retry is a
               separate attempt, so a plan retrying N times can place up to N + 1 calls per
               test case. A retry is billed like any other attempt, except that calls
-              invalidated by an issue on Roark’s side are never charged. A retry after your
-              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
-              starts straight away. Every invalidated attempt stays on the run with its own
-              call, and the run settles once each test case has a final attempt. A flow
-              sequence step is retried only when your agent never responded: the sequence
-              decides a step as soon as its call ends. Defaults to 0.
+              invalidated because nobody spoke, or by an issue on Roark’s side, are never
+              charged. A retry after your agent never responded waits
+              `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+              invalidated attempt stays on the run with its own call, and the run settles once
+              each test case has a final attempt. A flow sequence step is retried only when
+              your agent never responded: the sequence decides a step as soon as its call
+              ends. Defaults to 0.
 
           max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
               attempt, not only those your agent never responded on. Still accepted (0-10) and
@@ -445,12 +446,13 @@ class SimulationRunPlanResource(SyncAPIResource):
               Roark’s side affected it. Failed checks are never retried. Each retry is a
               separate attempt, so a plan retrying N times can place up to N + 1 calls per
               test case. A retry is billed like any other attempt, except that calls
-              invalidated by an issue on Roark’s side are never charged. A retry after your
-              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
-              starts straight away. Every invalidated attempt stays on the run with its own
-              call, and the run settles once each test case has a final attempt. A flow
-              sequence step is retried only when your agent never responded: the sequence
-              decides a step as soon as its call ends. Defaults to 0.
+              invalidated because nobody spoke, or by an issue on Roark’s side, are never
+              charged. A retry after your agent never responded waits
+              `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+              invalidated attempt stays on the run with its own call, and the run settles once
+              each test case has a final attempt. A flow sequence step is retried only when
+              your agent never responded: the sequence decides a step as soon as its call
+              ends. Defaults to 0.
 
           max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
               attempt, not only those your agent never responded on. Still accepted (0-10) and
@@ -766,12 +768,13 @@ class SimulationRunPlanResource(SyncAPIResource):
               Roark’s side affected it. Failed checks are never retried. Each retry is a
               separate attempt, so a plan retrying N times can place up to N + 1 calls per
               test case. A retry is billed like any other attempt, except that calls
-              invalidated by an issue on Roark’s side are never charged. A retry after your
-              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
-              starts straight away. Every invalidated attempt stays on the run with its own
-              call, and the run settles once each test case has a final attempt. A flow
-              sequence step is retried only when your agent never responded: the sequence
-              decides a step as soon as its call ends.
+              invalidated because nobody spoke, or by an issue on Roark’s side, are never
+              charged. A retry after your agent never responded waits
+              `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+              invalidated attempt stays on the run with its own call, and the run settles once
+              each test case has a final attempt. A flow sequence step is retried only when
+              your agent never responded: the sequence decides a step as soon as its call
+              ends.
 
           max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
               attempt, not only those your agent never responded on. Still accepted (0-10) and
@@ -1195,12 +1198,13 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
               Roark’s side affected it. Failed checks are never retried. Each retry is a
               separate attempt, so a plan retrying N times can place up to N + 1 calls per
               test case. A retry is billed like any other attempt, except that calls
-              invalidated by an issue on Roark’s side are never charged. A retry after your
-              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
-              starts straight away. Every invalidated attempt stays on the run with its own
-              call, and the run settles once each test case has a final attempt. A flow
-              sequence step is retried only when your agent never responded: the sequence
-              decides a step as soon as its call ends. Defaults to 0.
+              invalidated because nobody spoke, or by an issue on Roark’s side, are never
+              charged. A retry after your agent never responded waits
+              `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+              invalidated attempt stays on the run with its own call, and the run settles once
+              each test case has a final attempt. A flow sequence step is retried only when
+              your agent never responded: the sequence decides a step as soon as its call
+              ends. Defaults to 0.
 
           max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
               attempt, not only those your agent never responded on. Still accepted (0-10) and
@@ -1395,12 +1399,13 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
               Roark’s side affected it. Failed checks are never retried. Each retry is a
               separate attempt, so a plan retrying N times can place up to N + 1 calls per
               test case. A retry is billed like any other attempt, except that calls
-              invalidated by an issue on Roark’s side are never charged. A retry after your
-              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
-              starts straight away. Every invalidated attempt stays on the run with its own
-              call, and the run settles once each test case has a final attempt. A flow
-              sequence step is retried only when your agent never responded: the sequence
-              decides a step as soon as its call ends. Defaults to 0.
+              invalidated because nobody spoke, or by an issue on Roark’s side, are never
+              charged. A retry after your agent never responded waits
+              `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+              invalidated attempt stays on the run with its own call, and the run settles once
+              each test case has a final attempt. A flow sequence step is retried only when
+              your agent never responded: the sequence decides a step as soon as its call
+              ends. Defaults to 0.
 
           max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
               attempt, not only those your agent never responded on. Still accepted (0-10) and
@@ -1716,12 +1721,13 @@ class AsyncSimulationRunPlanResource(AsyncAPIResource):
               Roark’s side affected it. Failed checks are never retried. Each retry is a
               separate attempt, so a plan retrying N times can place up to N + 1 calls per
               test case. A retry is billed like any other attempt, except that calls
-              invalidated by an issue on Roark’s side are never charged. A retry after your
-              agent never responded waits `noResponseRetryBackoffSeconds`; any other retry
-              starts straight away. Every invalidated attempt stays on the run with its own
-              call, and the run settles once each test case has a final attempt. A flow
-              sequence step is retried only when your agent never responded: the sequence
-              decides a step as soon as its call ends.
+              invalidated because nobody spoke, or by an issue on Roark’s side, are never
+              charged. A retry after your agent never responded waits
+              `noResponseRetryBackoffSeconds`; any other retry starts straight away. Every
+              invalidated attempt stays on the run with its own call, and the run settles once
+              each test case has a final attempt. A flow sequence step is retried only when
+              your agent never responded: the sequence decides a step as soon as its call
+              ends.
 
           max_no_response_retries: Deprecated: use `maxInvalidatedRetries`, which retries every invalidated
               attempt, not only those your agent never responded on. Still accepted (0-10) and
