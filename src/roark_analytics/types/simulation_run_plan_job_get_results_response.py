@@ -72,7 +72,11 @@ class DataAttemptSummary(BaseModel):
     """Simulations placed as a retry of an earlier attempt that was invalidated."""
 
     silent_attempt_count: int = FieldInfo(alias="silentAttemptCount")
-    """Simulations your agent never spoke on, including the ones a retry replaced."""
+    """
+    Simulations your agent never spoke on, including the ones a retry replaced.
+    Leaves out the ones nobody spoke on with an agent built on Roark that waits for
+    the caller to speak first.
+    """
 
     still_silent_test_case_count: int = FieldInfo(alias="stillSilentTestCaseCount")
     """
@@ -1191,10 +1195,15 @@ class DataVerdictFailureUnionMember2(BaseModel):
     """
     Test cases your agent never spoke on, judged on each test case’s last attempt: a
     silent simulation a retry later reached your agent on does not count here.
+    Neither does one nobody spoke on with an agent built on Roark that waits for the
+    caller to speak first.
     """
 
     total_calls: int = FieldInfo(alias="totalCalls")
-    """Every test case of the run whose last attempt reached your agent."""
+    """
+    Every test case of the run whose last attempt reached your agent, except the
+    ones it was waiting for the caller on.
+    """
 
     type: Literal["AGENT_NEVER_SPOKE"]
 
@@ -1202,6 +1211,12 @@ class DataVerdictFailureUnionMember2(BaseModel):
     """
     The agent as the run tested it. Null when the simulations tested more than one
     agent.
+    """
+
+    both_waited_calls: Optional[int] = FieldInfo(alias="bothWaitedCalls", default=None)
+    """
+    Of `neverSpokeCalls`, the test cases on which the simulated caller was waiting
+    for your agent to speak first, so nobody spoke.
     """
 
     silent_attempts: Optional[int] = FieldInfo(alias="silentAttempts", default=None)
