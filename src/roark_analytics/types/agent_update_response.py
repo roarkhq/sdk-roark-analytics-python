@@ -126,17 +126,28 @@ class DataUpdateDraft(BaseModel):
     involved.
     """
 
-    outcome: Literal["SAVED", "CARRIED_FORWARD", "NEEDS_REVIEW"]
+    kept: List[str]
+    """
+    Only with `saveAsDraft`: the settings you sent with the value that is already
+    live, where the draft holds another. The draft kept its own. To change it, edit
+    the draft.
+    """
+
+    outcome: Literal["SAVED", "CARRIED_FORWARD", "NEEDS_REVIEW", "UNCHANGED"]
     """
     SAVED: this update is on it. CARRIED_FORWARD: it now builds on the new version
-    and keeps its own changes. NEEDS_REVIEW: it holds other values than this update
-    for the settings in `review`, and was left as it was.
+    and keeps its own changes. NEEDS_REVIEW: the draft and the live version hold
+    different changes to the settings in `review`, so it was left as it was and is
+    behind the live version. UNCHANGED: nothing was saved on it, because it kept its
+    own value of everything in `kept`.
     """
 
     review: List[str]
     """
-    The settings where the draft kept a value of its own that differs from the one
-    you sent.
+    The settings that the draft and the live version both changed, to different
+    values: the same list as `draft.needsReview`. It covers every version that went
+    live since the draft was started, so when the draft was already behind it can
+    name a setting this update did not send.
     """
 
 
