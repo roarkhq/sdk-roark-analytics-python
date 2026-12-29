@@ -1,5 +1,17 @@
 # Changelog
 
+## [11.4.0](https://github.com/roarkhq/sdk-roark-analytics-python/compare/v11.3.0...v11.4.0) (2026-12-29)
+
+
+### Features
+
+* **api:** api update ([#764](https://github.com/roarkhq/sdk-roark-analytics-python/issues/764)) ([41a700c](https://github.com/roarkhq/sdk-roark-analytics-python/commit/41a700cd2f547acc1e387a86d261c3d3129a3f03))
+
+
+### Chores
+
+* fold next into main ([01dde4c](https://github.com/roarkhq/sdk-roark-analytics-python/commit/01dde4c468caca60a00afe678ce2c1adfcef6bbb))
+
 ## [11.3.0](https://github.com/roarkhq/sdk-roark-analytics-python/compare/v11.2.0...v11.3.0) (2026-12-28)
 
 
