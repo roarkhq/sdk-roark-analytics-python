@@ -26,6 +26,9 @@ __all__ = [
     "AgentConfigSettingSubAgentModelConfigUnionMember0Tt",
     "AgentConfigSettingSubAgentModelConfigUnionMember1",
     "AgentConfigSettingSubAgentModelConfigUnionMember1SpeechToSpeech",
+    "AgentConfigSettingTurnTaking",
+    "AgentConfigSettingTurnTakingElevenRealtime",
+    "AgentConfigSettingTurnTakingOpenaiLive",
     "AgentConfigStt",
     "AgentConfigTt",
     "AlertConfig",
@@ -301,6 +304,48 @@ class AgentConfigSettingSubAgent(TypedDict, total=False):
     tools: SequenceNotStr[str]
 
 
+class AgentConfigSettingTurnTakingElevenRealtime(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+
+class AgentConfigSettingTurnTakingOpenaiLive(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    speech_eagerness: Annotated[Literal["high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
+
+
+class AgentConfigSettingTurnTaking(TypedDict, total=False):
+    aircaps: Dict[str, object]
+
+    deepgram_flux: Annotated[Dict[str, object], PropertyInfo(alias="deepgramFlux")]
+
+    eleven_realtime: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="elevenRealtime")]
+
+    gemini_live: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="geminiLive")]
+
+    grok_voice: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="grokVoice")]
+
+    nova_sonic: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="novaSonic")]
+
+    openai_live: Annotated[AgentConfigSettingTurnTakingOpenaiLive, PropertyInfo(alias="openaiLive")]
+
+    openai_realtime: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="openaiRealtime")]
+
+    phonic: AgentConfigSettingTurnTakingElevenRealtime
+
+    rime_prism: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="rimePrism")]
+
+    smallest_hydra: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="smallestHydra")]
+
+    smallest_pulse: Annotated[Dict[str, object], PropertyInfo(alias="smallestPulse")]
+
+    soniox: Dict[str, object]
+
+    speechmatics_agent: Annotated[Dict[str, object], PropertyInfo(alias="speechmaticsAgent")]
+
+    ultravox: AgentConfigSettingTurnTakingElevenRealtime
+
+
 class AgentConfigSetting(TypedDict, total=False):
     background_noise: Annotated[
         Optional[
@@ -365,6 +410,8 @@ class AgentConfigSetting(TypedDict, total=False):
     modalities: List[Literal["voice", "chat", "call"]]
 
     sub_agents: Annotated[Iterable[AgentConfigSettingSubAgent], PropertyInfo(alias="subAgents")]
+
+    turn_taking: Annotated[Optional[AgentConfigSettingTurnTaking], PropertyInfo(alias="turnTaking")]
 
     vad_max_silence_secs: Annotated[Optional[float], PropertyInfo(alias="vadMaxSilenceSecs")]
 
