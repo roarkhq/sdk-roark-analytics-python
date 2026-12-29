@@ -29,6 +29,7 @@ __all__ = [
     "AgentConfigSettingTurnTaking",
     "AgentConfigSettingTurnTakingElevenRealtime",
     "AgentConfigSettingTurnTakingOpenaiLive",
+    "AgentConfigSettingTurnTakingRoark",
     "AgentConfigStt",
     "AgentConfigTt",
     "AlertConfig",
@@ -314,6 +315,14 @@ class AgentConfigSettingTurnTakingOpenaiLive(TypedDict, total=False):
     speech_eagerness: Annotated[Literal["high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
 
 
+class AgentConfigSettingTurnTakingRoark(TypedDict, total=False):
+    interrupt_min_speech_secs: Annotated[float, PropertyInfo(alias="interruptMinSpeechSecs")]
+
+    interrupt_min_words: Annotated[int, PropertyInfo(alias="interruptMinWords")]
+
+    interrupt_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="interruptPhrases")]
+
+
 class AgentConfigSettingTurnTaking(TypedDict, total=False):
     aircaps: Dict[str, object]
 
@@ -334,6 +343,8 @@ class AgentConfigSettingTurnTaking(TypedDict, total=False):
     phonic: AgentConfigSettingTurnTakingElevenRealtime
 
     rime_prism: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="rimePrism")]
+
+    roark: AgentConfigSettingTurnTakingRoark
 
     smallest_hydra: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="smallestHydra")]
 
