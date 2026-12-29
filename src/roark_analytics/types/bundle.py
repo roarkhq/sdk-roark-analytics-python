@@ -28,6 +28,7 @@ __all__ = [
     "AgentConfigSettingTurnTaking",
     "AgentConfigSettingTurnTakingElevenRealtime",
     "AgentConfigSettingTurnTakingOpenaiLive",
+    "AgentConfigSettingTurnTakingRoark",
     "AgentConfigStt",
     "AgentConfigTt",
     "AlertConfig",
@@ -306,6 +307,14 @@ class AgentConfigSettingTurnTakingOpenaiLive(BaseModel):
     speech_eagerness: Optional[Literal["high", "medium", "low"]] = FieldInfo(alias="speechEagerness", default=None)
 
 
+class AgentConfigSettingTurnTakingRoark(BaseModel):
+    interrupt_min_speech_secs: Optional[float] = FieldInfo(alias="interruptMinSpeechSecs", default=None)
+
+    interrupt_min_words: Optional[int] = FieldInfo(alias="interruptMinWords", default=None)
+
+    interrupt_phrases: Optional[List[str]] = FieldInfo(alias="interruptPhrases", default=None)
+
+
 class AgentConfigSettingTurnTaking(BaseModel):
     aircaps: Optional[Dict[str, object]] = None
 
@@ -330,6 +339,8 @@ class AgentConfigSettingTurnTaking(BaseModel):
     phonic: Optional[AgentConfigSettingTurnTakingElevenRealtime] = None
 
     rime_prism: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(alias="rimePrism", default=None)
+
+    roark: Optional[AgentConfigSettingTurnTakingRoark] = None
 
     smallest_hydra: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(
         alias="smallestHydra", default=None

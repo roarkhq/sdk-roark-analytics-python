@@ -27,6 +27,7 @@ __all__ = [
     "SettingTurnTaking",
     "SettingTurnTakingElevenRealtime",
     "SettingTurnTakingOpenaiLive",
+    "SettingTurnTakingRoark",
     "Stt",
     "Tt",
 ]
@@ -330,12 +331,33 @@ class SettingTurnTakingOpenaiLive(TypedDict, total=False):
     speech_eagerness: Annotated[Literal["high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
 
 
+class SettingTurnTakingRoark(TypedDict, total=False):
+    interrupt_min_speech_secs: Annotated[float, PropertyInfo(alias="interruptMinSpeechSecs")]
+
+    interrupt_min_words: Annotated[int, PropertyInfo(alias="interruptMinWords")]
+
+    interrupt_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="interruptPhrases")]
+
+
 class SettingTurnTaking(TypedDict, total=False):
     """
-    What voice models that decide themselves when the caller has finished are set
-    to, one entry per family of models. The entry of the model the agent runs on
-    applies; the others are kept in case it switches back. A setting left out uses
-    the default of the model. Replaces every entry; null clears them all.
+    Settings of whoever decides when the caller has finished, one entry per
+    detector. The entry of the one in use applies; the others are kept and used when
+    the agent switches to them. A setting left out is not sent, and the model's own
+    default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+    to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+    Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+    `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+    words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+    off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+    detector: Words that always interrupt. One of these stops the agent, however
+    short. Up to 100 phrases of 40 characters each. Left out, there are none.
+    `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+    starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+    pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+    when the caller sounds done. "low" is Patient: Gives callers more time to
+    finish, such as an order number read in groups. Left out, it is "medium".
+    Replaces every entry; null clears them all.
     """
 
     aircaps: Dict[str, object]
@@ -357,6 +379,8 @@ class SettingTurnTaking(TypedDict, total=False):
     phonic: SettingTurnTakingElevenRealtime
 
     rime_prism: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="rimePrism")]
+
+    roark: SettingTurnTakingRoark
 
     smallest_hydra: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="smallestHydra")]
 
@@ -445,10 +469,23 @@ class Setting(TypedDict, total=False):
 
     turn_taking: Annotated[Optional[SettingTurnTaking], PropertyInfo(alias="turnTaking")]
     """
-    What voice models that decide themselves when the caller has finished are set
-    to, one entry per family of models. The entry of the model the agent runs on
-    applies; the others are kept in case it switches back. A setting left out uses
-    the default of the model. Replaces every entry; null clears them all.
+    Settings of whoever decides when the caller has finished, one entry per
+    detector. The entry of the one in use applies; the others are kept and used when
+    the agent switches to them. A setting left out is not sent, and the model's own
+    default applies. `roark.interruptMinSpeechSecs`: Roark's detector: Speech needed
+    to interrupt. How long the caller must talk over the agent. 0.2 to 3 seconds.
+    Left out, it is 0.2, or off when "Words needed to interrupt" is set.
+    `roark.interruptMinWords`: Roark's detector: Words needed to interrupt. How many
+    words the caller must say over the agent. 1 to 10 words. Left out, it is 1, or
+    off when "Speech needed to interrupt" is set. `roark.interruptPhrases`: Roark's
+    detector: Words that always interrupt. One of these stops the agent, however
+    short. Up to 100 phrases of 40 characters each. Left out, there are none.
+    `openaiLive.speechEagerness`: GPT Live: Response timing. How soon the agent
+    starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+    pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+    when the caller sounds done. "low" is Patient: Gives callers more time to
+    finish, such as an order number read in groups. Left out, it is "medium".
+    Replaces every entry; null clears them all.
     """
 
     vad_max_silence_secs: Annotated[Optional[float], PropertyInfo(alias="vadMaxSilenceSecs")]
