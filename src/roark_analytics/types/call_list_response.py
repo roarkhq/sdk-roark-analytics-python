@@ -47,6 +47,12 @@ class DataAgent(BaseModel):
     agent_version_id: Optional[str] = FieldInfo(alias="agentVersionId", default=None)
     """For an agent hosted on Roark, the version of it that handled the conversation"""
 
+    deleted: Optional[bool] = None
+    """
+    Present and true when the agent has been deleted since. Its id then no longer
+    reads at `/v1/agent/{agentId}`.
+    """
+
     endpoint: Optional[DataAgentEndpoint] = None
 
     models: Optional[List[DataAgentModel]] = None

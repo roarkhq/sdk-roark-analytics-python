@@ -597,8 +597,8 @@ class AgentUpdateParams(TypedDict, total=False):
     For an agent Roark runs only. Save the settings on the agent's draft instead of
     making them live. The name, the description and the other fields that have no
     versions are saved at once either way. A value the live version already has is
-    not a change, so a draft that holds another one keeps it and
-    `update.draft.review` names it. Off by default.
+    not a change, so a draft that holds another one keeps it and `update.draft.kept`
+    names it. Off by default.
     """
 
     settings: Optional[Setting]

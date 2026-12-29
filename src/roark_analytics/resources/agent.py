@@ -364,19 +364,21 @@ class AgentResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentUpdateResponse:
-        """Changes an agent in one call.
-
-        Fields left out keep their values, `autoimprove`
-        included, and a value the agent already has changes nothing, so a repeated
-        request is safe. For an agent Roark runs, a change to its prompt, models, tools
-        or other settings goes live as a new version within seconds, and conversations
-        in progress finish on the version they started on. Send `saveAsDraft: true` to
-        save it on the agent's draft instead. An open draft moves onto the new version
-        with its own changes; when both changed the same setting, the draft is kept as
-        it was and `update.draft` names what to review. A person can bring that draft up
-        to date in the Roark app; over the API, discard it and send its settings again
-        with `saveAsDraft: true`. All of the request is saved or none of it. A field
-        this update does not know is refused with 400. `PUT` changes only what is sent.
+        """
+        Changes an agent in one call: its prompt, greeting, voice, model, transcriber,
+        language, turn taking, tools or knowledge base. Fields left out keep their
+        values, `autoimprove` included, and a value the agent already has changes
+        nothing, so a repeated request is safe. For an agent Roark runs, a change to its
+        prompt, models, tools or other settings goes live as a new version within
+        seconds, and conversations in progress finish on the version they started on.
+        Send `saveAsDraft: true` to save it on the agent's draft instead. An open draft
+        moves onto the new version with its own changes; when both changed the same
+        setting, the draft is kept as it was and `update.draft` names what to review,
+        which includes settings an earlier version changed. A person can bring that
+        draft up to date in the Roark app; over the API, discard it and send its
+        settings again with `saveAsDraft: true`. All of the request is saved or none of
+        it. A field this update does not know is refused with 400. `PUT` changes only
+        what is sent.
 
         Args:
           add_knowledge_bases: For an agent Roark runs only. Knowledge bases to give the agent, keeping the
@@ -441,8 +443,8 @@ class AgentResource(SyncAPIResource):
           save_as_draft: For an agent Roark runs only. Save the settings on the agent's draft instead of
               making them live. The name, the description and the other fields that have no
               versions are saved at once either way. A value the live version already has is
-              not a change, so a draft that holds another one keeps it and
-              `update.draft.review` names it. Off by default.
+              not a change, so a draft that holds another one keeps it and `update.draft.kept`
+              names it. Off by default.
 
           settings: For an agent Roark runs only. Any other setting, such as sub-agents, fallback
               models, turn taking and limits. Each one you send is replaced and the others
@@ -1019,19 +1021,21 @@ class AsyncAgentResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> AgentUpdateResponse:
-        """Changes an agent in one call.
-
-        Fields left out keep their values, `autoimprove`
-        included, and a value the agent already has changes nothing, so a repeated
-        request is safe. For an agent Roark runs, a change to its prompt, models, tools
-        or other settings goes live as a new version within seconds, and conversations
-        in progress finish on the version they started on. Send `saveAsDraft: true` to
-        save it on the agent's draft instead. An open draft moves onto the new version
-        with its own changes; when both changed the same setting, the draft is kept as
-        it was and `update.draft` names what to review. A person can bring that draft up
-        to date in the Roark app; over the API, discard it and send its settings again
-        with `saveAsDraft: true`. All of the request is saved or none of it. A field
-        this update does not know is refused with 400. `PUT` changes only what is sent.
+        """
+        Changes an agent in one call: its prompt, greeting, voice, model, transcriber,
+        language, turn taking, tools or knowledge base. Fields left out keep their
+        values, `autoimprove` included, and a value the agent already has changes
+        nothing, so a repeated request is safe. For an agent Roark runs, a change to its
+        prompt, models, tools or other settings goes live as a new version within
+        seconds, and conversations in progress finish on the version they started on.
+        Send `saveAsDraft: true` to save it on the agent's draft instead. An open draft
+        moves onto the new version with its own changes; when both changed the same
+        setting, the draft is kept as it was and `update.draft` names what to review,
+        which includes settings an earlier version changed. A person can bring that
+        draft up to date in the Roark app; over the API, discard it and send its
+        settings again with `saveAsDraft: true`. All of the request is saved or none of
+        it. A field this update does not know is refused with 400. `PUT` changes only
+        what is sent.
 
         Args:
           add_knowledge_bases: For an agent Roark runs only. Knowledge bases to give the agent, keeping the
@@ -1096,8 +1100,8 @@ class AsyncAgentResource(AsyncAPIResource):
           save_as_draft: For an agent Roark runs only. Save the settings on the agent's draft instead of
               making them live. The name, the description and the other fields that have no
               versions are saved at once either way. A value the live version already has is
-              not a change, so a draft that holds another one keeps it and
-              `update.draft.review` names it. Off by default.
+              not a change, so a draft that holds another one keeps it and `update.draft.kept`
+              names it. Off by default.
 
           settings: For an agent Roark runs only. Any other setting, such as sub-agents, fallback
               models, turn taking and limits. Each one you send is replaced and the others
