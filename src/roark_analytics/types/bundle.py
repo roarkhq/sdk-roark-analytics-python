@@ -25,6 +25,9 @@ __all__ = [
     "AgentConfigSettingSubAgentModelConfigUnionMember0Tt",
     "AgentConfigSettingSubAgentModelConfigUnionMember1",
     "AgentConfigSettingSubAgentModelConfigUnionMember1SpeechToSpeech",
+    "AgentConfigSettingTurnTaking",
+    "AgentConfigSettingTurnTakingElevenRealtime",
+    "AgentConfigSettingTurnTakingOpenaiLive",
     "AgentConfigStt",
     "AgentConfigTt",
     "AlertConfig",
@@ -293,6 +296,54 @@ class AgentConfigSettingSubAgent(BaseModel):
     tools: Optional[List[str]] = None
 
 
+class AgentConfigSettingTurnTakingElevenRealtime(BaseModel):
+    detector: Optional[Literal["roark", "model"]] = None
+
+
+class AgentConfigSettingTurnTakingOpenaiLive(BaseModel):
+    detector: Optional[Literal["roark", "model"]] = None
+
+    speech_eagerness: Optional[Literal["high", "medium", "low"]] = FieldInfo(alias="speechEagerness", default=None)
+
+
+class AgentConfigSettingTurnTaking(BaseModel):
+    aircaps: Optional[Dict[str, object]] = None
+
+    deepgram_flux: Optional[Dict[str, object]] = FieldInfo(alias="deepgramFlux", default=None)
+
+    eleven_realtime: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(
+        alias="elevenRealtime", default=None
+    )
+
+    gemini_live: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(alias="geminiLive", default=None)
+
+    grok_voice: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(alias="grokVoice", default=None)
+
+    nova_sonic: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(alias="novaSonic", default=None)
+
+    openai_live: Optional[AgentConfigSettingTurnTakingOpenaiLive] = FieldInfo(alias="openaiLive", default=None)
+
+    openai_realtime: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(
+        alias="openaiRealtime", default=None
+    )
+
+    phonic: Optional[AgentConfigSettingTurnTakingElevenRealtime] = None
+
+    rime_prism: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(alias="rimePrism", default=None)
+
+    smallest_hydra: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(
+        alias="smallestHydra", default=None
+    )
+
+    smallest_pulse: Optional[Dict[str, object]] = FieldInfo(alias="smallestPulse", default=None)
+
+    soniox: Optional[Dict[str, object]] = None
+
+    speechmatics_agent: Optional[Dict[str, object]] = FieldInfo(alias="speechmaticsAgent", default=None)
+
+    ultravox: Optional[AgentConfigSettingTurnTakingElevenRealtime] = None
+
+
 class AgentConfigSetting(BaseModel):
     background_noise: Optional[
         Literal[
@@ -354,6 +405,8 @@ class AgentConfigSetting(BaseModel):
     modalities: Optional[List[Literal["voice", "chat", "call"]]] = None
 
     sub_agents: Optional[List[AgentConfigSettingSubAgent]] = FieldInfo(alias="subAgents", default=None)
+
+    turn_taking: Optional[AgentConfigSettingTurnTaking] = FieldInfo(alias="turnTaking", default=None)
 
     vad_max_silence_secs: Optional[float] = FieldInfo(alias="vadMaxSilenceSecs", default=None)
 

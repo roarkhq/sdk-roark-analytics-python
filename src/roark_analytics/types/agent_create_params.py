@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import List, Union, Iterable, Optional
+from typing import Dict, List, Union, Iterable, Optional
 from typing_extensions import Literal, Required, Annotated, TypedDict
 
 from .._types import SequenceNotStr
@@ -23,6 +23,9 @@ __all__ = [
     "SettingSubAgentModelConfigUnionMember1",
     "SettingSubAgentModelConfigUnionMember1SpeechToSpeech",
     "SettingSubAgentTool",
+    "SettingTurnTaking",
+    "SettingTurnTakingElevenRealtime",
+    "SettingTurnTakingOpenaiLive",
     "Stt",
     "Tt",
 ]
@@ -247,6 +250,55 @@ class SettingSubAgent(TypedDict, total=False):
     tools: Required[Iterable[SettingSubAgentTool]]
 
 
+class SettingTurnTakingElevenRealtime(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+
+class SettingTurnTakingOpenaiLive(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    speech_eagerness: Annotated[Literal["high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
+
+
+class SettingTurnTaking(TypedDict, total=False):
+    """
+    What voice models that decide themselves when the caller has finished are set
+    to, one entry per family of models. The entry of the model the agent runs on
+    applies; the others are kept in case it switches back. A setting left out uses
+    the default of the model. Replaces every entry; null clears them all.
+    """
+
+    aircaps: Dict[str, object]
+
+    deepgram_flux: Annotated[Dict[str, object], PropertyInfo(alias="deepgramFlux")]
+
+    eleven_realtime: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="elevenRealtime")]
+
+    gemini_live: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="geminiLive")]
+
+    grok_voice: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="grokVoice")]
+
+    nova_sonic: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="novaSonic")]
+
+    openai_live: Annotated[SettingTurnTakingOpenaiLive, PropertyInfo(alias="openaiLive")]
+
+    openai_realtime: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="openaiRealtime")]
+
+    phonic: SettingTurnTakingElevenRealtime
+
+    rime_prism: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="rimePrism")]
+
+    smallest_hydra: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="smallestHydra")]
+
+    smallest_pulse: Annotated[Dict[str, object], PropertyInfo(alias="smallestPulse")]
+
+    soniox: Dict[str, object]
+
+    speechmatics_agent: Annotated[Dict[str, object], PropertyInfo(alias="speechmaticsAgent")]
+
+    ultravox: SettingTurnTakingElevenRealtime
+
+
 class Setting(TypedDict, total=False):
     """
     With `provider: roark` only. Every other setting of the agent's first version,
@@ -320,6 +372,14 @@ class Setting(TypedDict, total=False):
     modalities: List[Literal["voice", "chat", "call"]]
 
     sub_agents: Annotated[Iterable[SettingSubAgent], PropertyInfo(alias="subAgents")]
+
+    turn_taking: Annotated[Optional[SettingTurnTaking], PropertyInfo(alias="turnTaking")]
+    """
+    What voice models that decide themselves when the caller has finished are set
+    to, one entry per family of models. The entry of the model the agent runs on
+    applies; the others are kept in case it switches back. A setting left out uses
+    the default of the model. Replaces every entry; null clears them all.
+    """
 
     vad_max_silence_secs: Annotated[Optional[float], PropertyInfo(alias="vadMaxSilenceSecs")]
 
