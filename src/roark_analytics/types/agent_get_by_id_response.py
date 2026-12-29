@@ -1,6 +1,6 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-from typing import List, Union, Optional
+from typing import Dict, List, Union, Optional
 from typing_extensions import Literal
 
 from pydantic import Field as FieldInfo
@@ -26,6 +26,9 @@ __all__ = [
     "DataSettingSubAgent",
     "DataSettingSubAgentHandoff",
     "DataSettingSubAgentTool",
+    "DataSettingTurnTaking",
+    "DataSettingTurnTakingElevenRealtime",
+    "DataSettingTurnTakingOpenaiLive",
     "DataStt",
     "DataTt",
 ]
@@ -283,6 +286,11 @@ class AgentCascadeModelConfigStt(BaseModel):
     smart_format: Optional[bool] = FieldInfo(alias="smartFormat")
 
     turn_detection: Optional[Literal["pipeline", "provider"]] = FieldInfo(alias="turnDetection")
+    """
+    Who decides when the caller has finished: `pipeline` for Roark, `provider` for a
+    transcriber that can. Null uses the default of the model. Changing `stt` to
+    another model puts it back to null.
+    """
 
 
 class AgentCascadeModelConfigTt(BaseModel):
@@ -425,6 +433,55 @@ class DataSettingSubAgent(BaseModel):
     """
 
 
+class DataSettingTurnTakingElevenRealtime(BaseModel):
+    detector: Optional[Literal["roark", "model"]] = None
+
+
+class DataSettingTurnTakingOpenaiLive(BaseModel):
+    detector: Optional[Literal["roark", "model"]] = None
+
+    speech_eagerness: Optional[Literal["high", "medium", "low"]] = FieldInfo(alias="speechEagerness", default=None)
+
+
+class DataSettingTurnTaking(BaseModel):
+    """
+    What voice models that decide themselves when the caller has finished are set
+    to, one entry per family of models. The entry of the model the agent runs on
+    applies; the others are kept in case it switches back. A setting left out uses
+    the default of the model. Null sets nothing.
+    """
+
+    aircaps: Optional[Dict[str, object]] = None
+
+    deepgram_flux: Optional[Dict[str, object]] = FieldInfo(alias="deepgramFlux", default=None)
+
+    eleven_realtime: Optional[DataSettingTurnTakingElevenRealtime] = FieldInfo(alias="elevenRealtime", default=None)
+
+    gemini_live: Optional[DataSettingTurnTakingElevenRealtime] = FieldInfo(alias="geminiLive", default=None)
+
+    grok_voice: Optional[DataSettingTurnTakingElevenRealtime] = FieldInfo(alias="grokVoice", default=None)
+
+    nova_sonic: Optional[DataSettingTurnTakingElevenRealtime] = FieldInfo(alias="novaSonic", default=None)
+
+    openai_live: Optional[DataSettingTurnTakingOpenaiLive] = FieldInfo(alias="openaiLive", default=None)
+
+    openai_realtime: Optional[DataSettingTurnTakingElevenRealtime] = FieldInfo(alias="openaiRealtime", default=None)
+
+    phonic: Optional[DataSettingTurnTakingElevenRealtime] = None
+
+    rime_prism: Optional[DataSettingTurnTakingElevenRealtime] = FieldInfo(alias="rimePrism", default=None)
+
+    smallest_hydra: Optional[DataSettingTurnTakingElevenRealtime] = FieldInfo(alias="smallestHydra", default=None)
+
+    smallest_pulse: Optional[Dict[str, object]] = FieldInfo(alias="smallestPulse", default=None)
+
+    soniox: Optional[Dict[str, object]] = None
+
+    speechmatics_agent: Optional[Dict[str, object]] = FieldInfo(alias="speechmaticsAgent", default=None)
+
+    ultravox: Optional[DataSettingTurnTakingElevenRealtime] = None
+
+
 class DataSetting(BaseModel):
     """Every setting of the version the agent runs."""
 
@@ -511,6 +568,14 @@ class DataSetting(BaseModel):
 
     sub_agents: List[DataSettingSubAgent] = FieldInfo(alias="subAgents")
     """The main agent (key `main`) first, then the sub-agents it can hand the call to."""
+
+    turn_taking: Optional[DataSettingTurnTaking] = FieldInfo(alias="turnTaking")
+    """
+    What voice models that decide themselves when the caller has finished are set
+    to, one entry per family of models. The entry of the model the agent runs on
+    applies; the others are kept in case it switches back. A setting left out uses
+    the default of the model. Null sets nothing.
+    """
 
     vad_max_silence_secs: Optional[float] = FieldInfo(alias="vadMaxSilenceSecs")
     """
@@ -740,6 +805,32 @@ class Data(BaseModel):
     The voice the agent speaks with. Returned when reading, creating or updating one
     agent. Null for an agent Roark does not run, or when it runs on a
     speech-to-speech model.
+    """
+
+    turn_taking_in_use: Optional[
+        Literal[
+            "roark",
+            "openaiLive",
+            "openaiRealtime",
+            "geminiLive",
+            "grokVoice",
+            "novaSonic",
+            "ultravox",
+            "elevenRealtime",
+            "rimePrism",
+            "phonic",
+            "smallestHydra",
+            "deepgramFlux",
+            "speechmaticsAgent",
+            "soniox",
+            "smallestPulse",
+            "aircaps",
+        ]
+    ] = FieldInfo(alias="turnTakingInUse", default=None)
+    """
+    Who decides when the caller has finished: `roark`, by the vad settings, else the
+    model the agent runs on, by its entry of `turnTaking`. Read-only. Null while the
+    agent has no model or takes only chats.
     """
 
 
