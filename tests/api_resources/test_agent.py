@@ -162,14 +162,14 @@ class TestAgent:
     @parametrize
     def test_method_update(self, client: Roark) -> None:
         agent = client.agent.update(
-            agent_id="agentId",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(AgentUpdateResponse, agent, path=["response"])
 
     @parametrize
     def test_method_update_with_all_params(self, client: Roark) -> None:
         agent = client.agent.update(
-            agent_id="agentId",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             add_knowledge_bases=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             add_tools=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             autoimprove={
@@ -275,7 +275,7 @@ class TestAgent:
     @parametrize
     def test_raw_response_update(self, client: Roark) -> None:
         response = client.agent.with_raw_response.update(
-            agent_id="agentId",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
 
         assert response.is_closed is True
@@ -286,7 +286,7 @@ class TestAgent:
     @parametrize
     def test_streaming_response_update(self, client: Roark) -> None:
         with client.agent.with_streaming_response.update(
-            agent_id="agentId",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -341,14 +341,14 @@ class TestAgent:
     @parametrize
     def test_method_delete(self, client: Roark) -> None:
         agent = client.agent.delete(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(AgentDeleteResponse, agent, path=["response"])
 
     @parametrize
     def test_raw_response_delete(self, client: Roark) -> None:
         response = client.agent.with_raw_response.delete(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
 
         assert response.is_closed is True
@@ -359,7 +359,7 @@ class TestAgent:
     @parametrize
     def test_streaming_response_delete(self, client: Roark) -> None:
         with client.agent.with_streaming_response.delete(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -379,14 +379,14 @@ class TestAgent:
     @parametrize
     def test_method_get_by_id(self, client: Roark) -> None:
         agent = client.agent.get_by_id(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(AgentGetByIDResponse, agent, path=["response"])
 
     @parametrize
     def test_raw_response_get_by_id(self, client: Roark) -> None:
         response = client.agent.with_raw_response.get_by_id(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
 
         assert response.is_closed is True
@@ -397,7 +397,7 @@ class TestAgent:
     @parametrize
     def test_streaming_response_get_by_id(self, client: Roark) -> None:
         with client.agent.with_streaming_response.get_by_id(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -583,14 +583,14 @@ class TestAsyncAgent:
     @parametrize
     async def test_method_update(self, async_client: AsyncRoark) -> None:
         agent = await async_client.agent.update(
-            agent_id="agentId",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(AgentUpdateResponse, agent, path=["response"])
 
     @parametrize
     async def test_method_update_with_all_params(self, async_client: AsyncRoark) -> None:
         agent = await async_client.agent.update(
-            agent_id="agentId",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             add_knowledge_bases=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             add_tools=["182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"],
             autoimprove={
@@ -696,7 +696,7 @@ class TestAsyncAgent:
     @parametrize
     async def test_raw_response_update(self, async_client: AsyncRoark) -> None:
         response = await async_client.agent.with_raw_response.update(
-            agent_id="agentId",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
 
         assert response.is_closed is True
@@ -707,7 +707,7 @@ class TestAsyncAgent:
     @parametrize
     async def test_streaming_response_update(self, async_client: AsyncRoark) -> None:
         async with async_client.agent.with_streaming_response.update(
-            agent_id="agentId",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -762,14 +762,14 @@ class TestAsyncAgent:
     @parametrize
     async def test_method_delete(self, async_client: AsyncRoark) -> None:
         agent = await async_client.agent.delete(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(AgentDeleteResponse, agent, path=["response"])
 
     @parametrize
     async def test_raw_response_delete(self, async_client: AsyncRoark) -> None:
         response = await async_client.agent.with_raw_response.delete(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
 
         assert response.is_closed is True
@@ -780,7 +780,7 @@ class TestAsyncAgent:
     @parametrize
     async def test_streaming_response_delete(self, async_client: AsyncRoark) -> None:
         async with async_client.agent.with_streaming_response.delete(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
@@ -800,14 +800,14 @@ class TestAsyncAgent:
     @parametrize
     async def test_method_get_by_id(self, async_client: AsyncRoark) -> None:
         agent = await async_client.agent.get_by_id(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
         assert_matches_type(AgentGetByIDResponse, agent, path=["response"])
 
     @parametrize
     async def test_raw_response_get_by_id(self, async_client: AsyncRoark) -> None:
         response = await async_client.agent.with_raw_response.get_by_id(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         )
 
         assert response.is_closed is True
@@ -818,7 +818,7 @@ class TestAsyncAgent:
     @parametrize
     async def test_streaming_response_get_by_id(self, async_client: AsyncRoark) -> None:
         async with async_client.agent.with_streaming_response.get_by_id(
-            "agentId",
+            "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
         ) as response:
             assert not response.is_closed
             assert response.http_request.headers.get("X-Stainless-Lang") == "python"
