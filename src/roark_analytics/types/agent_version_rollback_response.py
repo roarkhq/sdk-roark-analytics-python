@@ -557,6 +557,27 @@ class Data(BaseModel):
     version_number: Optional[int] = FieldInfo(alias="versionNumber")
     """v1, v2, ... assigned on publish; null on a draft."""
 
+    while_tool_runs_after_seconds: Optional[int] = FieldInfo(alias="whileToolRunsAfterSeconds")
+    """How many seconds a tool runs before whileToolRunsMessage is said, 1 to 30."""
+
+    while_tool_runs_message: Optional[str] = FieldInfo(alias="whileToolRunsMessage")
+    """
+    The line the agent says with whileToolRunsMode SPEAK_TEXT. A tool with a line of
+    its own says that instead.
+    """
+
+    while_tool_runs_mode: Optional[Literal["MODEL_DECIDES", "SAY_NOTHING", "SPEAK_TEXT"]] = FieldInfo(
+        alias="whileToolRunsMode"
+    )
+    """
+    What the agent says on a call while a tool runs. `MODEL_DECIDES`: whatever its
+    model says by itself. `SAY_NOTHING`: the model is kept quiet; some models can
+    still say a few words of their own. `SPEAK_TEXT`: `whileToolRunsMessage` once a
+    tool has run for `whileToolRunsAfterSeconds`, both then required. A choice the
+    model of the agent does not have is refused. Null: the model decides on phone
+    and web calls, and says nothing on a device where the model can be kept quiet.
+    """
+
     issues: Optional[List[DataIssue]] = None
     """
     Why this version cannot run; empty when it can be published. Returned when
