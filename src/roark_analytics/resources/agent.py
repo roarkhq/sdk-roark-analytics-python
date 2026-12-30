@@ -378,7 +378,8 @@ class AgentResource(SyncAPIResource):
         draft up to date in the Roark app; over the API, discard it and send its
         settings again with `saveAsDraft: true`. All of the request is saved or none of
         it. A field this update does not know is refused with 400. `PUT` changes only
-        what is sent.
+        what is sent. An agent managed by config as code is refused with 409
+        (`agent_config_managed`): change it in your config and apply.
 
         Args:
           add_knowledge_bases: For an agent Roark runs only. Knowledge bases to give the agent, keeping the
@@ -1035,7 +1036,8 @@ class AsyncAgentResource(AsyncAPIResource):
         draft up to date in the Roark app; over the API, discard it and send its
         settings again with `saveAsDraft: true`. All of the request is saved or none of
         it. A field this update does not know is refused with 400. `PUT` changes only
-        what is sent.
+        what is sent. An agent managed by config as code is refused with 409
+        (`agent_config_managed`): change it in your config and apply.
 
         Args:
           add_knowledge_bases: For an agent Roark runs only. Knowledge bases to give the agent, keeping the
