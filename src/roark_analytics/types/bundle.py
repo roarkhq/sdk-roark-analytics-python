@@ -90,6 +90,9 @@ __all__ = [
     "SimulationPlanConfigScheduleUnionMember4",
     "SimulationPlanConfigScheduleUnionMember5",
     "SimulationPlanMetricConfig",
+    "Source",
+    "SourceAgent",
+    "SourceAgentValueFile",
     "ThresholdMetricConfig",
     "ToolConfig",
     "ToolConfigHandlerUnionMember0",
@@ -1884,6 +1887,45 @@ class ProjectConfig(BaseModel):
     ] = None
 
 
+class SourceAgentValueFile(BaseModel):
+    at: str
+
+    file: str
+
+
+class SourceAgent(BaseModel):
+    name: str
+    """The name the config gives the agent"""
+
+    file: Optional[str] = None
+    """The config file of the agent, from the top of the repository"""
+
+    project: Optional[str] = None
+    """The project the agent is listed under, in a bundle sent with an organization key"""
+
+    value_files: Optional[List[SourceAgentValueFile]] = FieldInfo(alias="valueFiles", default=None)
+    """
+    The files its values were loaded from with `file://`. `at` is where the value
+    is, such as `prompt` or `settings.subAgents.0.systemPrompt`
+    """
+
+
+class Source(BaseModel):
+    agents: Optional[List[SourceAgent]] = None
+
+    branch: Optional[str] = None
+
+    commit_sha: Optional[str] = FieldInfo(alias="commitSha", default=None)
+
+    origin: Optional[Literal["GITHUB_ACTIONS", "GIT"]] = None
+    """Whether the client read this from a GitHub Actions run or from git in the folder"""
+
+    repository: Optional[str] = None
+    """The repository on its host, without an address or a sign-in"""
+
+    repository_host: Optional[str] = FieldInfo(alias="repositoryHost", default=None)
+
+
 class Bundle(BaseModel):
     resources: List[
         Union[
@@ -1914,3 +1956,5 @@ class Bundle(BaseModel):
     prune: Optional[bool] = None
 
     save_as_draft: Optional[bool] = FieldInfo(alias="saveAsDraft", default=None)
+
+    source: Optional[Source] = None

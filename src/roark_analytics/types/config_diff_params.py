@@ -91,6 +91,9 @@ __all__ = [
     "SimulationPlanConfigScheduleUnionMember4",
     "SimulationPlanConfigScheduleUnionMember5",
     "SimulationPlanMetricConfig",
+    "Source",
+    "SourceAgent",
+    "SourceAgentValueFile",
     "ThresholdMetricConfig",
     "ToolConfig",
     "ToolConfigHandlerUnionMember0",
@@ -1888,6 +1891,45 @@ class ProjectConfig(TypedDict, total=False):
     ]
 
 
+class SourceAgentValueFile(TypedDict, total=False):
+    at: Required[str]
+
+    file: Required[str]
+
+
+class SourceAgent(TypedDict, total=False):
+    name: Required[str]
+    """The name the config gives the agent"""
+
+    file: str
+    """The config file of the agent, from the top of the repository"""
+
+    project: str
+    """The project the agent is listed under, in a bundle sent with an organization key"""
+
+    value_files: Annotated[Iterable[SourceAgentValueFile], PropertyInfo(alias="valueFiles")]
+    """
+    The files its values were loaded from with `file://`. `at` is where the value
+    is, such as `prompt` or `settings.subAgents.0.systemPrompt`
+    """
+
+
+class Source(TypedDict, total=False):
+    agents: Iterable[SourceAgent]
+
+    branch: str
+
+    commit_sha: Annotated[str, PropertyInfo(alias="commitSha")]
+
+    origin: Literal["GITHUB_ACTIONS", "GIT"]
+    """Whether the client read this from a GitHub Actions run or from git in the folder"""
+
+    repository: str
+    """The repository on its host, without an address or a sign-in"""
+
+    repository_host: Annotated[str, PropertyInfo(alias="repositoryHost")]
+
+
 class ConfigDiffParams(TypedDict, total=False):
     resources: Required[
         List[
@@ -1920,3 +1962,5 @@ class ConfigDiffParams(TypedDict, total=False):
     prune: bool
 
     save_as_draft: Annotated[bool, PropertyInfo(alias="saveAsDraft")]
+
+    source: Source

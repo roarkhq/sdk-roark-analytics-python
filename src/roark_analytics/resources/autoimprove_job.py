@@ -341,7 +341,9 @@ class AutoimproveJobResource(SyncAPIResource):
         """
         Fetch one job with its full worklog: every step Roark took, the validation
         batches with their pass-rate movement, any question it is waiting on, and its
-        final report once concluded.
+        final report once concluded. For an agent managed by config as code it also has
+        the lines to put in the config, in `configChange`: Roark marks the job live when
+        an apply of the config has them.
 
         Args:
           extra_headers: Send extra headers
@@ -419,11 +421,15 @@ class AutoimproveJobResource(SyncAPIResource):
         Undo a promoted job on an agent hosted on Roark: the version that was live
         before the job goes live again, published as a new version. Only the latest
         change can be undone this way. Once a version with other changes is live, roll
-        back to the version you want through the agent version endpoints instead. The
-        body is optional. Send `reopenIssue: true` to reopen the issue the job resolved
-        at the same time (issueReopenedAt says when it did). Roark does not start
-        another job for that issue by itself, so it waits for you. Without it, the issue
-        stays resolved.
+        back to the version you want through the agent version endpoints instead. A job
+        that went live through an apply of a config as code (`configOutcome` is
+        LIVE_AS_TESTED or LIVE_WITH_CHANGES) is not rolled back here: it returns a
+        conflict with the code `agent_config_managed`. Take its change out of the config
+        and apply again, and Roark marks the job rolled back. `configChange` of the job
+        has the lines to take out. The body is optional. Send `reopenIssue: true` to
+        reopen the issue the job resolved at the same time (issueReopenedAt says when it
+        did). Roark does not start another job for that issue by itself, so it waits for
+        you. Without it, the issue stays resolved.
 
         Args:
           reopen_issue: Also reopen the issue the job resolved, in the same step. The issue is reopened,
@@ -797,7 +803,9 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
         """
         Fetch one job with its full worklog: every step Roark took, the validation
         batches with their pass-rate movement, any question it is waiting on, and its
-        final report once concluded.
+        final report once concluded. For an agent managed by config as code it also has
+        the lines to put in the config, in `configChange`: Roark marks the job live when
+        an apply of the config has them.
 
         Args:
           extra_headers: Send extra headers
@@ -875,11 +883,15 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
         Undo a promoted job on an agent hosted on Roark: the version that was live
         before the job goes live again, published as a new version. Only the latest
         change can be undone this way. Once a version with other changes is live, roll
-        back to the version you want through the agent version endpoints instead. The
-        body is optional. Send `reopenIssue: true` to reopen the issue the job resolved
-        at the same time (issueReopenedAt says when it did). Roark does not start
-        another job for that issue by itself, so it waits for you. Without it, the issue
-        stays resolved.
+        back to the version you want through the agent version endpoints instead. A job
+        that went live through an apply of a config as code (`configOutcome` is
+        LIVE_AS_TESTED or LIVE_WITH_CHANGES) is not rolled back here: it returns a
+        conflict with the code `agent_config_managed`. Take its change out of the config
+        and apply again, and Roark marks the job rolled back. `configChange` of the job
+        has the lines to take out. The body is optional. Send `reopenIssue: true` to
+        reopen the issue the job resolved at the same time (issueReopenedAt says when it
+        did). Roark does not start another job for that issue by itself, so it waits for
+        you. Without it, the issue stays resolved.
 
         Args:
           reopen_issue: Also reopen the issue the job resolved, in the same step. The issue is reopened,

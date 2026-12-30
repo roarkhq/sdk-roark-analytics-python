@@ -137,6 +137,21 @@ class TestConfig:
             ],
             prune=True,
             save_as_draft=True,
+            source={
+                "agents": [
+                    {
+                        "name": "name",
+                        "file": "roark/agents/lobby.yaml",
+                        "project": "project",
+                        "value_files": [{"at": "at", "file": "file"}],
+                    }
+                ],
+                "branch": "branch",
+                "commit_sha": "commitSha",
+                "origin": "GITHUB_ACTIONS",
+                "repository": "acme/voice-agents",
+                "repository_host": "github.com",
+            },
         )
         assert_matches_type(ConfigApplyResponse, config, path=["response"])
 
@@ -281,6 +296,21 @@ class TestConfig:
             ],
             prune=True,
             save_as_draft=True,
+            source={
+                "agents": [
+                    {
+                        "name": "name",
+                        "file": "roark/agents/lobby.yaml",
+                        "project": "project",
+                        "value_files": [{"at": "at", "file": "file"}],
+                    }
+                ],
+                "branch": "branch",
+                "commit_sha": "commitSha",
+                "origin": "GITHUB_ACTIONS",
+                "repository": "acme/voice-agents",
+                "repository_host": "github.com",
+            },
         )
         assert_matches_type(ConfigDiffResponse, config, path=["response"])
 
@@ -431,6 +461,21 @@ class TestAsyncConfig:
             ],
             prune=True,
             save_as_draft=True,
+            source={
+                "agents": [
+                    {
+                        "name": "name",
+                        "file": "roark/agents/lobby.yaml",
+                        "project": "project",
+                        "value_files": [{"at": "at", "file": "file"}],
+                    }
+                ],
+                "branch": "branch",
+                "commit_sha": "commitSha",
+                "origin": "GITHUB_ACTIONS",
+                "repository": "acme/voice-agents",
+                "repository_host": "github.com",
+            },
         )
         assert_matches_type(ConfigApplyResponse, config, path=["response"])
 
@@ -575,6 +620,21 @@ class TestAsyncConfig:
             ],
             prune=True,
             save_as_draft=True,
+            source={
+                "agents": [
+                    {
+                        "name": "name",
+                        "file": "roark/agents/lobby.yaml",
+                        "project": "project",
+                        "value_files": [{"at": "at", "file": "file"}],
+                    }
+                ],
+                "branch": "branch",
+                "commit_sha": "commitSha",
+                "origin": "GITHUB_ACTIONS",
+                "repository": "acme/voice-agents",
+                "repository_host": "github.com",
+            },
         )
         assert_matches_type(ConfigDiffResponse, config, path=["response"])
 
