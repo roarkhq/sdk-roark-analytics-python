@@ -17,6 +17,7 @@ __all__ = [
     "AgentSpeechToSpeechModelConfigSpeechToSpeech",
     "Data",
     "DataAutoimprove",
+    "DataConfigSource",
     "DataDraft",
     "DataKnowledgeBase",
     "DataLiveVersion",
@@ -168,6 +169,45 @@ class DataSetup(BaseModel):
     could not be started: request one with `POST
     /v1/simulation/generations/resources`.
     """
+
+
+class DataConfigSource(BaseModel):
+    """
+    Where the config of an agent managed by config as code lives, as the CLI that
+    applied it said. Read only: the next apply sets it.
+    """
+
+    applied_at: str = FieldInfo(alias="appliedAt")
+    """When the config of the agent was last applied, in ISO 8601 format"""
+
+    branch: Optional[str]
+
+    commit_sha: Optional[str] = FieldInfo(alias="commitSha")
+    """
+    The commit that was applied. Null when the files had changes that were not
+    committed
+    """
+
+    file: Optional[str]
+    """The config file of the agent, from the top of the repository"""
+
+    origin: Optional[Literal["GITHUB_ACTIONS", "GIT"]]
+    """Whether the CLI read this from a GitHub Actions run or from git in the folder"""
+
+    repository: Optional[str]
+    """The repository the config was applied from. Null when no apply named it"""
+
+    repository_host: Optional[str] = FieldInfo(alias="repositoryHost")
+    """The host of the repository. Null when no apply named it"""
+
+    source_at: Optional[str] = FieldInfo(alias="sourceAt")
+    """
+    When an apply last said where it ran, in ISO 8601 format. Earlier than
+    `appliedAt` when the later ones did not say
+    """
+
+    value_files: Dict[str, str] = FieldInfo(alias="valueFiles")
+    """The files its values are loaded from, by the field that loads each"""
 
 
 class DataDraft(BaseModel):
@@ -850,6 +890,12 @@ class Data(BaseModel):
 
     website_url: Optional[str] = FieldInfo(alias="websiteUrl")
     """The business's website, which simulation setup reads"""
+
+    config_source: Optional[DataConfigSource] = FieldInfo(alias="configSource", default=None)
+    """
+    The repository and the files the agent was applied from. Only on one agent, not
+    in lists. Null for an agent that is not managed by config as code.
+    """
 
     draft: Optional[DataDraft] = None
     """

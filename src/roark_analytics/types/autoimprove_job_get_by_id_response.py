@@ -9,7 +9,62 @@ from .._models import BaseModel
 from .autoimprove_log_entry import AutoimproveLogEntry
 from .autoimprove_job_effect import AutoimproveJobEffect
 
-__all__ = ["AutoimproveJobGetByIDResponse", "Data"]
+__all__ = [
+    "AutoimproveJobGetByIDResponse",
+    "Data",
+    "DataConfigChange",
+    "DataConfigChangeFile",
+    "DataConfigChangeLeftOut",
+]
+
+
+class DataConfigChangeFile(BaseModel):
+    action: Literal["SET", "INSERT", "REMOVE", "REPLACE"]
+
+    after_line: Optional[str] = FieldInfo(alias="afterLine")
+
+    file: Optional[str]
+
+    hint: Optional[str]
+
+    instruction: str
+
+    lines: str
+
+    prompt_text: Optional[str] = FieldInfo(alias="promptText")
+
+    settings: List[str]
+
+    take_out: List[str] = FieldInfo(alias="takeOut")
+
+
+class DataConfigChangeLeftOut(BaseModel):
+    reason: str
+
+    settings: List[str]
+
+
+class DataConfigChange(BaseModel):
+    """
+    For an agent managed by config as code: what to change in its config. While the
+    job is in AWAITING_PROMOTE, the change that makes it live; once it is live
+    through the config, the change that undoes it. Worked out from the agent's live
+    settings on each read. Null for any other job, and when it cannot be worked out.
+    """
+
+    commit_sha: Optional[str] = FieldInfo(alias="commitSha")
+
+    files: List[DataConfigChangeFile]
+
+    left_out: List[DataConfigChangeLeftOut] = FieldInfo(alias="leftOut")
+
+    note: Optional[str]
+
+    purpose: Literal["APPLY", "UNDO"]
+
+    text: str
+
+    title: str
 
 
 class Data(BaseModel):
@@ -29,6 +84,32 @@ class Data(BaseModel):
 
     concluded_at: Optional[str] = FieldInfo(alias="concludedAt")
     """When the job reached a terminal status (ISO 8601)."""
+
+    config_change: Optional[DataConfigChange] = FieldInfo(alias="configChange")
+    """
+    For an agent managed by config as code: what to change in its config. While the
+    job is in AWAITING_PROMOTE, the change that makes it live; once it is live
+    through the config, the change that undoes it. Worked out from the agent's live
+    settings on each read. Null for any other job, and when it cannot be worked out.
+    """
+
+    config_outcome: Optional[Literal["LIVE_AS_TESTED", "LIVE_WITH_CHANGES", "UNDONE", "OUT_OF_DATE"]] = FieldInfo(
+        alias="configOutcome"
+    )
+    """
+    For an agent managed by config as code: what an apply of the config did with the
+    job. LIVE_AS_TESTED: the config has the job's changes as they were tested.
+    LIVE_WITH_CHANGES: it has all of them, with other edits in the same settings.
+    UNDONE: the changes were live and a later apply took them out. OUT_OF_DATE: the
+    job waited, and an apply changed the same settings to something else, so it
+    ended. Null when no apply decided it.
+    """
+
+    config_version_id: Optional[str] = FieldInfo(alias="configVersionId")
+    """
+    The version of the agent made by the apply that `configOutcome` is about. Null
+    with it.
+    """
 
     created_at: str = FieldInfo(alias="createdAt")
     """When the job was created (ISO 8601)."""
