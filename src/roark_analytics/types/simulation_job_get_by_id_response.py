@@ -34,7 +34,16 @@ class DataAgentEndpoint(BaseModel):
     """Agent endpoint phone number"""
 
     type: Literal[
-        "PHONE", "WEBSOCKET", "LIVEKIT", "SMALL_WEBRTC", "ELEVENLABS_WS", "KORE", "GOOGLE_CES", "DAILY", "ROARK_WEBRTC"
+        "PHONE",
+        "WEBSOCKET",
+        "LIVEKIT",
+        "SMALL_WEBRTC",
+        "ELEVENLABS_WS",
+        "KORE",
+        "GOOGLE_CES",
+        "DAILY",
+        "ROARK_WEBRTC",
+        "ROARK_DEVICE",
     ]
     """Agent endpoint type"""
 
