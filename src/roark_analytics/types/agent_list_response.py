@@ -177,7 +177,8 @@ class DataDraft(BaseModel):
     date, which is done in the Roark app. Over the API, discard it with `DELETE
     /v1/agent/{agentId}/draft` and send the settings you want to keep again with
     `PUT /v1/agent/{agentId}` and `saveAsDraft: true`: the new draft starts from the
-    live version.
+    live version. On an agent managed by config as code, change them in your config
+    and apply instead.
     """
 
     needs_review: List[str] = FieldInfo(alias="needsReview")
