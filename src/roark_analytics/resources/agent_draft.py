@@ -59,7 +59,9 @@ class AgentDraftResource(SyncAPIResource):
     ) -> AgentDraftCreateResponse:
         """
         Opens the agent's one shared draft, a copy of the live version or of an older
-        published version. Fails with 409 when a draft is already open.
+        published version. Fails with 409 when a draft is already open. An agent managed
+        by config as code is refused with 409 (`agent_config_managed`): change it in
+        your config and apply.
 
         Args:
           from_version_id: Start from this published version instead of the live one.
@@ -102,7 +104,9 @@ class AgentDraftResource(SyncAPIResource):
 
         Omitted settings stay as they are. Pass the
         revision you read as expectedRevision to fail with 409 if anyone edited the
-        draft since, instead of applying on top of their edit.
+        draft since, instead of applying on top of their edit. An agent managed by
+        config as code is refused with 409 (`agent_config_managed`): change it in your
+        config and apply.
 
         Args:
           settings: The settings to change. Omitted settings stay as they are; null clears one to
@@ -156,7 +160,8 @@ class AgentDraftResource(SyncAPIResource):
     ) -> AgentDraftDeleteResponse:
         """Throws the open draft away and returns it.
 
-        The live version is unchanged.
+        The live version is unchanged. Works
+        on an agent managed by config as code too.
 
         Args:
           extra_headers: Send extra headers
@@ -229,7 +234,10 @@ class AgentDraftResource(SyncAPIResource):
         changed the same setting (`agent_draft_base_changed`: over the API, discard the
         draft and send its settings again with `PUT /v1/agent/{agentId}` and
         `saveAsDraft: true`), or if it changes nothing; with 400 and the issues if the
-        version cannot run.
+        version cannot run. On an agent managed by config as code, only a draft that a
+        config apply saved and nobody edited since can be published. Any other is
+        refused with 409 (`agent_config_managed`). When that draft needs review, bring
+        it up to date in the Roark app or change the config and apply.
 
         Args:
           expected_revision: The draft revision you reviewed.
@@ -296,7 +304,9 @@ class AsyncAgentDraftResource(AsyncAPIResource):
     ) -> AgentDraftCreateResponse:
         """
         Opens the agent's one shared draft, a copy of the live version or of an older
-        published version. Fails with 409 when a draft is already open.
+        published version. Fails with 409 when a draft is already open. An agent managed
+        by config as code is refused with 409 (`agent_config_managed`): change it in
+        your config and apply.
 
         Args:
           from_version_id: Start from this published version instead of the live one.
@@ -339,7 +349,9 @@ class AsyncAgentDraftResource(AsyncAPIResource):
 
         Omitted settings stay as they are. Pass the
         revision you read as expectedRevision to fail with 409 if anyone edited the
-        draft since, instead of applying on top of their edit.
+        draft since, instead of applying on top of their edit. An agent managed by
+        config as code is refused with 409 (`agent_config_managed`): change it in your
+        config and apply.
 
         Args:
           settings: The settings to change. Omitted settings stay as they are; null clears one to
@@ -393,7 +405,8 @@ class AsyncAgentDraftResource(AsyncAPIResource):
     ) -> AgentDraftDeleteResponse:
         """Throws the open draft away and returns it.
 
-        The live version is unchanged.
+        The live version is unchanged. Works
+        on an agent managed by config as code too.
 
         Args:
           extra_headers: Send extra headers
@@ -466,7 +479,10 @@ class AsyncAgentDraftResource(AsyncAPIResource):
         changed the same setting (`agent_draft_base_changed`: over the API, discard the
         draft and send its settings again with `PUT /v1/agent/{agentId}` and
         `saveAsDraft: true`), or if it changes nothing; with 400 and the issues if the
-        version cannot run.
+        version cannot run. On an agent managed by config as code, only a draft that a
+        config apply saved and nobody edited since can be published. Any other is
+        refused with 409 (`agent_config_managed`). When that draft needs review, bring
+        it up to date in the Roark app or change the config and apply.
 
         Args:
           expected_revision: The draft revision you reviewed.
