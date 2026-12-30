@@ -367,6 +367,14 @@ class Setting(TypedDict, total=False):
 
     vad_stop_secs: Annotated[Optional[float], PropertyInfo(alias="vadStopSecs")]
 
+    while_tool_runs_after_seconds: Annotated[Optional[int], PropertyInfo(alias="whileToolRunsAfterSeconds")]
+
+    while_tool_runs_message: Annotated[Optional[str], PropertyInfo(alias="whileToolRunsMessage")]
+
+    while_tool_runs_mode: Annotated[
+        Optional[Literal["MODEL_DECIDES", "SAY_NOTHING", "SPEAK_TEXT"]], PropertyInfo(alias="whileToolRunsMode")
+    ]
+
 
 class AgentDraftUpdateParams(TypedDict, total=False):
     settings: Required[Setting]

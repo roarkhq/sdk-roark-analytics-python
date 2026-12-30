@@ -167,6 +167,9 @@ class TestAgentDraft:
                 "vad_max_silence_secs": 0,
                 "vad_start_secs": 0,
                 "vad_stop_secs": 0,
+                "while_tool_runs_after_seconds": 1,
+                "while_tool_runs_message": "x",
+                "while_tool_runs_mode": "MODEL_DECIDES",
             },
             expected_revision=1,
         )
@@ -483,6 +486,9 @@ class TestAsyncAgentDraft:
                 "vad_max_silence_secs": 0,
                 "vad_start_secs": 0,
                 "vad_stop_secs": 0,
+                "while_tool_runs_after_seconds": 1,
+                "while_tool_runs_message": "x",
+                "while_tool_runs_mode": "MODEL_DECIDES",
             },
             expected_revision=1,
         )

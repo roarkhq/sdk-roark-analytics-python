@@ -425,6 +425,14 @@ class AgentConfigSetting(BaseModel):
 
     vad_stop_secs: Optional[float] = FieldInfo(alias="vadStopSecs", default=None)
 
+    while_tool_runs_after_seconds: Optional[int] = FieldInfo(alias="whileToolRunsAfterSeconds", default=None)
+
+    while_tool_runs_message: Optional[str] = FieldInfo(alias="whileToolRunsMessage", default=None)
+
+    while_tool_runs_mode: Optional[Literal["MODEL_DECIDES", "SAY_NOTHING", "SPEAK_TEXT"]] = FieldInfo(
+        alias="whileToolRunsMode", default=None
+    )
+
 
 class AgentConfigStt(BaseModel):
     model: str
