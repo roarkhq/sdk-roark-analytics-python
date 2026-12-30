@@ -128,15 +128,15 @@ class Autoimprove(TypedDict, total=False):
     improves the agent by itself, and still changes them when a person asks it to.
     Every other part Roarky may change. PROMPT: the instructions the agent and its
     sub-agents follow; CALL_SETTINGS: how a conversation starts and ends: the first
-    message, end phrases and timeouts; TRANSCRIBER: the transcriber that hears the
-    caller, with its key terms; LLM_MODEL: the language model, with its temperature
-    and token limit; VOICE: the voice the agent speaks in, with its speed and
-    stability; LANGUAGE: the language the agent listens and speaks in; TURN_TAKING:
-    when the agent replies and whether callers can interrupt; SUB_AGENTS: the
-    sub-agents the agent hands a conversation to, and when; TOOLS: the tools the
-    agent can use during a conversation; OTHER: any other setting of an agent Roark
-    connects to. Replaces the agent's list: send every part you keep, and [] to let
-    Roarky change everything.
+    message, end phrases and timeouts, and what the agent says while a tool runs;
+    TRANSCRIBER: the transcriber that hears the caller, with its key terms;
+    LLM_MODEL: the language model, with its temperature and token limit; VOICE: the
+    voice the agent speaks in, with its speed and stability; LANGUAGE: the language
+    the agent listens and speaks in; TURN_TAKING: when the agent replies and whether
+    callers can interrupt; SUB_AGENTS: the sub-agents the agent hands a conversation
+    to, and when; TOOLS: the tools the agent can use during a conversation; OTHER:
+    any other setting of an agent Roark connects to. Replaces the agent's list: send
+    every part you keep, and [] to let Roarky change everything.
     """
 
 
@@ -493,6 +493,14 @@ class Setting(TypedDict, total=False):
     vad_start_secs: Annotated[Optional[float], PropertyInfo(alias="vadStartSecs")]
 
     vad_stop_secs: Annotated[Optional[float], PropertyInfo(alias="vadStopSecs")]
+
+    while_tool_runs_after_seconds: Annotated[Optional[int], PropertyInfo(alias="whileToolRunsAfterSeconds")]
+
+    while_tool_runs_message: Annotated[Optional[str], PropertyInfo(alias="whileToolRunsMessage")]
+
+    while_tool_runs_mode: Annotated[
+        Optional[Literal["MODEL_DECIDES", "SAY_NOTHING", "SPEAK_TEXT"]], PropertyInfo(alias="whileToolRunsMode")
+    ]
 
 
 class Stt(TypedDict, total=False):
