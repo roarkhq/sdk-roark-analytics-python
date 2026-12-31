@@ -33,10 +33,14 @@ class TestSimulationToolFixture:
     def test_method_create_with_all_params(self, client: Roark) -> None:
         simulation_tool_fixture = client.simulation_tool_fixture.create(
             tool_name="lookup_availability",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             argument_match={"card_last4": "4417"},
+            customer_flow_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             customer_flow_variant_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             description="Forces the no-availability branch",
             enabled=True,
+            message="The calendar is down for maintenance.",
+            outcome="ANSWERS",
             response={"slots": []},
             responses=[{"slots": []}, {"slots": ["2026-12-18T10:00:00Z"]}],
         )
@@ -79,6 +83,8 @@ class TestSimulationToolFixture:
             fixture_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             description="description",
             enabled=True,
+            message="message",
+            outcome="ANSWERS",
             response="response",
             responses=["responses"],
         )
@@ -202,10 +208,14 @@ class TestAsyncSimulationToolFixture:
     async def test_method_create_with_all_params(self, async_client: AsyncRoark) -> None:
         simulation_tool_fixture = await async_client.simulation_tool_fixture.create(
             tool_name="lookup_availability",
+            agent_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             argument_match={"card_last4": "4417"},
+            customer_flow_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             customer_flow_variant_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             description="Forces the no-availability branch",
             enabled=True,
+            message="The calendar is down for maintenance.",
+            outcome="ANSWERS",
             response={"slots": []},
             responses=[{"slots": []}, {"slots": ["2026-12-18T10:00:00Z"]}],
         )
@@ -248,6 +258,8 @@ class TestAsyncSimulationToolFixture:
             fixture_id="182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
             description="description",
             enabled=True,
+            message="message",
+            outcome="ANSWERS",
             response="response",
             responses=["responses"],
         )

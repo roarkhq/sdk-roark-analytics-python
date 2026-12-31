@@ -77,6 +77,7 @@ if TYPE_CHECKING:
         metric_collection_job,
         phone_number_end_user,
         simulation_audio_clip,
+        agent_device_tool_list,
         simulation_environment,
         agent_autoimprove_suite,
         customer_flow_edge_case,
@@ -133,6 +134,7 @@ if TYPE_CHECKING:
     from .resources.metric_collection_job import MetricCollectionJobResource, AsyncMetricCollectionJobResource
     from .resources.phone_number_end_user import PhoneNumberEndUserResource, AsyncPhoneNumberEndUserResource
     from .resources.simulation_audio_clip import SimulationAudioClipResource, AsyncSimulationAudioClipResource
+    from .resources.agent_device_tool_list import AgentDeviceToolListResource, AsyncAgentDeviceToolListResource
     from .resources.simulation_environment import SimulationEnvironmentResource, AsyncSimulationEnvironmentResource
     from .resources.agent_autoimprove_suite import AgentAutoimproveSuiteResource, AsyncAgentAutoimproveSuiteResource
     from .resources.customer_flow_edge_case import CustomerFlowEdgeCaseResource, AsyncCustomerFlowEdgeCaseResource
@@ -465,6 +467,12 @@ class Roark(SyncAPIClient):
         from .resources.agent_prompt import AgentPromptResource
 
         return AgentPromptResource(self)
+
+    @cached_property
+    def agent_device_tool_list(self) -> AgentDeviceToolListResource:
+        from .resources.agent_device_tool_list import AgentDeviceToolListResource
+
+        return AgentDeviceToolListResource(self)
 
     @cached_property
     def agent_timeline(self) -> AgentTimelineResource:
@@ -991,6 +999,12 @@ class AsyncRoark(AsyncAPIClient):
         return AsyncAgentPromptResource(self)
 
     @cached_property
+    def agent_device_tool_list(self) -> AsyncAgentDeviceToolListResource:
+        from .resources.agent_device_tool_list import AsyncAgentDeviceToolListResource
+
+        return AsyncAgentDeviceToolListResource(self)
+
+    @cached_property
     def agent_timeline(self) -> AsyncAgentTimelineResource:
         from .resources.agent_timeline import AsyncAgentTimelineResource
 
@@ -1456,6 +1470,12 @@ class RoarkWithRawResponse:
         return AgentPromptResourceWithRawResponse(self._client.agent_prompt)
 
     @cached_property
+    def agent_device_tool_list(self) -> agent_device_tool_list.AgentDeviceToolListResourceWithRawResponse:
+        from .resources.agent_device_tool_list import AgentDeviceToolListResourceWithRawResponse
+
+        return AgentDeviceToolListResourceWithRawResponse(self._client.agent_device_tool_list)
+
+    @cached_property
     def agent_timeline(self) -> agent_timeline.AgentTimelineResourceWithRawResponse:
         from .resources.agent_timeline import AgentTimelineResourceWithRawResponse
 
@@ -1797,6 +1817,12 @@ class AsyncRoarkWithRawResponse:
         return AsyncAgentPromptResourceWithRawResponse(self._client.agent_prompt)
 
     @cached_property
+    def agent_device_tool_list(self) -> agent_device_tool_list.AsyncAgentDeviceToolListResourceWithRawResponse:
+        from .resources.agent_device_tool_list import AsyncAgentDeviceToolListResourceWithRawResponse
+
+        return AsyncAgentDeviceToolListResourceWithRawResponse(self._client.agent_device_tool_list)
+
+    @cached_property
     def agent_timeline(self) -> agent_timeline.AsyncAgentTimelineResourceWithRawResponse:
         from .resources.agent_timeline import AsyncAgentTimelineResourceWithRawResponse
 
@@ -2136,6 +2162,12 @@ class RoarkWithStreamedResponse:
         from .resources.agent_prompt import AgentPromptResourceWithStreamingResponse
 
         return AgentPromptResourceWithStreamingResponse(self._client.agent_prompt)
+
+    @cached_property
+    def agent_device_tool_list(self) -> agent_device_tool_list.AgentDeviceToolListResourceWithStreamingResponse:
+        from .resources.agent_device_tool_list import AgentDeviceToolListResourceWithStreamingResponse
+
+        return AgentDeviceToolListResourceWithStreamingResponse(self._client.agent_device_tool_list)
 
     @cached_property
     def agent_timeline(self) -> agent_timeline.AgentTimelineResourceWithStreamingResponse:
@@ -2483,6 +2515,12 @@ class AsyncRoarkWithStreamedResponse:
         from .resources.agent_prompt import AsyncAgentPromptResourceWithStreamingResponse
 
         return AsyncAgentPromptResourceWithStreamingResponse(self._client.agent_prompt)
+
+    @cached_property
+    def agent_device_tool_list(self) -> agent_device_tool_list.AsyncAgentDeviceToolListResourceWithStreamingResponse:
+        from .resources.agent_device_tool_list import AsyncAgentDeviceToolListResourceWithStreamingResponse
+
+        return AsyncAgentDeviceToolListResourceWithStreamingResponse(self._client.agent_device_tool_list)
 
     @cached_property
     def agent_timeline(self) -> agent_timeline.AsyncAgentTimelineResourceWithStreamingResponse:

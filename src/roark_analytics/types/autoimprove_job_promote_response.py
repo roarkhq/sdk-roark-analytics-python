@@ -60,13 +60,14 @@ class Data(BaseModel):
     nothing.
     """
 
-    dismiss_reason: Optional[Literal["NOT_A_REAL_PROBLEM", "FIX_IS_WRONG", "WANTED_BEHAVIOUR", "OTHER"]] = FieldInfo(
-        alias="dismissReason"
-    )
+    dismiss_reason: Optional[
+        Literal["NOT_A_REAL_PROBLEM", "FIX_IS_WRONG", "WANTED_BEHAVIOUR", "OTHER", "PULL_REQUEST_CLOSED"]
+    ] = FieldInfo(alias="dismissReason")
     """
     Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
-    (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
-    reason.
+    (the agent should keep doing this), OTHER, or PULL_REQUEST_CLOSED (its pull
+    request on GitHub was closed without merging). Null unless it was dismissed with
+    a reason.
     """
 
     dismissed_at: Optional[str] = FieldInfo(alias="dismissedAt")

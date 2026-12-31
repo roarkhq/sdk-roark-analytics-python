@@ -327,6 +327,17 @@ class RunSimulationFromConfigPlanMetric(TypedDict, total=False):
     word count. Omit or `null` for the 80% default.
     """
 
+    runs_on_flows: Annotated[Optional[Literal["SYSTEM", "CUSTOM"]], PropertyInfo(alias="runsOnFlows")]
+    """
+    Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+    `SYSTEM` for those of Roark's flows, such as the attack tests. You are charged
+    for a metric only on the conversations it runs on.
+    `null` runs it on every conversation. When you leave it out, a metric already on
+    the plan keeps what it has, a new check runs where its metric does, and any
+    other new metric runs on every conversation. A metric that a check reads runs
+    wherever the check does.
+    """
+
     settings: Optional[RunSimulationFromConfigPlanMetricSetting]
     """
     Optional. The metric's setting on this plan. Today only pronunciation metrics

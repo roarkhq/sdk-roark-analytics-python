@@ -239,6 +239,17 @@ class ToolUpdateParams(TypedDict, total=False):
 
     expected_result: Annotated[Optional[str], PropertyInfo(alias="expectedResult")]
 
+    in_tests: Annotated[Optional[Literal["REAL", "MOCK"]], PropertyInfo(alias="inTests")]
+    """
+    What the tool does in tests: `REAL` really calls it, `MOCK` never does, and
+    `null` takes the choice back. Only for a tool with `runtime` or `mcp`: a choice
+    is refused with 400 on any other. Leave it out on an update to keep what is
+    chosen. Leave it out on a new tool and it starts as `MOCK` when a real call
+    could change data (`runtime.changesData`, or an `mcp` tool whose server does not
+    say that it only reads), and with no choice otherwise, which really calls it.
+    Send `null` to start one with no choice.
+    """
+
     inputs: Iterable[Input]
 
     invocation_criteria: Annotated[Optional[str], PropertyInfo(alias="invocationCriteria")]

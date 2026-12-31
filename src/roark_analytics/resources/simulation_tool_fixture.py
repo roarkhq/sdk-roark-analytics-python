@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Dict, List, Union, Optional
+from typing_extensions import Literal
 
 import httpx
 
@@ -54,10 +55,14 @@ class SimulationToolFixtureResource(SyncAPIResource):
         self,
         *,
         tool_name: str,
+        agent_id: str | Omit = omit,
         argument_match: Dict[str, Union[str, float, bool, None]] | Omit = omit,
+        customer_flow_id: str | Omit = omit,
         customer_flow_variant_id: str | Omit = omit,
         description: str | Omit = omit,
         enabled: bool | Omit = omit,
+        message: str | Omit = omit,
+        outcome: Literal["ANSWERS", "FAILS", "NO_ANSWER", "NOT_CONNECTED"] | Omit = omit,
         response: object | Omit = omit,
         responses: List[object] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -68,31 +73,49 @@ class SimulationToolFixtureResource(SyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SimulationToolFixtureCreateResponse:
         """
-        Create-or-replace by scope: one fixture per (tool, argument match) project-wide,
-        plus one per (tool, flow variant, argument match). Setting the same scope twice
-        replaces the response, so CI can apply fixtures idempotently. During Roark test
-        calls the tool guard answers with the fixture verbatim instead of generating a
-        response; real callers are never affected. A variant fixture beats a
-        project-wide one, and within a scope the fixture whose `argumentMatch` names the
-        most arguments wins. With `responses`, the fixture answers its calls within one
-        simulation in order.
+        Create-or-replace by scope: one fixture per (tool, argument match) for every
+        test, plus one per (tool, argument match) for a flow variant, for a flow, and
+        for an agent whose device brings the tool. Setting the same scope twice replaces
+        the response, so CI can apply fixtures idempotently. During Roark test calls the
+        tool answers with the fixture verbatim instead of generating a response; real
+        callers are never affected. The narrower scope is tried first: variant, flow,
+        agent, then the tool itself, and within a scope the fixture whose
+        `argumentMatch` names the most arguments wins. With `responses`, the fixture
+        answers its calls within one simulation in order. With an `outcome` other than
+        ANSWERS the tool fails, says nothing in time, or cannot be reached. An agent
+        hosted on Roark uses the fixtures of a tool that is mocked in tests (`inTests`
+        on the tool).
 
         Args:
           tool_name: The tool this fixture answers for.
+
+          agent_id: Answer for a tool the device of this agent brings (see
+              `/v1/agent/{agentId}/device-tool-list`). `toolName` is the name the device
+              sends.
 
           argument_match: Answer only calls carrying these argument values. Part of the fixture identity:
               one tool can have a fixture per match, and the one naming the most arguments
               wins. Omit to answer any call.
 
-          customer_flow_variant_id: Pin the fixture to one flow variant (scenario). Omit for a project-wide fixture.
-              A variant-pinned fixture beats the project-wide one.
+          customer_flow_id: Answer in every variant of one flow. An agent hosted on Roark never really calls
+              a tool the flow has an answer for, whatever the tool does in other tests.
+
+          customer_flow_variant_id: Pin the fixture to one flow variant (scenario). Set at most one of
+              `customerFlowVariantId`, `customerFlowId` and `agentId`; with none of them it
+              answers in every test. The narrower one is tried first: variant, flow, agent,
+              then the tool itself.
 
           description: Why this fixture exists.
 
           enabled: Defaults to true.
 
+          message: Why the tool failed, as the agent is told. Only with the outcome FAILS.
+
+          outcome: Defaults to ANSWERS.
+
           response: The exact JSON to return: on every call, or after `responses` is used up.
-              Defaults to the last of `responses`. One of the two is required.
+              Defaults to the last of `responses`. One of the two is required, unless
+              `outcome` is something other than ANSWERS: then neither is allowed.
 
           responses: Answers for the fixture's 1st, 2nd, ... call within one simulation, in order, to
               test a retry or a changed state (no slot, then a slot). Calls answered this way
@@ -111,10 +134,14 @@ class SimulationToolFixtureResource(SyncAPIResource):
             body=maybe_transform(
                 {
                     "tool_name": tool_name,
+                    "agent_id": agent_id,
                     "argument_match": argument_match,
+                    "customer_flow_id": customer_flow_id,
                     "customer_flow_variant_id": customer_flow_variant_id,
                     "description": description,
                     "enabled": enabled,
+                    "message": message,
+                    "outcome": outcome,
                     "response": response,
                     "responses": responses,
                 },
@@ -132,6 +159,8 @@ class SimulationToolFixtureResource(SyncAPIResource):
         *,
         description: Optional[str] | Omit = omit,
         enabled: bool | Omit = omit,
+        message: Optional[str] | Omit = omit,
+        outcome: Literal["ANSWERS", "FAILS", "NO_ANSWER", "NOT_CONNECTED"] | Omit = omit,
         response: object | Omit = omit,
         responses: Optional[List[object]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -142,10 +171,15 @@ class SimulationToolFixtureResource(SyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SimulationToolFixtureUpdateResponse:
         """
-        Change the response, the answers in order, the description, or the enabled state
-        of an existing fixture.
+        Change the response, the answers in order, the outcome and its message, the
+        description, or the enabled state of an existing fixture.
 
         Args:
+          message: Why the tool failed, as the agent is told. Only with the outcome FAILS.
+
+          outcome: Anything other than ANSWERS removes the response and the answers in order. Going
+              back to ANSWERS needs a `response` or `responses`.
+
           responses: Answers in order; null removes them so `response` answers every call.
 
           extra_headers: Send extra headers
@@ -164,6 +198,8 @@ class SimulationToolFixtureResource(SyncAPIResource):
                 {
                     "description": description,
                     "enabled": enabled,
+                    "message": message,
+                    "outcome": outcome,
                     "response": response,
                     "responses": responses,
                 },
@@ -226,8 +262,11 @@ class SimulationToolFixtureResource(SyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SimulationToolFixtureDeleteResponse:
-        """
-        The tool goes back to scenario-aware generated responses in test calls.
+        """The tool goes back to its other fixtures in test calls.
+
+        With none left, an agent
+        you host gets scenario-aware generated responses, and a mocked tool of an agent
+        hosted on Roark answers 'Done.'.
 
         Args:
           extra_headers: Send extra headers
@@ -273,10 +312,14 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
         self,
         *,
         tool_name: str,
+        agent_id: str | Omit = omit,
         argument_match: Dict[str, Union[str, float, bool, None]] | Omit = omit,
+        customer_flow_id: str | Omit = omit,
         customer_flow_variant_id: str | Omit = omit,
         description: str | Omit = omit,
         enabled: bool | Omit = omit,
+        message: str | Omit = omit,
+        outcome: Literal["ANSWERS", "FAILS", "NO_ANSWER", "NOT_CONNECTED"] | Omit = omit,
         response: object | Omit = omit,
         responses: List[object] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -287,31 +330,49 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SimulationToolFixtureCreateResponse:
         """
-        Create-or-replace by scope: one fixture per (tool, argument match) project-wide,
-        plus one per (tool, flow variant, argument match). Setting the same scope twice
-        replaces the response, so CI can apply fixtures idempotently. During Roark test
-        calls the tool guard answers with the fixture verbatim instead of generating a
-        response; real callers are never affected. A variant fixture beats a
-        project-wide one, and within a scope the fixture whose `argumentMatch` names the
-        most arguments wins. With `responses`, the fixture answers its calls within one
-        simulation in order.
+        Create-or-replace by scope: one fixture per (tool, argument match) for every
+        test, plus one per (tool, argument match) for a flow variant, for a flow, and
+        for an agent whose device brings the tool. Setting the same scope twice replaces
+        the response, so CI can apply fixtures idempotently. During Roark test calls the
+        tool answers with the fixture verbatim instead of generating a response; real
+        callers are never affected. The narrower scope is tried first: variant, flow,
+        agent, then the tool itself, and within a scope the fixture whose
+        `argumentMatch` names the most arguments wins. With `responses`, the fixture
+        answers its calls within one simulation in order. With an `outcome` other than
+        ANSWERS the tool fails, says nothing in time, or cannot be reached. An agent
+        hosted on Roark uses the fixtures of a tool that is mocked in tests (`inTests`
+        on the tool).
 
         Args:
           tool_name: The tool this fixture answers for.
+
+          agent_id: Answer for a tool the device of this agent brings (see
+              `/v1/agent/{agentId}/device-tool-list`). `toolName` is the name the device
+              sends.
 
           argument_match: Answer only calls carrying these argument values. Part of the fixture identity:
               one tool can have a fixture per match, and the one naming the most arguments
               wins. Omit to answer any call.
 
-          customer_flow_variant_id: Pin the fixture to one flow variant (scenario). Omit for a project-wide fixture.
-              A variant-pinned fixture beats the project-wide one.
+          customer_flow_id: Answer in every variant of one flow. An agent hosted on Roark never really calls
+              a tool the flow has an answer for, whatever the tool does in other tests.
+
+          customer_flow_variant_id: Pin the fixture to one flow variant (scenario). Set at most one of
+              `customerFlowVariantId`, `customerFlowId` and `agentId`; with none of them it
+              answers in every test. The narrower one is tried first: variant, flow, agent,
+              then the tool itself.
 
           description: Why this fixture exists.
 
           enabled: Defaults to true.
 
+          message: Why the tool failed, as the agent is told. Only with the outcome FAILS.
+
+          outcome: Defaults to ANSWERS.
+
           response: The exact JSON to return: on every call, or after `responses` is used up.
-              Defaults to the last of `responses`. One of the two is required.
+              Defaults to the last of `responses`. One of the two is required, unless
+              `outcome` is something other than ANSWERS: then neither is allowed.
 
           responses: Answers for the fixture's 1st, 2nd, ... call within one simulation, in order, to
               test a retry or a changed state (no slot, then a slot). Calls answered this way
@@ -330,10 +391,14 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
             body=await async_maybe_transform(
                 {
                     "tool_name": tool_name,
+                    "agent_id": agent_id,
                     "argument_match": argument_match,
+                    "customer_flow_id": customer_flow_id,
                     "customer_flow_variant_id": customer_flow_variant_id,
                     "description": description,
                     "enabled": enabled,
+                    "message": message,
+                    "outcome": outcome,
                     "response": response,
                     "responses": responses,
                 },
@@ -351,6 +416,8 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
         *,
         description: Optional[str] | Omit = omit,
         enabled: bool | Omit = omit,
+        message: Optional[str] | Omit = omit,
+        outcome: Literal["ANSWERS", "FAILS", "NO_ANSWER", "NOT_CONNECTED"] | Omit = omit,
         response: object | Omit = omit,
         responses: Optional[List[object]] | Omit = omit,
         # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
@@ -361,10 +428,15 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SimulationToolFixtureUpdateResponse:
         """
-        Change the response, the answers in order, the description, or the enabled state
-        of an existing fixture.
+        Change the response, the answers in order, the outcome and its message, the
+        description, or the enabled state of an existing fixture.
 
         Args:
+          message: Why the tool failed, as the agent is told. Only with the outcome FAILS.
+
+          outcome: Anything other than ANSWERS removes the response and the answers in order. Going
+              back to ANSWERS needs a `response` or `responses`.
+
           responses: Answers in order; null removes them so `response` answers every call.
 
           extra_headers: Send extra headers
@@ -383,6 +455,8 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
                 {
                     "description": description,
                     "enabled": enabled,
+                    "message": message,
+                    "outcome": outcome,
                     "response": response,
                     "responses": responses,
                 },
@@ -445,8 +519,11 @@ class AsyncSimulationToolFixtureResource(AsyncAPIResource):
         extra_body: Body | None = None,
         timeout: float | httpx.Timeout | None | NotGiven = not_given,
     ) -> SimulationToolFixtureDeleteResponse:
-        """
-        The tool goes back to scenario-aware generated responses in test calls.
+        """The tool goes back to its other fixtures in test calls.
+
+        With none left, an agent
+        you host gets scenario-aware generated responses, and a mocked tool of an agent
+        hosted on Roark answers 'Done.'.
 
         Args:
           extra_headers: Send extra headers

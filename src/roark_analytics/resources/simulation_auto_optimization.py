@@ -222,10 +222,15 @@ class SimulationAutoOptimizationResource(SyncAPIResource):
 
           plan: The simulation to run: what to call, who calls it, and what to measure.
 
-          spend_cap_usd_micros: The most it may spend on its conversations and its own analysis, in millionths
-              of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-              dollars). It starts no round that would take it past the cap, and is refused at
-              the start when one round of the simulation already costs more.
+          spend_cap_usd_micros: The limit on what it spends on its conversations and its own analysis, in
+              millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+              (2,000 dollars). It starts no round whose expected cost would take it past the
+              cap, and is refused at the start when one round of the simulation is already
+              expected to cost more. A round that has started is not cut short: a call is
+              expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+              plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+              cap. The next round is then expected to cost as much per conversation as that
+              one did.
 
           capabilities: What it may change between rounds. ADD_METRICS adds checks to the plan it runs
               (needs `metric:create`), EDIT_METRICS rewrites the rule of a check in place,
@@ -290,10 +295,15 @@ class SimulationAutoOptimizationResource(SyncAPIResource):
           plan_id: The run plan to run, saved or hidden. Rename or unhide it with `PUT
               /v1/simulation/plan/{planId}`.
 
-          spend_cap_usd_micros: The most it may spend on its conversations and its own analysis, in millionths
-              of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-              dollars). It starts no round that would take it past the cap, and is refused at
-              the start when one round of the simulation already costs more.
+          spend_cap_usd_micros: The limit on what it spends on its conversations and its own analysis, in
+              millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+              (2,000 dollars). It starts no round whose expected cost would take it past the
+              cap, and is refused at the start when one round of the simulation is already
+              expected to cost more. A round that has started is not cut short: a call is
+              expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+              plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+              cap. The next round is then expected to cost as much per conversation as that
+              one did.
 
           capabilities: What it may change between rounds. ADD_METRICS adds checks to the plan it runs
               (needs `metric:create`), EDIT_METRICS rewrites the rule of a check in place,
@@ -353,10 +363,15 @@ class SimulationAutoOptimizationResource(SyncAPIResource):
               (`simulationPlan/<name>`). Runs a config-managed plan by name, with no id
               lookup. Unique per project.
 
-          spend_cap_usd_micros: The most it may spend on its conversations and its own analysis, in millionths
-              of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-              dollars). It starts no round that would take it past the cap, and is refused at
-              the start when one round of the simulation already costs more.
+          spend_cap_usd_micros: The limit on what it spends on its conversations and its own analysis, in
+              millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+              (2,000 dollars). It starts no round whose expected cost would take it past the
+              cap, and is refused at the start when one round of the simulation is already
+              expected to cost more. A round that has started is not cut short: a call is
+              expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+              plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+              cap. The next round is then expected to cost as much per conversation as that
+              one did.
 
           capabilities: What it may change between rounds. ADD_METRICS adds checks to the plan it runs
               (needs `metric:create`), EDIT_METRICS rewrites the rule of a check in place,
@@ -457,10 +472,15 @@ class SimulationAutoOptimizationResource(SyncAPIResource):
 
           max_rounds: The most rounds it runs, the first included. 1 to 12.
 
-          spend_cap_usd_micros: The most it may spend on its conversations and its own analysis, in millionths
-              of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-              dollars). It starts no round that would take it past the cap, and is refused at
-              the start when one round of the simulation already costs more.
+          spend_cap_usd_micros: The limit on what it spends on its conversations and its own analysis, in
+              millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+              (2,000 dollars). It starts no round whose expected cost would take it past the
+              cap, and is refused at the start when one round of the simulation is already
+              expected to cost more. A round that has started is not cut short: a call is
+              expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+              plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+              cap. The next round is then expected to cost as much per conversation as that
+              one did.
 
           template: The template to run, as listed by GET /v1/simulation/template.
 
@@ -929,10 +949,15 @@ class AsyncSimulationAutoOptimizationResource(AsyncAPIResource):
 
           plan: The simulation to run: what to call, who calls it, and what to measure.
 
-          spend_cap_usd_micros: The most it may spend on its conversations and its own analysis, in millionths
-              of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-              dollars). It starts no round that would take it past the cap, and is refused at
-              the start when one round of the simulation already costs more.
+          spend_cap_usd_micros: The limit on what it spends on its conversations and its own analysis, in
+              millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+              (2,000 dollars). It starts no round whose expected cost would take it past the
+              cap, and is refused at the start when one round of the simulation is already
+              expected to cost more. A round that has started is not cut short: a call is
+              expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+              plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+              cap. The next round is then expected to cost as much per conversation as that
+              one did.
 
           capabilities: What it may change between rounds. ADD_METRICS adds checks to the plan it runs
               (needs `metric:create`), EDIT_METRICS rewrites the rule of a check in place,
@@ -997,10 +1022,15 @@ class AsyncSimulationAutoOptimizationResource(AsyncAPIResource):
           plan_id: The run plan to run, saved or hidden. Rename or unhide it with `PUT
               /v1/simulation/plan/{planId}`.
 
-          spend_cap_usd_micros: The most it may spend on its conversations and its own analysis, in millionths
-              of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-              dollars). It starts no round that would take it past the cap, and is refused at
-              the start when one round of the simulation already costs more.
+          spend_cap_usd_micros: The limit on what it spends on its conversations and its own analysis, in
+              millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+              (2,000 dollars). It starts no round whose expected cost would take it past the
+              cap, and is refused at the start when one round of the simulation is already
+              expected to cost more. A round that has started is not cut short: a call is
+              expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+              plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+              cap. The next round is then expected to cost as much per conversation as that
+              one did.
 
           capabilities: What it may change between rounds. ADD_METRICS adds checks to the plan it runs
               (needs `metric:create`), EDIT_METRICS rewrites the rule of a check in place,
@@ -1060,10 +1090,15 @@ class AsyncSimulationAutoOptimizationResource(AsyncAPIResource):
               (`simulationPlan/<name>`). Runs a config-managed plan by name, with no id
               lookup. Unique per project.
 
-          spend_cap_usd_micros: The most it may spend on its conversations and its own analysis, in millionths
-              of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-              dollars). It starts no round that would take it past the cap, and is refused at
-              the start when one round of the simulation already costs more.
+          spend_cap_usd_micros: The limit on what it spends on its conversations and its own analysis, in
+              millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+              (2,000 dollars). It starts no round whose expected cost would take it past the
+              cap, and is refused at the start when one round of the simulation is already
+              expected to cost more. A round that has started is not cut short: a call is
+              expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+              plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+              cap. The next round is then expected to cost as much per conversation as that
+              one did.
 
           capabilities: What it may change between rounds. ADD_METRICS adds checks to the plan it runs
               (needs `metric:create`), EDIT_METRICS rewrites the rule of a check in place,
@@ -1164,10 +1199,15 @@ class AsyncSimulationAutoOptimizationResource(AsyncAPIResource):
 
           max_rounds: The most rounds it runs, the first included. 1 to 12.
 
-          spend_cap_usd_micros: The most it may spend on its conversations and its own analysis, in millionths
-              of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-              dollars). It starts no round that would take it past the cap, and is refused at
-              the start when one round of the simulation already costs more.
+          spend_cap_usd_micros: The limit on what it spends on its conversations and its own analysis, in
+              millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+              (2,000 dollars). It starts no round whose expected cost would take it past the
+              cap, and is refused at the start when one round of the simulation is already
+              expected to cost more. A round that has started is not cut short: a call is
+              expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+              plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+              cap. The next round is then expected to cost as much per conversation as that
+              one did.
 
           template: The template to run, as listed by GET /v1/simulation/template.
 

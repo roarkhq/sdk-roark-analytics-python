@@ -25,9 +25,19 @@ __all__ = [
     "SettingSubAgentModelConfigUnionMember1SpeechToSpeech",
     "SettingSubAgentTool",
     "SettingTurnTaking",
+    "SettingTurnTakingAircap",
+    "SettingTurnTakingDeepgramFlux",
     "SettingTurnTakingElevenRealtime",
-    "SettingTurnTakingOpenaiLive",
+    "SettingTurnTakingGeminiLive",
+    "SettingTurnTakingNovaSonic",
+    "SettingTurnTakingOpenaiRealtimeUnionMember0",
+    "SettingTurnTakingOpenaiRealtimeUnionMember1",
+    "SettingTurnTakingPhonic",
+    "SettingTurnTakingRimePrism",
     "SettingTurnTakingRoark",
+    "SettingTurnTakingSoniox",
+    "SettingTurnTakingSpeechmaticsAgent",
+    "SettingTurnTakingUltravox",
     "Stt",
     "Tt",
 ]
@@ -70,9 +80,9 @@ class Autoimprove(TypedDict, total=False):
     PREPARE: Roarky starts, writes and tests fixes by itself, and each waits for
     someone to apply it; OFF: no fix starts by itself, and starting one yourself
     still works. Only small prompt changes to an agent built on Roark, and not
-    managed in config, ever go live by themselves. Null goes back to the project's
-    default. FIX_AND_GO_LIVE is refused with 400 `autopilot_not_offered` on an agent
-    whose fixes always wait for someone to apply them.
+    managed by config as code, ever go live by themselves. Null goes back to the
+    project's default. FIX_AND_GO_LIVE is refused with 400 `autopilot_not_offered`
+    on an agent whose fixes always wait for someone to apply them.
     """
 
     autopilot_go_live: Annotated[
@@ -102,11 +112,11 @@ class Autoimprove(TypedDict, total=False):
     goes live as soon as it is written and is tested on the live agent, and Roarky
     rolls it back if the test fails; DEPLOY_SKIP_TESTS: the fix goes live as soon as
     it is written, with no test of its own and no test conversations used. It covers
-    small prompt changes to an agent built on Roark and not managed in config; any
-    other fix waits for someone to apply it. A fix started with an API key always
-    waits. Null goes back to waiting for someone to apply it. Any choice is refused
-    with 400 `autopilot_not_offered` on an agent whose fixes always wait for someone
-    to apply them.
+    small prompt changes to an agent built on Roark and not managed by config as
+    code; any other fix waits for someone to apply it. A fix started with an API key
+    always waits. Null goes back to waiting for someone to apply it. Any choice is
+    refused with 400 `autopilot_not_offered` on an agent whose fixes always wait for
+    someone to apply them.
     """
 
     locked: List[
@@ -321,14 +331,100 @@ class SettingSubAgent(TypedDict, total=False):
     tools: Required[Iterable[SettingSubAgentTool]]
 
 
+class SettingTurnTakingAircap(TypedDict, total=False):
+    end_certainty: Annotated[float, PropertyInfo(alias="endCertainty")]
+
+    max_silence_secs: Annotated[float, PropertyInfo(alias="maxSilenceSecs")]
+
+    speech_eagerness: Annotated[Literal["high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
+
+    speech_level: Annotated[float, PropertyInfo(alias="speechLevel")]
+
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
+
+
+class SettingTurnTakingDeepgramFlux(TypedDict, total=False):
+    end_certainty: Annotated[float, PropertyInfo(alias="endCertainty")]
+
+    max_silence_secs: Annotated[float, PropertyInfo(alias="maxSilenceSecs")]
+
+
 class SettingTurnTakingElevenRealtime(TypedDict, total=False):
     detector: Literal["roark", "model"]
 
 
-class SettingTurnTakingOpenaiLive(TypedDict, total=False):
+class SettingTurnTakingGeminiLive(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    pre_speech_secs: Annotated[float, PropertyInfo(alias="preSpeechSecs")]
+
+    speech_eagerness: Annotated[Literal["high", "low"], PropertyInfo(alias="speechEagerness")]
+
+    speech_pickup: Annotated[Literal["easily", "clear"], PropertyInfo(alias="speechPickup")]
+
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
+
+
+class SettingTurnTakingNovaSonic(TypedDict, total=False):
     detector: Literal["roark", "model"]
 
     speech_eagerness: Annotated[Literal["high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
+
+
+class SettingTurnTakingOpenaiRealtimeUnionMember0(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    noise_filter: Annotated[Literal["none", "near", "far"], PropertyInfo(alias="noiseFilter")]
+
+    noise_filter_strength: Annotated[float, PropertyInfo(alias="noiseFilterStrength")]
+
+    pre_speech_secs: Annotated[float, PropertyInfo(alias="preSpeechSecs")]
+
+    speech_level: Annotated[float, PropertyInfo(alias="speechLevel")]
+
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
+
+    type: Literal["pauses"]
+
+
+class SettingTurnTakingOpenaiRealtimeUnionMember1(TypedDict, total=False):
+    type: Required[Literal["meaning"]]
+
+    detector: Literal["roark", "model"]
+
+    noise_filter: Annotated[Literal["none", "near", "far"], PropertyInfo(alias="noiseFilter")]
+
+    noise_filter_strength: Annotated[float, PropertyInfo(alias="noiseFilterStrength")]
+
+    speech_eagerness: Annotated[Literal["high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
+
+
+class SettingTurnTakingPhonic(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    interrupt_min_words: Annotated[int, PropertyInfo(alias="interruptMinWords")]
+
+    speech_eagerness: Annotated[
+        Literal["high", "medium", "relaxed", "measured", "low", "lowest"], PropertyInfo(alias="speechEagerness")
+    ]
+
+
+class SettingTurnTakingRimePrism(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    interrupt_min_words: Annotated[int, PropertyInfo(alias="interruptMinWords")]
+
+    interrupt_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="interruptPhrases")]
+
+    max_silence_secs: Annotated[float, PropertyInfo(alias="maxSilenceSecs")]
+
+    never_interrupt_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="neverInterruptPhrases")]
+
+    reply_opener: Annotated[Literal["none", "auto"], PropertyInfo(alias="replyOpener")]
+
+    speech_eagerness: Annotated[Literal["auto", "high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
+
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
 
 
 class SettingTurnTakingRoark(TypedDict, total=False):
@@ -337,6 +433,30 @@ class SettingTurnTakingRoark(TypedDict, total=False):
     interrupt_min_words: Annotated[int, PropertyInfo(alias="interruptMinWords")]
 
     interrupt_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="interruptPhrases")]
+
+
+class SettingTurnTakingSoniox(TypedDict, total=False):
+    end_readiness: Annotated[float, PropertyInfo(alias="endReadiness")]
+
+    end_sooner: Annotated[Literal["none", "little", "more", "most"], PropertyInfo(alias="endSooner")]
+
+    max_silence_secs: Annotated[float, PropertyInfo(alias="maxSilenceSecs")]
+
+
+class SettingTurnTakingSpeechmaticsAgent(TypedDict, total=False):
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
+
+
+class SettingTurnTakingUltravox(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    interrupt_min_speech_secs: Annotated[float, PropertyInfo(alias="interruptMinSpeechSecs")]
+
+    speech_level: Annotated[float, PropertyInfo(alias="speechLevel")]
+
+    start_secs: Annotated[float, PropertyInfo(alias="startSecs")]
+
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
 
 
 class SettingTurnTaking(TypedDict, total=False):
@@ -357,28 +477,140 @@ class SettingTurnTaking(TypedDict, total=False):
     pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
     when the caller sounds done. "low" is Patient: Gives callers more time to
     finish, such as an order number read in groups. Left out, it is "medium".
+    `openaiRealtime.type`: GPT Realtime: How it decides. `pauses` is "By pauses",
+    `meaning` is "By meaning". Left out, it is "pauses". Settings of another way
+    than the one chosen are refused, so take them out when changing it.
+    `openaiRealtime.stopSecs`: GPT Realtime: Pause before replying. Only accepted
+    when `openaiRealtime.type` is "pauses" or left out. The quiet that must pass
+    before the agent may reply. 0.2 to 2 seconds. Left out, it is 0.5.
+    `openaiRealtime.speechLevel`: GPT Realtime: Sound level that counts as speech.
+    Only accepted when `openaiRealtime.type` is "pauses" or left out. From 0 to 1.
+    Raise it where there is background noise. 0 to 1. Left out, it is 0.5.
+    `openaiRealtime.preSpeechSecs`: GPT Realtime: Sound kept before speech starts.
+    Only accepted when `openaiRealtime.type` is "pauses" or left out. Keeps the
+    caller's first syllable from being clipped. 0 to 1 second. Left out, it is 0.3.
+    `openaiRealtime.speechEagerness`: GPT Realtime: Response timing. Only accepted
+    when `openaiRealtime.type` is "meaning". How soon the agent starts to reply when
+    the caller pauses. "high" is Quick: Replies sooner during a pause. Suits short
+    answers, such as yes or no. "medium" is Balanced: Replies when the caller sounds
+    done. "low" is Patient: Gives callers more time to finish, such as an order
+    number read in groups. Left out, it is "medium". `openaiRealtime.noiseFilter`:
+    GPT Realtime: Noise filter. Cleans the caller's audio before the model hears it.
+    "none" is Off: The model hears the caller as they are. "near" is Close
+    microphone: For a headset, or a phone held to the ear. "far" is Far microphone:
+    For a laptop, a speakerphone or a meeting room. Left out, it is "none".
+    `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter strength. From
+    0 to 1. Higher takes out more noise. It does nothing while the filter is off. 0
+    to 1. Left out, it is 1. `geminiLive.speechEagerness`: Gemini Live: Response
+    timing. How soon the agent starts to reply when the caller pauses. "high" is
+    Quick: Replies sooner during a pause. Suits short answers, such as yes or no.
+    "low" is Patient: Gives callers more time to finish, such as an order number
+    read in groups. Left out, it is "high". `geminiLive.stopSecs`: Gemini Live:
+    Pause before replying. The quiet that must pass before the agent may reply. 0.1
+    to 3 seconds. Left out, it is 0.8. `geminiLive.speechPickup`: Gemini Live:
+    Picking up speech. What counts as the caller starting to speak. "easily" is
+    Easily: Hears quiet speech, and more background sound. "clear" is Clear speech
+    only: Ignores more background sound, and may miss quiet speech. Left out, it is
+    "easily". `geminiLive.preSpeechSecs`: Gemini Live: Sound kept before speech
+    starts. Keeps the caller's first syllable from being clipped. 0 to 1 second.
+    Left out, it is the model's own default. `novaSonic.speechEagerness`: Nova
+    Sonic: Response timing. How soon the agent starts to reply when the caller
+    pauses. "high" is Quick: Replies sooner during a pause. Suits short answers,
+    such as yes or no. "medium" is Balanced: Replies when the caller sounds done.
+    "low" is Patient: Gives callers more time to finish, such as an order number
+    read in groups. Left out, it is the model's own default. `ultravox.stopSecs`:
+    Ultravox: Pause before replying. The quiet that must pass before the agent may
+    reply. 0.096 to 3.2 seconds. Left out, it is 0.384. `ultravox.startSecs`:
+    Ultravox: Speech to start a turn. How long someone talks before it counts, so a
+    cough or a noise does not. 0 to 0.96 seconds. Left out, it is 0.
+    `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to interrupt. How
+    long the caller must talk over the agent. 0 to 1.92 seconds. Left out, it is
+    0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as speech. From
+    0 to 1. Raise it where there is background noise. 0.1 to 1. Left out, it is 0.2.
+    `rimePrism.speechEagerness`: Rime Prism: Response timing. How soon the agent
+    starts to reply when the caller pauses. "auto" is Auto: Balanced, and waits
+    longer with a caller who keeps going after a pause. "high" is Quick: Replies
+    sooner during a pause. Suits short answers, such as yes or no. "medium" is
+    Balanced: Replies when the caller sounds done. "low" is Patient: Gives callers
+    more time to finish, such as an order number read in groups. Left out, it is
+    "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet that
+    must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
+    model's own default. `rimePrism.maxSilenceSecs`: Rime Prism: Longest pause. How
+    long the agent waits when the caller sounds unfinished. 1 to 10 seconds. Left
+    out, it is 5. `rimePrism.interruptMinWords`: Rime Prism: Words needed to
+    interrupt. How many words the caller must say over the agent. 1 to 10 words.
+    Left out, it is 1. `rimePrism.interruptPhrases`: Rime Prism: Words that always
+    interrupt. One of these stops the agent, however short. Up to 100 phrases of 40
+    characters each. Left out, there are none. `rimePrism.neverInterruptPhrases`:
+    Rime Prism: Words that never interrupt. The agent talks through these. Up to 100
+    phrases of 40 characters each. Left out, there are none.
+    `rimePrism.replyOpener`: Rime Prism: After an interruption. How the reply opens
+    once the caller has stopped the agent. "none" is Straight away: Goes straight to
+    the reply. "auto" is A short word: Opens with a word such as "Okay" or "Hmm".
+    Left out, it is "none". `phonic.speechEagerness`: Phonic: Response timing. How
+    soon the agent starts to reply when the caller pauses. "high" is Quick: Replies
+    sooner during a pause. Suits short answers, such as yes or no. "medium" is
+    Balanced: Replies when the caller sounds done. "relaxed" is Relaxed: Waits a
+    little longer than Balanced. "measured" is Measured: Waits longer than Relaxed,
+    and less than Patient. "low" is Patient: Gives callers more time to finish, such
+    as an order number read in groups. "lowest" is Very patient: Waits the longest.
+    Left out, it is "medium". `phonic.interruptMinWords`: Phonic: Words needed to
+    interrupt. How many words the caller must say over the agent. 1 to 10 words.
+    Left out, it is 1. `deepgramFlux.endCertainty`: Flux: Certainty before replying.
+    How sure the model must be that the caller has finished. Higher waits longer.
+    0.5 to 0.95. Left out, it is 0.7. `deepgramFlux.maxSilenceSecs`: Flux: Longest
+    pause. How long the agent waits when the caller sounds unfinished. 0.5 to 10
+    seconds. Left out, it is 5. `speechmaticsAgent.stopSecs`: Linden 1: Pause before
+    replying. The quiet that must pass before the agent may reply. 0.2 to 3 seconds.
+    Left out, it is 0.2. `soniox.endReadiness`: Soniox v6: Readiness to end a turn.
+    Above 0 replies sooner. Below 0 waits longer for callers who pause. -1 to 1.
+    Left out, it is 0. `soniox.maxSilenceSecs`: Soniox v6: Longest pause. How long
+    the agent waits when the caller sounds unfinished. 0.5 to 3 seconds. Left out,
+    it is 2. `soniox.endSooner`: Soniox v6: End the turn sooner. Saves time on the
+    last words, so more of them may be misheard. It works against a readiness below
+    0. "none" is No: Takes the usual time over the last words. "little" is A little:
+    Replies a little sooner. A few more words may be misheard. "more" is More:
+    Replies sooner. More words may be misheard. "most" is Most: Replies as soon as
+    it can. The most words may be misheard. Left out, it is "none".
+    `aircaps.speechEagerness`: AirCaps Live-1: Response timing. How soon the agent
+    starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+    pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+    when the caller sounds done. "low" is Patient: Gives callers more time to
+    finish, such as an order number read in groups. Left out, it is "medium".
+    `aircaps.endCertainty`: AirCaps Live-1: Certainty before replying. How sure the
+    model must be that the caller has finished. Higher waits longer. 0.2 to 0.9.
+    Left out, it is the model's own default. `aircaps.stopSecs`: AirCaps Live-1:
+    Pause before replying. The quiet that must pass before the agent may reply. 0 to
+    1 second. Left out, it is the model's own default. `aircaps.maxSilenceSecs`:
+    AirCaps Live-1: Longest pause. How long the agent waits when the caller sounds
+    unfinished. 0.5 to 5 seconds. Left out, it is 2.56. `aircaps.speechLevel`:
+    AirCaps Live-1: Sound level that counts as speech. From 0 to 1. Raise it where
+    there is background noise. 0.3 to 0.9. Left out, it is the model's own default.
     Replaces every entry; null clears them all.
     """
 
-    aircaps: Dict[str, object]
+    aircaps: SettingTurnTakingAircap
 
-    deepgram_flux: Annotated[Dict[str, object], PropertyInfo(alias="deepgramFlux")]
+    deepgram_flux: Annotated[SettingTurnTakingDeepgramFlux, PropertyInfo(alias="deepgramFlux")]
 
     eleven_realtime: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="elevenRealtime")]
 
-    gemini_live: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="geminiLive")]
+    gemini_live: Annotated[SettingTurnTakingGeminiLive, PropertyInfo(alias="geminiLive")]
 
     grok_voice: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="grokVoice")]
 
-    nova_sonic: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="novaSonic")]
+    nova_sonic: Annotated[SettingTurnTakingNovaSonic, PropertyInfo(alias="novaSonic")]
 
-    openai_live: Annotated[SettingTurnTakingOpenaiLive, PropertyInfo(alias="openaiLive")]
+    openai_live: Annotated[SettingTurnTakingNovaSonic, PropertyInfo(alias="openaiLive")]
 
-    openai_realtime: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="openaiRealtime")]
+    openai_realtime: Annotated[
+        Union[SettingTurnTakingOpenaiRealtimeUnionMember0, SettingTurnTakingOpenaiRealtimeUnionMember1],
+        PropertyInfo(alias="openaiRealtime"),
+    ]
 
-    phonic: SettingTurnTakingElevenRealtime
+    phonic: SettingTurnTakingPhonic
 
-    rime_prism: Annotated[SettingTurnTakingElevenRealtime, PropertyInfo(alias="rimePrism")]
+    rime_prism: Annotated[SettingTurnTakingRimePrism, PropertyInfo(alias="rimePrism")]
 
     roark: SettingTurnTakingRoark
 
@@ -386,11 +618,11 @@ class SettingTurnTaking(TypedDict, total=False):
 
     smallest_pulse: Annotated[Dict[str, object], PropertyInfo(alias="smallestPulse")]
 
-    soniox: Dict[str, object]
+    soniox: SettingTurnTakingSoniox
 
-    speechmatics_agent: Annotated[Dict[str, object], PropertyInfo(alias="speechmaticsAgent")]
+    speechmatics_agent: Annotated[SettingTurnTakingSpeechmaticsAgent, PropertyInfo(alias="speechmaticsAgent")]
 
-    ultravox: SettingTurnTakingElevenRealtime
+    ultravox: SettingTurnTakingUltravox
 
 
 class Setting(TypedDict, total=False):
@@ -437,6 +669,10 @@ class Setting(TypedDict, total=False):
     device_tool_source: Annotated[Optional[Literal["AGENT", "DEVICE"]], PropertyInfo(alias="deviceToolSource")]
 
     end_call_goodbye_message: Annotated[Optional[str], PropertyInfo(alias="endCallGoodbyeMessage")]
+
+    end_call_goodbye_mode: Annotated[
+        Optional[Literal["MODEL_DECIDES", "SPEAK_TEXT", "SAY_NOTHING"]], PropertyInfo(alias="endCallGoodbyeMode")
+    ]
 
     end_detection_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="endDetectionPhrases")]
 
@@ -485,6 +721,115 @@ class Setting(TypedDict, total=False):
     pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
     when the caller sounds done. "low" is Patient: Gives callers more time to
     finish, such as an order number read in groups. Left out, it is "medium".
+    `openaiRealtime.type`: GPT Realtime: How it decides. `pauses` is "By pauses",
+    `meaning` is "By meaning". Left out, it is "pauses". Settings of another way
+    than the one chosen are refused, so take them out when changing it.
+    `openaiRealtime.stopSecs`: GPT Realtime: Pause before replying. Only accepted
+    when `openaiRealtime.type` is "pauses" or left out. The quiet that must pass
+    before the agent may reply. 0.2 to 2 seconds. Left out, it is 0.5.
+    `openaiRealtime.speechLevel`: GPT Realtime: Sound level that counts as speech.
+    Only accepted when `openaiRealtime.type` is "pauses" or left out. From 0 to 1.
+    Raise it where there is background noise. 0 to 1. Left out, it is 0.5.
+    `openaiRealtime.preSpeechSecs`: GPT Realtime: Sound kept before speech starts.
+    Only accepted when `openaiRealtime.type` is "pauses" or left out. Keeps the
+    caller's first syllable from being clipped. 0 to 1 second. Left out, it is 0.3.
+    `openaiRealtime.speechEagerness`: GPT Realtime: Response timing. Only accepted
+    when `openaiRealtime.type` is "meaning". How soon the agent starts to reply when
+    the caller pauses. "high" is Quick: Replies sooner during a pause. Suits short
+    answers, such as yes or no. "medium" is Balanced: Replies when the caller sounds
+    done. "low" is Patient: Gives callers more time to finish, such as an order
+    number read in groups. Left out, it is "medium". `openaiRealtime.noiseFilter`:
+    GPT Realtime: Noise filter. Cleans the caller's audio before the model hears it.
+    "none" is Off: The model hears the caller as they are. "near" is Close
+    microphone: For a headset, or a phone held to the ear. "far" is Far microphone:
+    For a laptop, a speakerphone or a meeting room. Left out, it is "none".
+    `openaiRealtime.noiseFilterStrength`: GPT Realtime: Noise filter strength. From
+    0 to 1. Higher takes out more noise. It does nothing while the filter is off. 0
+    to 1. Left out, it is 1. `geminiLive.speechEagerness`: Gemini Live: Response
+    timing. How soon the agent starts to reply when the caller pauses. "high" is
+    Quick: Replies sooner during a pause. Suits short answers, such as yes or no.
+    "low" is Patient: Gives callers more time to finish, such as an order number
+    read in groups. Left out, it is "high". `geminiLive.stopSecs`: Gemini Live:
+    Pause before replying. The quiet that must pass before the agent may reply. 0.1
+    to 3 seconds. Left out, it is 0.8. `geminiLive.speechPickup`: Gemini Live:
+    Picking up speech. What counts as the caller starting to speak. "easily" is
+    Easily: Hears quiet speech, and more background sound. "clear" is Clear speech
+    only: Ignores more background sound, and may miss quiet speech. Left out, it is
+    "easily". `geminiLive.preSpeechSecs`: Gemini Live: Sound kept before speech
+    starts. Keeps the caller's first syllable from being clipped. 0 to 1 second.
+    Left out, it is the model's own default. `novaSonic.speechEagerness`: Nova
+    Sonic: Response timing. How soon the agent starts to reply when the caller
+    pauses. "high" is Quick: Replies sooner during a pause. Suits short answers,
+    such as yes or no. "medium" is Balanced: Replies when the caller sounds done.
+    "low" is Patient: Gives callers more time to finish, such as an order number
+    read in groups. Left out, it is the model's own default. `ultravox.stopSecs`:
+    Ultravox: Pause before replying. The quiet that must pass before the agent may
+    reply. 0.096 to 3.2 seconds. Left out, it is 0.384. `ultravox.startSecs`:
+    Ultravox: Speech to start a turn. How long someone talks before it counts, so a
+    cough or a noise does not. 0 to 0.96 seconds. Left out, it is 0.
+    `ultravox.interruptMinSpeechSecs`: Ultravox: Speech needed to interrupt. How
+    long the caller must talk over the agent. 0 to 1.92 seconds. Left out, it is
+    0.09. `ultravox.speechLevel`: Ultravox: Sound level that counts as speech. From
+    0 to 1. Raise it where there is background noise. 0.1 to 1. Left out, it is 0.2.
+    `rimePrism.speechEagerness`: Rime Prism: Response timing. How soon the agent
+    starts to reply when the caller pauses. "auto" is Auto: Balanced, and waits
+    longer with a caller who keeps going after a pause. "high" is Quick: Replies
+    sooner during a pause. Suits short answers, such as yes or no. "medium" is
+    Balanced: Replies when the caller sounds done. "low" is Patient: Gives callers
+    more time to finish, such as an order number read in groups. Left out, it is
+    "auto". `rimePrism.stopSecs`: Rime Prism: Pause before replying. The quiet that
+    must pass before the agent may reply. 0 to 5 seconds. Left out, it is the
+    model's own default. `rimePrism.maxSilenceSecs`: Rime Prism: Longest pause. How
+    long the agent waits when the caller sounds unfinished. 1 to 10 seconds. Left
+    out, it is 5. `rimePrism.interruptMinWords`: Rime Prism: Words needed to
+    interrupt. How many words the caller must say over the agent. 1 to 10 words.
+    Left out, it is 1. `rimePrism.interruptPhrases`: Rime Prism: Words that always
+    interrupt. One of these stops the agent, however short. Up to 100 phrases of 40
+    characters each. Left out, there are none. `rimePrism.neverInterruptPhrases`:
+    Rime Prism: Words that never interrupt. The agent talks through these. Up to 100
+    phrases of 40 characters each. Left out, there are none.
+    `rimePrism.replyOpener`: Rime Prism: After an interruption. How the reply opens
+    once the caller has stopped the agent. "none" is Straight away: Goes straight to
+    the reply. "auto" is A short word: Opens with a word such as "Okay" or "Hmm".
+    Left out, it is "none". `phonic.speechEagerness`: Phonic: Response timing. How
+    soon the agent starts to reply when the caller pauses. "high" is Quick: Replies
+    sooner during a pause. Suits short answers, such as yes or no. "medium" is
+    Balanced: Replies when the caller sounds done. "relaxed" is Relaxed: Waits a
+    little longer than Balanced. "measured" is Measured: Waits longer than Relaxed,
+    and less than Patient. "low" is Patient: Gives callers more time to finish, such
+    as an order number read in groups. "lowest" is Very patient: Waits the longest.
+    Left out, it is "medium". `phonic.interruptMinWords`: Phonic: Words needed to
+    interrupt. How many words the caller must say over the agent. 1 to 10 words.
+    Left out, it is 1. `deepgramFlux.endCertainty`: Flux: Certainty before replying.
+    How sure the model must be that the caller has finished. Higher waits longer.
+    0.5 to 0.95. Left out, it is 0.7. `deepgramFlux.maxSilenceSecs`: Flux: Longest
+    pause. How long the agent waits when the caller sounds unfinished. 0.5 to 10
+    seconds. Left out, it is 5. `speechmaticsAgent.stopSecs`: Linden 1: Pause before
+    replying. The quiet that must pass before the agent may reply. 0.2 to 3 seconds.
+    Left out, it is 0.2. `soniox.endReadiness`: Soniox v6: Readiness to end a turn.
+    Above 0 replies sooner. Below 0 waits longer for callers who pause. -1 to 1.
+    Left out, it is 0. `soniox.maxSilenceSecs`: Soniox v6: Longest pause. How long
+    the agent waits when the caller sounds unfinished. 0.5 to 3 seconds. Left out,
+    it is 2. `soniox.endSooner`: Soniox v6: End the turn sooner. Saves time on the
+    last words, so more of them may be misheard. It works against a readiness below
+    0. "none" is No: Takes the usual time over the last words. "little" is A little:
+    Replies a little sooner. A few more words may be misheard. "more" is More:
+    Replies sooner. More words may be misheard. "most" is Most: Replies as soon as
+    it can. The most words may be misheard. Left out, it is "none".
+    `aircaps.speechEagerness`: AirCaps Live-1: Response timing. How soon the agent
+    starts to reply when the caller pauses. "high" is Quick: Replies sooner during a
+    pause. Suits short answers, such as yes or no. "medium" is Balanced: Replies
+    when the caller sounds done. "low" is Patient: Gives callers more time to
+    finish, such as an order number read in groups. Left out, it is "medium".
+    `aircaps.endCertainty`: AirCaps Live-1: Certainty before replying. How sure the
+    model must be that the caller has finished. Higher waits longer. 0.2 to 0.9.
+    Left out, it is the model's own default. `aircaps.stopSecs`: AirCaps Live-1:
+    Pause before replying. The quiet that must pass before the agent may reply. 0 to
+    1 second. Left out, it is the model's own default. `aircaps.maxSilenceSecs`:
+    AirCaps Live-1: Longest pause. How long the agent waits when the caller sounds
+    unfinished. 0.5 to 5 seconds. Left out, it is 2.56. `aircaps.speechLevel`:
+    AirCaps Live-1: Sound level that counts as speech. From 0 to 1. Raise it where
+    there is background noise. 0.3 to 0.9. Left out, it is the model's own default.
     Replaces every entry; null clears them all.
     """
 

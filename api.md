@@ -151,6 +151,7 @@ Types:
 
 ```python
 from roark_analytics.types import (
+    LiveReportDocumentDetail,
     LiveReportCreateResponse,
     LiveReportUpdateResponse,
     LiveReportListResponse,
@@ -622,10 +623,12 @@ Types:
 from roark_analytics.types import (
     AutoimproveLogEntry,
     AutoimproveJobEffect,
+    AutoimproveJobPullRequest,
     AutoimproveJobCreateResponse,
     AutoimproveJobListResponse,
     AutoimproveJobAnswerQuestionResponse,
     AutoimproveJobCancelResponse,
+    AutoimproveJobCreatePullRequestResponse,
     AutoimproveJobDismissResponse,
     AutoimproveJobGetByIDResponse,
     AutoimproveJobPromoteResponse,
@@ -640,6 +643,7 @@ Methods:
 - <code title="get /v1/autoimprove/job">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">list</a>() -> <a href="./src/roark_analytics/types/autoimprove_job_list_response.py">AutoimproveJobListResponse</a></code>
 - <code title="post /v1/autoimprove/job/{jobId}/answer">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">answer_question</a>(job_id, \*\*<a href="src/roark_analytics/types/autoimprove_job_answer_question_params.py">params</a>) -> <a href="./src/roark_analytics/types/autoimprove_job_answer_question_response.py">AutoimproveJobAnswerQuestionResponse</a></code>
 - <code title="post /v1/autoimprove/job/{jobId}/cancel">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">cancel</a>(job_id) -> <a href="./src/roark_analytics/types/autoimprove_job_cancel_response.py">AutoimproveJobCancelResponse</a></code>
+- <code title="post /v1/autoimprove/job/{jobId}/pull-request">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">create_pull_request</a>(job_id) -> <a href="./src/roark_analytics/types/autoimprove_job_create_pull_request_response.py">AutoimproveJobCreatePullRequestResponse</a></code>
 - <code title="post /v1/autoimprove/job/{jobId}/dismiss">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">dismiss</a>(job_id, \*\*<a href="src/roark_analytics/types/autoimprove_job_dismiss_params.py">params</a>) -> <a href="./src/roark_analytics/types/autoimprove_job_dismiss_response.py">AutoimproveJobDismissResponse</a></code>
 - <code title="get /v1/autoimprove/job/{jobId}">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">get_by_id</a>(job_id) -> <a href="./src/roark_analytics/types/autoimprove_job_get_by_id_response.py">AutoimproveJobGetByIDResponse</a></code>
 - <code title="post /v1/autoimprove/job/{jobId}/promote">client.autoimprove_job.<a href="./src/roark_analytics/resources/autoimprove_job.py">promote</a>(job_id) -> <a href="./src/roark_analytics/types/autoimprove_job_promote_response.py">AutoimproveJobPromoteResponse</a></code>
@@ -878,6 +882,24 @@ Methods:
 - <code title="put /v1/agent/{agentId}/prompts">client.agent_prompt.<a href="./src/roark_analytics/resources/agent_prompt.py">update</a>(agent_id, \*\*<a href="src/roark_analytics/types/agent_prompt_update_params.py">params</a>) -> <a href="./src/roark_analytics/types/agent_prompt_update_response.py">AgentPromptUpdateResponse</a></code>
 - <code title="get /v1/agent/{agentId}/prompts">client.agent_prompt.<a href="./src/roark_analytics/resources/agent_prompt.py">list</a>(agent_id) -> <a href="./src/roark_analytics/types/agent_prompt_list_response.py">AgentPromptListResponse</a></code>
 - <code title="get /v1/agent/{agentId}/prompts/{promptId}/versions">client.agent_prompt.<a href="./src/roark_analytics/resources/agent_prompt.py">list_versions</a>(prompt_id, \*\*<a href="src/roark_analytics/types/agent_prompt_list_versions_params.py">params</a>) -> <a href="./src/roark_analytics/types/agent_prompt_list_versions_response.py">AgentPromptListVersionsResponse</a></code>
+
+# AgentDeviceToolList
+
+Types:
+
+```python
+from roark_analytics.types import (
+    AgentDeviceToolListUpdateResponse,
+    AgentDeviceToolListDeleteResponse,
+    AgentDeviceToolListGetResponse,
+)
+```
+
+Methods:
+
+- <code title="put /v1/agent/{agentId}/device-tool-list">client.agent_device_tool_list.<a href="./src/roark_analytics/resources/agent_device_tool_list.py">update</a>(agent_id, \*\*<a href="src/roark_analytics/types/agent_device_tool_list_update_params.py">params</a>) -> <a href="./src/roark_analytics/types/agent_device_tool_list_update_response.py">AgentDeviceToolListUpdateResponse</a></code>
+- <code title="delete /v1/agent/{agentId}/device-tool-list">client.agent_device_tool_list.<a href="./src/roark_analytics/resources/agent_device_tool_list.py">delete</a>(agent_id) -> <a href="./src/roark_analytics/types/agent_device_tool_list_delete_response.py">AgentDeviceToolListDeleteResponse</a></code>
+- <code title="get /v1/agent/{agentId}/device-tool-list">client.agent_device_tool_list.<a href="./src/roark_analytics/resources/agent_device_tool_list.py">get</a>(agent_id) -> <a href="./src/roark_analytics/types/agent_device_tool_list_get_response.py">AgentDeviceToolListGetResponse</a></code>
 
 # AgentTimeline
 

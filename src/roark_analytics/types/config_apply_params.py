@@ -15,6 +15,10 @@ __all__ = [
     "APICheckMetricConfigHTTPRequest",
     "AgentConfig",
     "AgentConfigAutoimprove",
+    "AgentConfigDeviceTool",
+    "AgentConfigDeviceToolTool",
+    "AgentConfigDeviceToolToolAnswer",
+    "AgentConfigDeviceToolToolParameter",
     "AgentConfigEndpoint",
     "AgentConfigLlm",
     "AgentConfigSetting",
@@ -27,9 +31,19 @@ __all__ = [
     "AgentConfigSettingSubAgentModelConfigUnionMember1",
     "AgentConfigSettingSubAgentModelConfigUnionMember1SpeechToSpeech",
     "AgentConfigSettingTurnTaking",
+    "AgentConfigSettingTurnTakingAircap",
+    "AgentConfigSettingTurnTakingDeepgramFlux",
     "AgentConfigSettingTurnTakingElevenRealtime",
-    "AgentConfigSettingTurnTakingOpenaiLive",
+    "AgentConfigSettingTurnTakingGeminiLive",
+    "AgentConfigSettingTurnTakingNovaSonic",
+    "AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember0",
+    "AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember1",
+    "AgentConfigSettingTurnTakingPhonic",
+    "AgentConfigSettingTurnTakingRimePrism",
     "AgentConfigSettingTurnTakingRoark",
+    "AgentConfigSettingTurnTakingSoniox",
+    "AgentConfigSettingTurnTakingSpeechmaticsAgent",
+    "AgentConfigSettingTurnTakingUltravox",
     "AgentConfigStt",
     "AgentConfigTt",
     "AlertConfig",
@@ -56,6 +70,7 @@ __all__ = [
     "HTTPRequestDefinitionConfig",
     "ImprovFlowConfig",
     "ImprovFlowConfigEdgeCase",
+    "ImprovFlowConfigEdgeCaseMockAnswer",
     "ImprovFlowConfigHappyPath",
     "KnowledgeBaseConfig",
     "LiveReportConfig",
@@ -125,6 +140,83 @@ class AgentConfigAutoimprove(TypedDict, total=False):
             "OTHER",
         ]
     ]
+
+
+class AgentConfigDeviceToolToolAnswer(TypedDict, total=False):
+    """
+    One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+    name, and without it the answer is for every call. `outcome` is what the tool
+    does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+    with `message`, `NO_ANSWER` says nothing until its time is up, and
+    `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+    then `response`. `response` and `responses` go only with `ANSWERS`, and
+    `message` only with `FAILS`.
+    """
+
+    argument_match: Annotated[Dict[str, Union[str, float, bool, None]], PropertyInfo(alias="argumentMatch")]
+
+    message: str
+
+    outcome: Literal["ANSWERS", "FAILS", "NO_ANSWER", "NOT_CONNECTED"]
+
+    response: object
+
+    responses: List[object]
+
+
+class AgentConfigDeviceToolToolParameter(TypedDict, total=False):
+    type: Required[Literal["object"]]
+
+    defs: Annotated[Dict[str, Dict[str, object]], PropertyInfo(alias="$defs")]
+
+    definitions: Dict[str, Dict[str, object]]
+
+    properties: Dict[str, Dict[str, object]]
+
+    required: SequenceNotStr[str]
+
+
+class AgentConfigDeviceToolTool(TypedDict, total=False):
+    """
+    One tool the device brings, as the device sends it, and with `answers` what it
+    answers in tests. No test reaches a real device. Left out, `answers` stay as
+    they are.
+    """
+
+    description: Required[str]
+
+    name: Required[str]
+
+    answers: Iterable[AgentConfigDeviceToolToolAnswer]
+
+    changes_data: Annotated[bool, PropertyInfo(alias="changesData")]
+
+    parameters: AgentConfigDeviceToolToolParameter
+
+    timeout_ms: Annotated[int, PropertyInfo(alias="timeoutMs")]
+
+
+class AgentConfigDeviceTool(TypedDict, total=False):
+    """
+    What the device the agent runs on brings to a call: its tools, and what it says
+    about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+    and always mock its tools.
+    """
+
+    tools: Required[Iterable[AgentConfigDeviceToolTool]]
+    """The tools of the device, at most 64, and 64 KB as JSON without their answers."""
+
+    name: str
+    """A name for the device, shown where a test used it."""
+
+    place: str
+    """What a device would tell the agent about where it is, at most 8192 bytes."""
+
+    timezone: str
+    """
+    The IANA timezone of the place. The agent is told the current time there when a
+    test starts.
+    """
 
 
 class AgentConfigEndpoint(TypedDict, total=False):
@@ -308,14 +400,100 @@ class AgentConfigSettingSubAgent(TypedDict, total=False):
     tools: SequenceNotStr[str]
 
 
+class AgentConfigSettingTurnTakingAircap(TypedDict, total=False):
+    end_certainty: Annotated[float, PropertyInfo(alias="endCertainty")]
+
+    max_silence_secs: Annotated[float, PropertyInfo(alias="maxSilenceSecs")]
+
+    speech_eagerness: Annotated[Literal["high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
+
+    speech_level: Annotated[float, PropertyInfo(alias="speechLevel")]
+
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
+
+
+class AgentConfigSettingTurnTakingDeepgramFlux(TypedDict, total=False):
+    end_certainty: Annotated[float, PropertyInfo(alias="endCertainty")]
+
+    max_silence_secs: Annotated[float, PropertyInfo(alias="maxSilenceSecs")]
+
+
 class AgentConfigSettingTurnTakingElevenRealtime(TypedDict, total=False):
     detector: Literal["roark", "model"]
 
 
-class AgentConfigSettingTurnTakingOpenaiLive(TypedDict, total=False):
+class AgentConfigSettingTurnTakingGeminiLive(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    pre_speech_secs: Annotated[float, PropertyInfo(alias="preSpeechSecs")]
+
+    speech_eagerness: Annotated[Literal["high", "low"], PropertyInfo(alias="speechEagerness")]
+
+    speech_pickup: Annotated[Literal["easily", "clear"], PropertyInfo(alias="speechPickup")]
+
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
+
+
+class AgentConfigSettingTurnTakingNovaSonic(TypedDict, total=False):
     detector: Literal["roark", "model"]
 
     speech_eagerness: Annotated[Literal["high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
+
+
+class AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember0(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    noise_filter: Annotated[Literal["none", "near", "far"], PropertyInfo(alias="noiseFilter")]
+
+    noise_filter_strength: Annotated[float, PropertyInfo(alias="noiseFilterStrength")]
+
+    pre_speech_secs: Annotated[float, PropertyInfo(alias="preSpeechSecs")]
+
+    speech_level: Annotated[float, PropertyInfo(alias="speechLevel")]
+
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
+
+    type: Literal["pauses"]
+
+
+class AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember1(TypedDict, total=False):
+    type: Required[Literal["meaning"]]
+
+    detector: Literal["roark", "model"]
+
+    noise_filter: Annotated[Literal["none", "near", "far"], PropertyInfo(alias="noiseFilter")]
+
+    noise_filter_strength: Annotated[float, PropertyInfo(alias="noiseFilterStrength")]
+
+    speech_eagerness: Annotated[Literal["high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
+
+
+class AgentConfigSettingTurnTakingPhonic(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    interrupt_min_words: Annotated[int, PropertyInfo(alias="interruptMinWords")]
+
+    speech_eagerness: Annotated[
+        Literal["high", "medium", "relaxed", "measured", "low", "lowest"], PropertyInfo(alias="speechEagerness")
+    ]
+
+
+class AgentConfigSettingTurnTakingRimePrism(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    interrupt_min_words: Annotated[int, PropertyInfo(alias="interruptMinWords")]
+
+    interrupt_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="interruptPhrases")]
+
+    max_silence_secs: Annotated[float, PropertyInfo(alias="maxSilenceSecs")]
+
+    never_interrupt_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="neverInterruptPhrases")]
+
+    reply_opener: Annotated[Literal["none", "auto"], PropertyInfo(alias="replyOpener")]
+
+    speech_eagerness: Annotated[Literal["auto", "high", "medium", "low"], PropertyInfo(alias="speechEagerness")]
+
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
 
 
 class AgentConfigSettingTurnTakingRoark(TypedDict, total=False):
@@ -326,26 +504,56 @@ class AgentConfigSettingTurnTakingRoark(TypedDict, total=False):
     interrupt_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="interruptPhrases")]
 
 
-class AgentConfigSettingTurnTaking(TypedDict, total=False):
-    aircaps: Dict[str, object]
+class AgentConfigSettingTurnTakingSoniox(TypedDict, total=False):
+    end_readiness: Annotated[float, PropertyInfo(alias="endReadiness")]
 
-    deepgram_flux: Annotated[Dict[str, object], PropertyInfo(alias="deepgramFlux")]
+    end_sooner: Annotated[Literal["none", "little", "more", "most"], PropertyInfo(alias="endSooner")]
+
+    max_silence_secs: Annotated[float, PropertyInfo(alias="maxSilenceSecs")]
+
+
+class AgentConfigSettingTurnTakingSpeechmaticsAgent(TypedDict, total=False):
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
+
+
+class AgentConfigSettingTurnTakingUltravox(TypedDict, total=False):
+    detector: Literal["roark", "model"]
+
+    interrupt_min_speech_secs: Annotated[float, PropertyInfo(alias="interruptMinSpeechSecs")]
+
+    speech_level: Annotated[float, PropertyInfo(alias="speechLevel")]
+
+    start_secs: Annotated[float, PropertyInfo(alias="startSecs")]
+
+    stop_secs: Annotated[float, PropertyInfo(alias="stopSecs")]
+
+
+class AgentConfigSettingTurnTaking(TypedDict, total=False):
+    aircaps: AgentConfigSettingTurnTakingAircap
+
+    deepgram_flux: Annotated[AgentConfigSettingTurnTakingDeepgramFlux, PropertyInfo(alias="deepgramFlux")]
 
     eleven_realtime: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="elevenRealtime")]
 
-    gemini_live: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="geminiLive")]
+    gemini_live: Annotated[AgentConfigSettingTurnTakingGeminiLive, PropertyInfo(alias="geminiLive")]
 
     grok_voice: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="grokVoice")]
 
-    nova_sonic: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="novaSonic")]
+    nova_sonic: Annotated[AgentConfigSettingTurnTakingNovaSonic, PropertyInfo(alias="novaSonic")]
 
-    openai_live: Annotated[AgentConfigSettingTurnTakingOpenaiLive, PropertyInfo(alias="openaiLive")]
+    openai_live: Annotated[AgentConfigSettingTurnTakingNovaSonic, PropertyInfo(alias="openaiLive")]
 
-    openai_realtime: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="openaiRealtime")]
+    openai_realtime: Annotated[
+        Union[
+            AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember0,
+            AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember1,
+        ],
+        PropertyInfo(alias="openaiRealtime"),
+    ]
 
-    phonic: AgentConfigSettingTurnTakingElevenRealtime
+    phonic: AgentConfigSettingTurnTakingPhonic
 
-    rime_prism: Annotated[AgentConfigSettingTurnTakingElevenRealtime, PropertyInfo(alias="rimePrism")]
+    rime_prism: Annotated[AgentConfigSettingTurnTakingRimePrism, PropertyInfo(alias="rimePrism")]
 
     roark: AgentConfigSettingTurnTakingRoark
 
@@ -353,11 +561,13 @@ class AgentConfigSettingTurnTaking(TypedDict, total=False):
 
     smallest_pulse: Annotated[Dict[str, object], PropertyInfo(alias="smallestPulse")]
 
-    soniox: Dict[str, object]
+    soniox: AgentConfigSettingTurnTakingSoniox
 
-    speechmatics_agent: Annotated[Dict[str, object], PropertyInfo(alias="speechmaticsAgent")]
+    speechmatics_agent: Annotated[
+        AgentConfigSettingTurnTakingSpeechmaticsAgent, PropertyInfo(alias="speechmaticsAgent")
+    ]
 
-    ultravox: AgentConfigSettingTurnTakingElevenRealtime
+    ultravox: AgentConfigSettingTurnTakingUltravox
 
 
 class AgentConfigSetting(TypedDict, total=False):
@@ -396,6 +606,10 @@ class AgentConfigSetting(TypedDict, total=False):
     device_tool_source: Annotated[Optional[Literal["AGENT", "DEVICE"]], PropertyInfo(alias="deviceToolSource")]
 
     end_call_goodbye_message: Annotated[Optional[str], PropertyInfo(alias="endCallGoodbyeMessage")]
+
+    end_call_goodbye_mode: Annotated[
+        Optional[Literal["MODEL_DECIDES", "SPEAK_TEXT", "SAY_NOTHING"]], PropertyInfo(alias="endCallGoodbyeMode")
+    ]
 
     end_detection_phrases: Annotated[SequenceNotStr[str], PropertyInfo(alias="endDetectionPhrases")]
 
@@ -472,6 +686,8 @@ class AgentConfig(TypedDict, total=False):
     custom_id: Annotated[Optional[str], PropertyInfo(alias="customId")]
 
     description: Optional[str]
+
+    device_tools: Annotated[Optional[AgentConfigDeviceTool], PropertyInfo(alias="deviceTools")]
 
     display_name: Annotated[str, PropertyInfo(alias="displayName")]
 
@@ -733,6 +949,30 @@ class ImprovFlowConfigHappyPath(TypedDict, total=False):
     title: str
 
 
+class ImprovFlowConfigEdgeCaseMockAnswer(TypedDict, total=False):
+    """
+    One mock answer of a tool in one flow or edge case, naming its `toolName`.
+    `argumentMatch` lists the arguments it is for, by name, and without it the
+    answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+    default) gives `response`, `FAILS` says that it failed, with `message`,
+    `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+    reached. `responses` are given one after the other, then `response`. `response`
+    and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+    """
+
+    tool_name: Required[Annotated[str, PropertyInfo(alias="toolName")]]
+
+    argument_match: Annotated[Dict[str, Union[str, float, bool, None]], PropertyInfo(alias="argumentMatch")]
+
+    message: str
+
+    outcome: Literal["ANSWERS", "FAILS", "NO_ANSWER", "NOT_CONNECTED"]
+
+    response: object
+
+    responses: List[object]
+
+
 class ImprovFlowConfigEdgeCase(TypedDict, total=False):
     name: Required[str]
 
@@ -747,6 +987,8 @@ class ImprovFlowConfigEdgeCase(TypedDict, total=False):
     hold_mode: Annotated[Literal["DEFAULT", "CUSTOM", "NEVER"], PropertyInfo(alias="holdMode")]
 
     include_flow_expectations: Annotated[bool, PropertyInfo(alias="includeFlowExpectations")]
+
+    mock_answers: Annotated[Iterable[ImprovFlowConfigEdgeCaseMockAnswer], PropertyInfo(alias="mockAnswers")]
 
     opening_line: Annotated[str, PropertyInfo(alias="openingLine")]
 
@@ -775,6 +1017,8 @@ class ImprovFlowConfig(TypedDict, total=False):
     expectations: SequenceNotStr[str]
 
     folder: str
+
+    mock_answers: Annotated[Iterable[ImprovFlowConfigEdgeCaseMockAnswer], PropertyInfo(alias="mockAnswers")]
 
     title: str
 
@@ -813,6 +1057,8 @@ class ScriptedFlowConfig(TypedDict, total=False):
     expectations: SequenceNotStr[str]
 
     folder: str
+
+    mock_answers: Annotated[Iterable[ImprovFlowConfigEdgeCaseMockAnswer], PropertyInfo(alias="mockAnswers")]
 
     off_script: Annotated[ScriptedFlowConfigOffScript, PropertyInfo(alias="offScript")]
 
@@ -1553,9 +1799,18 @@ class ToolConfig(TypedDict, total=False):
         ToolConfigHandlerUnionMember0, ToolConfigHandlerUnionMember1, ToolConfigHandlerUnionMember2, ToolDeviceHandler
     ]
 
+    in_tests: Annotated[Optional[Literal["REAL", "MOCK"]], PropertyInfo(alias="inTests")]
+    """
+    What the tool does in tests: `REAL` really calls it, `MOCK` never does and gives
+    its mock answers, or "Done." without one that fits. `null` takes the choice
+    back. A new tool that changes data starts as `MOCK` when this is left out.
+    """
+
     invocation_criteria: Annotated[Optional[str], PropertyInfo(alias="invocationCriteria")]
 
     messages: ToolConfigMessage
+
+    mock_answers: Annotated[Iterable[AgentConfigDeviceToolToolAnswer], PropertyInfo(alias="mockAnswers")]
 
     parameters: Dict[str, Literal["string", "number", "boolean"]]
 
@@ -1928,6 +2183,12 @@ class Source(TypedDict, total=False):
     """The repository on its host, without an address or a sign-in"""
 
     repository_host: Annotated[str, PropertyInfo(alias="repositoryHost")]
+
+    root: str
+    """
+    The config folder, from the top of the repository. Empty when it is the top
+    itself
+    """
 
 
 class ConfigApplyParams(TypedDict, total=False):

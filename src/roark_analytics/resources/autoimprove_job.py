@@ -34,6 +34,7 @@ from ..types.autoimprove_job_rollback_response import AutoimproveJobRollbackResp
 from ..types.autoimprove_job_get_by_id_response import AutoimproveJobGetByIDResponse
 from ..types.autoimprove_job_send_guidance_response import AutoimproveJobSendGuidanceResponse
 from ..types.autoimprove_job_answer_question_response import AutoimproveJobAnswerQuestionResponse
+from ..types.autoimprove_job_create_pull_request_response import AutoimproveJobCreatePullRequestResponse
 
 __all__ = ["AutoimproveJobResource", "AsyncAutoimproveJobResource"]
 
@@ -277,6 +278,46 @@ class AutoimproveJobResource(SyncAPIResource):
             cast_to=AutoimproveJobCancelResponse,
         )
 
+    def create_pull_request(
+        self,
+        job_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AutoimproveJobCreatePullRequestResponse:
+        """
+        Ask Roark for a GitHub pull request on the repository the agent is applied from.
+        The agent has to be managed by config as code, and GitHub connected to the
+        organization. For a fix that is ready after GitHub was connected, Roark opens it
+        by itself the first time. Ask for the fixes that waited before that, and to try
+        one again after what stood in its way is gone. Roark opens it in the background.
+        Read `pullRequest` of the job for its number and link, or for `reasonText` when
+        there is none. One that Roark is already opening keeps its place, and asking
+        again does not speed it up. Roark never merges a pull request.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not job_id:
+            raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
+        return self._post(
+            f"/v1/autoimprove/job/{job_id}/pull-request",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=AutoimproveJobCreatePullRequestResponse,
+        )
+
     def dismiss(
         self,
         job_id: str,
@@ -293,8 +334,11 @@ class AutoimproveJobResource(SyncAPIResource):
         """
         Discard a verified job without promoting: production stays untouched and the
         staging resources are cleaned up. Only a job in AWAITING_PROMOTE can be
-        dismissed. The job ends as DISMISSED, with who dismissed it and when. The body
-        is optional: send a reason, a note, both or neither.
+        dismissed. Roark closes the open pull request of the job, but a change that is
+        already merged stays in your repository and goes live with your next config
+        apply, unless you revert it on GitHub first. The job ends as DISMISSED, with who
+        dismissed it and when. The body is optional: send a reason, a note, both or
+        neither.
 
         Args:
           note: Why, in your own words. Up to 2000 characters.
@@ -343,7 +387,8 @@ class AutoimproveJobResource(SyncAPIResource):
         batches with their pass-rate movement, any question it is waiting on, and its
         final report once concluded. For an agent managed by config as code it also has
         the lines to put in the config, in `configChange`: Roark marks the job live when
-        an apply of the config has them.
+        an apply of the config has them. `pullRequest` says where the GitHub pull
+        request with those lines stands.
 
         Args:
           extra_headers: Send extra headers
@@ -743,6 +788,46 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
             cast_to=AutoimproveJobCancelResponse,
         )
 
+    async def create_pull_request(
+        self,
+        job_id: str,
+        *,
+        # Use the following arguments if you need to pass additional parameters to the API that aren't available via kwargs.
+        # The extra values given here take precedence over values defined on the client or passed to this method.
+        extra_headers: Headers | None = None,
+        extra_query: Query | None = None,
+        extra_body: Body | None = None,
+        timeout: float | httpx.Timeout | None | NotGiven = not_given,
+    ) -> AutoimproveJobCreatePullRequestResponse:
+        """
+        Ask Roark for a GitHub pull request on the repository the agent is applied from.
+        The agent has to be managed by config as code, and GitHub connected to the
+        organization. For a fix that is ready after GitHub was connected, Roark opens it
+        by itself the first time. Ask for the fixes that waited before that, and to try
+        one again after what stood in its way is gone. Roark opens it in the background.
+        Read `pullRequest` of the job for its number and link, or for `reasonText` when
+        there is none. One that Roark is already opening keeps its place, and asking
+        again does not speed it up. Roark never merges a pull request.
+
+        Args:
+          extra_headers: Send extra headers
+
+          extra_query: Add additional query parameters to the request
+
+          extra_body: Add additional JSON properties to the request
+
+          timeout: Override the client-level default timeout for this request, in seconds
+        """
+        if not job_id:
+            raise ValueError(f"Expected a non-empty value for `job_id` but received {job_id!r}")
+        return await self._post(
+            f"/v1/autoimprove/job/{job_id}/pull-request",
+            options=make_request_options(
+                extra_headers=extra_headers, extra_query=extra_query, extra_body=extra_body, timeout=timeout
+            ),
+            cast_to=AutoimproveJobCreatePullRequestResponse,
+        )
+
     async def dismiss(
         self,
         job_id: str,
@@ -759,8 +844,11 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
         """
         Discard a verified job without promoting: production stays untouched and the
         staging resources are cleaned up. Only a job in AWAITING_PROMOTE can be
-        dismissed. The job ends as DISMISSED, with who dismissed it and when. The body
-        is optional: send a reason, a note, both or neither.
+        dismissed. Roark closes the open pull request of the job, but a change that is
+        already merged stays in your repository and goes live with your next config
+        apply, unless you revert it on GitHub first. The job ends as DISMISSED, with who
+        dismissed it and when. The body is optional: send a reason, a note, both or
+        neither.
 
         Args:
           note: Why, in your own words. Up to 2000 characters.
@@ -809,7 +897,8 @@ class AsyncAutoimproveJobResource(AsyncAPIResource):
         batches with their pass-rate movement, any question it is waiting on, and its
         final report once concluded. For an agent managed by config as code it also has
         the lines to put in the config, in `configChange`: Roark marks the job live when
-        an apply of the config has them.
+        an apply of the config has them. `pullRequest` says where the GitHub pull
+        request with those lines stands.
 
         Args:
           extra_headers: Send extra headers
@@ -988,6 +1077,9 @@ class AutoimproveJobResourceWithRawResponse:
         self.cancel = to_raw_response_wrapper(
             autoimprove_job.cancel,
         )
+        self.create_pull_request = to_raw_response_wrapper(
+            autoimprove_job.create_pull_request,
+        )
         self.dismiss = to_raw_response_wrapper(
             autoimprove_job.dismiss,
         )
@@ -1020,6 +1112,9 @@ class AsyncAutoimproveJobResourceWithRawResponse:
         )
         self.cancel = async_to_raw_response_wrapper(
             autoimprove_job.cancel,
+        )
+        self.create_pull_request = async_to_raw_response_wrapper(
+            autoimprove_job.create_pull_request,
         )
         self.dismiss = async_to_raw_response_wrapper(
             autoimprove_job.dismiss,
@@ -1054,6 +1149,9 @@ class AutoimproveJobResourceWithStreamingResponse:
         self.cancel = to_streamed_response_wrapper(
             autoimprove_job.cancel,
         )
+        self.create_pull_request = to_streamed_response_wrapper(
+            autoimprove_job.create_pull_request,
+        )
         self.dismiss = to_streamed_response_wrapper(
             autoimprove_job.dismiss,
         )
@@ -1086,6 +1184,9 @@ class AsyncAutoimproveJobResourceWithStreamingResponse:
         )
         self.cancel = async_to_streamed_response_wrapper(
             autoimprove_job.cancel,
+        )
+        self.create_pull_request = async_to_streamed_response_wrapper(
+            autoimprove_job.create_pull_request,
         )
         self.dismiss = async_to_streamed_response_wrapper(
             autoimprove_job.dismiss,

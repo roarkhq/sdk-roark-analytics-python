@@ -101,7 +101,7 @@ class AutoimproveLogEntryParam(TypedDict, total=False):
     question_default: Required[Annotated[Optional[str], PropertyInfo(alias="questionDefault")]]
     """QUESTION entries: the option the job goes ahead with if nobody answers."""
 
-    question_kind: Required[Annotated[Optional[Literal["FACT"]], PropertyInfo(alias="questionKind")]]
+    question_kind: Required[Annotated[Optional[Literal["FACT", "TOOL_TEST_MODE"]], PropertyInfo(alias="questionKind")]]
 
     question_options: Required[Annotated[Optional[SequenceNotStr[str]], PropertyInfo(alias="questionOptions")]]
 

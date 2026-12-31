@@ -456,15 +456,24 @@ class Data(BaseModel):
     back to when none arrived.
     """
 
+    failure_message: Optional[str] = FieldInfo(alias="failureMessage")
+    """
+    Why a FAILED job failed, in a sentence, when there is one: what to change when
+    the test was refused before it started because a tool cannot be mocked, or what
+    your endpoint answered when it refused to set up the call. Null for every other
+    failure and for a job that did not fail.
+    """
+
     failure_owner: Optional[Literal["ROARK", "AGENT"]] = FieldInfo(alias="failureOwner")
     """
-    Who a FAILED or TIMED_OUT job failed because of. Null when the job did not fail.
-    `AGENT`: your agent under test did not answer, was busy, declined, hung up or
-    went silent, or your endpoint that sets up the call (the outbound dial request,
-    or the one that creates a LiveKit room) refused. This is a real result. `ROARK`:
-    the simulation itself failed on the Roark platform (pipeline, capacity or
-    analysis). It says nothing about your agent, and the run report leaves these
-    jobs out of every count.
+    Who a FAILED or TIMED_OUT job failed because of. Null when the job did not fail,
+    and on a FAILED job when the test was refused before it started: a tool of your
+    agent is set to be mocked in tests and cannot be. `AGENT`: your agent under test
+    did not answer, was busy, declined, hung up or went silent, or your endpoint
+    that sets up the call (the outbound dial request, or the one that creates a
+    LiveKit room) refused. This is a real result. `ROARK`: the simulation itself
+    failed on the Roark platform (pipeline, capacity or analysis). It says nothing
+    about your agent, and the run report leaves these jobs out of every count.
     """
 
     flow_sequence: Optional[DataFlowSequence] = FieldInfo(alias="flowSequence")

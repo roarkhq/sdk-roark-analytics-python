@@ -360,6 +360,14 @@ from .simulation_audio_clip import (
     SimulationAudioClipResourceWithStreamingResponse,
     AsyncSimulationAudioClipResourceWithStreamingResponse,
 )
+from .agent_device_tool_list import (
+    AgentDeviceToolListResource,
+    AsyncAgentDeviceToolListResource,
+    AgentDeviceToolListResourceWithRawResponse,
+    AsyncAgentDeviceToolListResourceWithRawResponse,
+    AgentDeviceToolListResourceWithStreamingResponse,
+    AsyncAgentDeviceToolListResourceWithStreamingResponse,
+)
 from .simulation_environment import (
     SimulationEnvironmentResource,
     AsyncSimulationEnvironmentResource,
@@ -688,6 +696,12 @@ __all__ = [
     "AsyncAgentPromptResourceWithRawResponse",
     "AgentPromptResourceWithStreamingResponse",
     "AsyncAgentPromptResourceWithStreamingResponse",
+    "AgentDeviceToolListResource",
+    "AsyncAgentDeviceToolListResource",
+    "AgentDeviceToolListResourceWithRawResponse",
+    "AsyncAgentDeviceToolListResourceWithRawResponse",
+    "AgentDeviceToolListResourceWithStreamingResponse",
+    "AsyncAgentDeviceToolListResourceWithStreamingResponse",
     "AgentTimelineResource",
     "AsyncAgentTimelineResource",
     "AgentTimelineResourceWithRawResponse",

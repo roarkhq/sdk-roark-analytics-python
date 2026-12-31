@@ -37,7 +37,7 @@ class Data(BaseModel):
     ]
     """
     Where this prompt came from: USER (edited in the app), API (provided via the API
-    or on calls), CONFIG (managed by config-as-code), or a provider integration.
+    or on calls), CONFIG (managed by config as code), or a provider integration.
     """
 
     updated_at: str = FieldInfo(alias="updatedAt")
