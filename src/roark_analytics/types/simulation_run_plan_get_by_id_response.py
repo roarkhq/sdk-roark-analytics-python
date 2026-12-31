@@ -241,6 +241,13 @@ class DataMetric(BaseModel):
     `null` means the 80% default.
     """
 
+    runs_on_flows: Optional[Literal["SYSTEM", "CUSTOM"]] = FieldInfo(alias="runsOnFlows")
+    """
+    Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+    `SYSTEM` for those of Roark's flows, such as the attack tests. `null` means
+    every conversation.
+    """
+
     settings: Optional[DataMetricSetting]
     """
     The metric's setting on this plan, such as a pronunciation metric's list. Null

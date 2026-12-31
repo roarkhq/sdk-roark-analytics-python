@@ -263,6 +263,16 @@ class Data(BaseModel):
     expected_result: Optional[str] = FieldInfo(alias="expectedResult")
     """How it should handle the result, for grading"""
 
+    in_tests: Optional[Literal["REAL", "MOCK"]] = FieldInfo(alias="inTests")
+    """
+    What a tool with a `runtime` or `mcp` does in tests of an agent hosted on Roark:
+    `REAL` really calls it, `MOCK` never does and gives its mock answers (the tool
+    fixtures), or "Done." without one that fits. Null when nobody chose: it is then
+    really called. A new tool that changes data starts as `MOCK`. A flow with its
+    own answers for the tool always mocks it. Always null for any other tool: a
+    device tool is always mocked, and calendar and transfer tools are acted out.
+    """
+
     inputs: List[DataInput]
 
     invocation_criteria: Optional[str] = FieldInfo(alias="invocationCriteria")

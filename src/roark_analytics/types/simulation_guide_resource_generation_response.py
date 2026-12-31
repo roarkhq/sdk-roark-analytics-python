@@ -42,6 +42,12 @@ class DataExplore(BaseModel):
 
     enabled: bool
 
+    is_agent_built_on_roark: bool = FieldInfo(alias="isAgentBuiltOnRoark")
+    """
+    Whether an agent built on Roark answers those calls, so each is charged the
+    build rate for its minutes too. False until the generation has read the agent.
+    """
+
     max_conversation_minutes: int = FieldInfo(alias="maxConversationMinutes")
 
     max_conversations: int = FieldInfo(alias="maxConversations")
@@ -195,9 +201,12 @@ class Data(BaseModel):
 
     draft_run_plan_id: Optional[str] = FieldInfo(alias="draftRunPlanId")
     """
-    The quick test: a smaller run plan built from the agent’s own material before
-    Roark calls the agent. You can start it while the generation is still running.
-    Null when the generation does not call the agent.
+    The quick test: a smaller run plan for a first run. It calls the happy path of
+    up to 6 of the full suite’s flows, plus one call of each attack type. When the
+    generation calls the agent, this plan is ready before the first call, so you can
+    start it while the generation is still running. Otherwise it is made together
+    with the full suite. Null until then, when no run plan could be made, and once
+    the plan was deleted.
     """
 
     error_message: Optional[str] = FieldInfo(alias="errorMessage")

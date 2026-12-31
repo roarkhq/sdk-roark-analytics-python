@@ -1,6 +1,7 @@
 # File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
 from typing import Dict, List, Union, Optional
+from typing_extensions import Literal
 
 from pydantic import Field as FieldInfo
 
@@ -18,6 +19,13 @@ class Data(BaseModel):
 
     id: str
 
+    agent_id: Optional[str] = FieldInfo(alias="agentId")
+    """
+    The agent whose device brings the tool. Null when it is not for one agent. A
+    fixture with no variant, flow or agent is the tool's own, and answers in every
+    test.
+    """
+
     argument_match: Dict[str, Union[str, float, bool, None]] = FieldInfo(alias="argumentMatch")
     """
     Argument values a tool call must carry, by argument name (a dotted path such as
@@ -29,13 +37,29 @@ class Data(BaseModel):
     created_at: str = FieldInfo(alias="createdAt")
     """ISO 8601."""
 
+    customer_flow_id: Optional[str] = FieldInfo(alias="customerFlowId")
+    """
+    The flow this fixture is for, in every variant of it. Null when it is not for
+    one flow.
+    """
+
     customer_flow_variant_id: Optional[str] = FieldInfo(alias="customerFlowVariantId")
-    """The flow variant this fixture is pinned to. Null = project-wide."""
+    """The flow variant this fixture is pinned to. Null when it is not for one variant."""
 
     description: Optional[str]
     """Why this fixture exists."""
 
     enabled: bool
+
+    message: Optional[str]
+    """Why the tool failed, as the agent is told. Only with the outcome FAILS."""
+
+    outcome: Literal["ANSWERS", "FAILS", "NO_ANSWER", "NOT_CONNECTED"]
+    """
+    What the tool does with a call: `ANSWERS` gives the response, `FAILS` says that
+    it failed, with `message`, `NO_ANSWER` says nothing until its time is up, and
+    `NOT_CONNECTED` cannot be reached.
+    """
 
     responses: Optional[List[object]]
     """

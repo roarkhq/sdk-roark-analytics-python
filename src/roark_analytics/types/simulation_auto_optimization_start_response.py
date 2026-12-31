@@ -51,8 +51,9 @@ class DataRound(BaseModel):
 
     estimated_cost_usd_micros: Optional[int] = FieldInfo(alias="estimatedCostUsdMicros")
     """
-    What its conversations were priced at when it started, in millionths of a
-    dollar. Null when the key does not have the `billing:read` permission.
+    What its conversations were priced at when it started, raised to what they were
+    charged once that is more, in millionths of a dollar. Null when the key does not
+    have the `billing:read` permission.
     """
 
     kind: Literal["OPENING", "FOLLOW_UP", "FINAL"]
@@ -75,8 +76,9 @@ class DataRound(BaseModel):
 
     spent_usd_micros: Optional[int] = FieldInfo(alias="spentUsdMicros")
     """
-    What it has been charged so far, in millionths of a dollar. Null when it cannot
-    be read, or when the key does not have the `billing:read` permission.
+    What it has been charged so far, in millionths of a dollar, with the build rate
+    of calls an agent built on Roark answered. Null when it cannot be read, or when
+    the key does not have the `billing:read` permission.
     """
 
     status: Literal["PLANNED", "RUNNING", "COMPLETED", "FAILED", "STOPPED"]
@@ -104,8 +106,9 @@ class Data(BaseModel):
     counted_toward_cap_usd_micros: Optional[int] = FieldInfo(alias="countedTowardCapUsdMicros")
     """
     What is held against the cap so far, in millionths of a dollar: each round is
-    counted at its price when it starts, so this runs ahead of `spentUsdMicros`.
-    Null when the key does not have the `billing:read` permission.
+    counted at its price when it starts, and at what it was charged once that is
+    more, so this usually runs ahead of `spentUsdMicros`. Null when the key does not
+    have the `billing:read` permission.
     """
 
     created_at: str = FieldInfo(alias="createdAt")
@@ -144,12 +147,16 @@ class Data(BaseModel):
     """
 
     spend_cap_usd_micros: int = FieldInfo(alias="spendCapUsdMicros")
-    """The most it may spend, in millionths of a dollar."""
+    """
+    The limit on what it spends, in millionths of a dollar. It starts no round
+    expected to pass it, but a round of calls longer than expected can end past it.
+    """
 
     spent_usd_micros: Optional[int] = FieldInfo(alias="spentUsdMicros")
     """
-    What it has been charged so far, in millionths of a dollar. Null when it cannot
-    be read, or when the key does not have the `billing:read` permission.
+    What it has been charged so far, in millionths of a dollar, with the build rate
+    of calls an agent built on Roark answered. Null when it cannot be read, or when
+    the key does not have the `billing:read` permission.
     """
 
     status: Literal["RUNNING", "NEEDS_INPUT", "COMPLETED", "CANCELLED", "FAILED"]

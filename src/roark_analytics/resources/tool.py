@@ -57,6 +57,7 @@ class ToolResource(SyncAPIResource):
         calendar: Optional[tool_create_params.Calendar] | Omit = omit,
         device: Optional[tool_create_params.Device] | Omit = omit,
         expected_result: Optional[str] | Omit = omit,
+        in_tests: Optional[Literal["REAL", "MOCK"]] | Omit = omit,
         inputs: Iterable[tool_create_params.Input] | Omit = omit,
         invocation_criteria: Optional[str] | Omit = omit,
         mcp: Optional[tool_create_params.Mcp] | Omit = omit,
@@ -92,6 +93,14 @@ class ToolResource(SyncAPIResource):
               no transfer. Only a conversation started with channel device can use it. On
               update, omitting it makes the tool an ordinary one.
 
+          in_tests: What the tool does in tests: `REAL` really calls it, `MOCK` never does, and
+              `null` takes the choice back. Only for a tool with `runtime` or `mcp`: a choice
+              is refused with 400 on any other. Leave it out on an update to keep what is
+              chosen. Leave it out on a new tool and it starts as `MOCK` when a real call
+              could change data (`runtime.changesData`, or an `mcp` tool whose server does not
+              say that it only reads), and with no choice otherwise, which really calls it.
+              Send `null` to start one with no choice.
+
           mcp: Makes this a tool on one of the project's MCP servers: it takes no runtime, no
               inputs and no calendar, and the description replaces the server's own. On
               update, omitting it makes the tool an ordinary one.
@@ -123,6 +132,7 @@ class ToolResource(SyncAPIResource):
                     "calendar": calendar,
                     "device": device,
                     "expected_result": expected_result,
+                    "in_tests": in_tests,
                     "inputs": inputs,
                     "invocation_criteria": invocation_criteria,
                     "mcp": mcp,
@@ -147,6 +157,7 @@ class ToolResource(SyncAPIResource):
         calendar: Optional[tool_update_params.Calendar] | Omit = omit,
         device: Optional[tool_update_params.Device] | Omit = omit,
         expected_result: Optional[str] | Omit = omit,
+        in_tests: Optional[Literal["REAL", "MOCK"]] | Omit = omit,
         inputs: Iterable[tool_update_params.Input] | Omit = omit,
         invocation_criteria: Optional[str] | Omit = omit,
         mcp: Optional[tool_update_params.Mcp] | Omit = omit,
@@ -163,8 +174,9 @@ class ToolResource(SyncAPIResource):
         Replaces the tool: its name, scope, inputs, description, grading hints, runtime,
         calendar, MCP tool, transfer and device. A field left out is cleared, so
         omitting agentId makes the tool project-wide and omitting calendar, mcp,
-        transfer or device makes it an ordinary tool. A change declares a new version;
-        agent versions pinned to an older one keep it. A tool managed by config-as-code
+        transfer or device makes it an ordinary tool. Only `inTests` stays as it is when
+        left out: it is not part of a version. A change declares a new version; agent
+        versions pinned to an older one keep it. A tool managed by config-as-code
         returns 409.
 
         Args:
@@ -178,6 +190,14 @@ class ToolResource(SyncAPIResource):
               inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
               no transfer. Only a conversation started with channel device can use it. On
               update, omitting it makes the tool an ordinary one.
+
+          in_tests: What the tool does in tests: `REAL` really calls it, `MOCK` never does, and
+              `null` takes the choice back. Only for a tool with `runtime` or `mcp`: a choice
+              is refused with 400 on any other. Leave it out on an update to keep what is
+              chosen. Leave it out on a new tool and it starts as `MOCK` when a real call
+              could change data (`runtime.changesData`, or an `mcp` tool whose server does not
+              say that it only reads), and with no choice otherwise, which really calls it.
+              Send `null` to start one with no choice.
 
           mcp: Makes this a tool on one of the project's MCP servers: it takes no runtime, no
               inputs and no calendar, and the description replaces the server's own. On
@@ -212,6 +232,7 @@ class ToolResource(SyncAPIResource):
                     "calendar": calendar,
                     "device": device,
                     "expected_result": expected_result,
+                    "in_tests": in_tests,
                     "inputs": inputs,
                     "invocation_criteria": invocation_criteria,
                     "mcp": mcp,
@@ -374,6 +395,7 @@ class AsyncToolResource(AsyncAPIResource):
         calendar: Optional[tool_create_params.Calendar] | Omit = omit,
         device: Optional[tool_create_params.Device] | Omit = omit,
         expected_result: Optional[str] | Omit = omit,
+        in_tests: Optional[Literal["REAL", "MOCK"]] | Omit = omit,
         inputs: Iterable[tool_create_params.Input] | Omit = omit,
         invocation_criteria: Optional[str] | Omit = omit,
         mcp: Optional[tool_create_params.Mcp] | Omit = omit,
@@ -409,6 +431,14 @@ class AsyncToolResource(AsyncAPIResource):
               no transfer. Only a conversation started with channel device can use it. On
               update, omitting it makes the tool an ordinary one.
 
+          in_tests: What the tool does in tests: `REAL` really calls it, `MOCK` never does, and
+              `null` takes the choice back. Only for a tool with `runtime` or `mcp`: a choice
+              is refused with 400 on any other. Leave it out on an update to keep what is
+              chosen. Leave it out on a new tool and it starts as `MOCK` when a real call
+              could change data (`runtime.changesData`, or an `mcp` tool whose server does not
+              say that it only reads), and with no choice otherwise, which really calls it.
+              Send `null` to start one with no choice.
+
           mcp: Makes this a tool on one of the project's MCP servers: it takes no runtime, no
               inputs and no calendar, and the description replaces the server's own. On
               update, omitting it makes the tool an ordinary one.
@@ -440,6 +470,7 @@ class AsyncToolResource(AsyncAPIResource):
                     "calendar": calendar,
                     "device": device,
                     "expected_result": expected_result,
+                    "in_tests": in_tests,
                     "inputs": inputs,
                     "invocation_criteria": invocation_criteria,
                     "mcp": mcp,
@@ -464,6 +495,7 @@ class AsyncToolResource(AsyncAPIResource):
         calendar: Optional[tool_update_params.Calendar] | Omit = omit,
         device: Optional[tool_update_params.Device] | Omit = omit,
         expected_result: Optional[str] | Omit = omit,
+        in_tests: Optional[Literal["REAL", "MOCK"]] | Omit = omit,
         inputs: Iterable[tool_update_params.Input] | Omit = omit,
         invocation_criteria: Optional[str] | Omit = omit,
         mcp: Optional[tool_update_params.Mcp] | Omit = omit,
@@ -480,8 +512,9 @@ class AsyncToolResource(AsyncAPIResource):
         Replaces the tool: its name, scope, inputs, description, grading hints, runtime,
         calendar, MCP tool, transfer and device. A field left out is cleared, so
         omitting agentId makes the tool project-wide and omitting calendar, mcp,
-        transfer or device makes it an ordinary tool. A change declares a new version;
-        agent versions pinned to an older one keep it. A tool managed by config-as-code
+        transfer or device makes it an ordinary tool. Only `inTests` stays as it is when
+        left out: it is not part of a version. A change declares a new version; agent
+        versions pinned to an older one keep it. A tool managed by config-as-code
         returns 409.
 
         Args:
@@ -495,6 +528,14 @@ class AsyncToolResource(AsyncAPIResource):
               inputs the agent fills in. It takes no runtime, no calendar, no MCP server and
               no transfer. Only a conversation started with channel device can use it. On
               update, omitting it makes the tool an ordinary one.
+
+          in_tests: What the tool does in tests: `REAL` really calls it, `MOCK` never does, and
+              `null` takes the choice back. Only for a tool with `runtime` or `mcp`: a choice
+              is refused with 400 on any other. Leave it out on an update to keep what is
+              chosen. Leave it out on a new tool and it starts as `MOCK` when a real call
+              could change data (`runtime.changesData`, or an `mcp` tool whose server does not
+              say that it only reads), and with no choice otherwise, which really calls it.
+              Send `null` to start one with no choice.
 
           mcp: Makes this a tool on one of the project's MCP servers: it takes no runtime, no
               inputs and no calendar, and the description replaces the server's own. On
@@ -529,6 +570,7 @@ class AsyncToolResource(AsyncAPIResource):
                     "calendar": calendar,
                     "device": device,
                     "expected_result": expected_result,
+                    "in_tests": in_tests,
                     "inputs": inputs,
                     "invocation_criteria": invocation_criteria,
                     "mcp": mcp,

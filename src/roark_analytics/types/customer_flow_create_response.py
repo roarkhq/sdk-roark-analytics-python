@@ -103,11 +103,13 @@ class ScriptedCustomerFlowAgent(BaseModel):
 
     saved_tests_plan_id: Optional[str] = FieldInfo(alias="savedTestsPlanId")
     """
-    The agent's Autoimprove suite: the run plan holding the test of each approved
-    fix, at most 10 cases. Roark keeps it, so updating or deleting it returns 409
+    The agent's Autoimprove suite: the run plan with the tests Roark keeps from
+    approved fixes, at most 10 cases. Not every fix's test is kept: one the suite
+    could not reach the agent for, judge at no extra cost or decide on with one call
+    is left out. Roark keeps it, so updating or deleting it returns 409
     `autoimprove_suite_locked`. Run it with POST /v1/simulation/run and this id as
-    `planId`, or copy it into a plan you can change. Null until a fix on the agent
-    is approved.
+    `planId`, or copy it into a plan you can change. Null until the test of a fix is
+    kept.
     """
 
     updated_at: str = FieldInfo(alias="updatedAt")
