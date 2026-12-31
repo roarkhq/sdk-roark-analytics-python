@@ -1,5 +1,21 @@
 # Changelog
 
+## [12.0.0](https://github.com/roarkhq/sdk-roark-analytics-python/compare/v11.12.0...v12.0.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** named imports of some generated classes are removed or renamed. Dicts sent and fields in responses are unchanged, and nothing changes at runtime. The live report document returned by live_report.get_document is now typed by LiveReportDocumentDetail, so the 32 inline Data* classes in live_report_get_document_response (Data, DataDocument, DataDocumentTheme, DataSuggestedMetric, ...) are removed. Their replacements in live_report_document_detail have exactly the same fields, without the Data prefix (DataDocumentTheme becomes DocumentTheme). The turn-taking classes SettingTurnTakingOpenaiLive, DataSettingTurnTakingOpenaiLive, DataTurnTakingOpenaiLive and AgentConfigSettingTurnTakingOpenaiLive are removed across 19 modules; openai_live keeps its shape under the ...TurnTakingNovaSonic class. openai_realtime is now a union of ...OpenaiRealtimeUnionMember0 (type "pauses") and ...UnionMember1 (type "meaning"), and a dict that worked before still matches. Turn-taking settings for Deepgram Flux, Speechmatics Agent, Aircap and Soniox are now typed dicts in params and typed models in responses, not Dict[str, object]. Dicts using the documented keys are unaffected, and type checkers now reject unknown keys or Dict[str, object] annotations.
+
+### Features
+
+* **api:** api update ([#791](https://github.com/roarkhq/sdk-roark-analytics-python/issues/791)) ([ad429ab](https://github.com/roarkhq/sdk-roark-analytics-python/commit/ad429abac9f0a0ace9ca60fb1ace1ec74c6ffbc9))
+
+
+### Chores
+
+* fold next into main ([d13ee89](https://github.com/roarkhq/sdk-roark-analytics-python/commit/d13ee89c32661bf0da9b89898565fd224d8176a5))
+
 ## [11.12.0](https://github.com/roarkhq/sdk-roark-analytics-python/compare/v11.11.0...v11.12.0) (2026-12-30)
 
 
