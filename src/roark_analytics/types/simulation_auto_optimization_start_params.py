@@ -327,6 +327,17 @@ class StartAutoOptimizationFromConfigPlanMetric(TypedDict, total=False):
     word count. Omit or `null` for the 80% default.
     """
 
+    runs_on_flows: Annotated[Optional[Literal["SYSTEM", "CUSTOM"]], PropertyInfo(alias="runsOnFlows")]
+    """
+    Which conversations this metric runs on: `CUSTOM` for those of your own flows,
+    `SYSTEM` for those of Roark's flows, such as the attack tests. You are charged
+    for a metric only on the conversations it runs on.
+    `null` runs it on every conversation. When you leave it out, a metric already on
+    the plan keeps what it has, a new check runs where its metric does, and any
+    other new metric runs on every conversation. A metric that a check reads runs
+    wherever the check does.
+    """
+
     settings: Optional[StartAutoOptimizationFromConfigPlanMetricSetting]
     """
     Optional. The metric's setting on this plan. Today only pronunciation metrics
@@ -620,10 +631,15 @@ class StartAutoOptimizationFromConfig(TypedDict, total=False):
 
     spend_cap_usd_micros: Required[Annotated[int, PropertyInfo(alias="spendCapUsdMicros")]]
     """
-    The most it may spend on its conversations and its own analysis, in millionths
-    of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-    dollars). It starts no round that would take it past the cap, and is refused at
-    the start when one round of the simulation already costs more.
+    The limit on what it spends on its conversations and its own analysis, in
+    millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+    (2,000 dollars). It starts no round whose expected cost would take it past the
+    cap, and is refused at the start when one round of the simulation is already
+    expected to cost more. A round that has started is not cut short: a call is
+    expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+    plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+    cap. The next round is then expected to cost as much per conversation as that
+    one did.
     """
 
     capabilities: List[Literal["ADD_METRICS", "EDIT_METRICS", "ADD_FLOWS", "EDIT_FLOWS"]]
@@ -662,10 +678,15 @@ class StartAutoOptimizationFromPlanID(TypedDict, total=False):
 
     spend_cap_usd_micros: Required[Annotated[int, PropertyInfo(alias="spendCapUsdMicros")]]
     """
-    The most it may spend on its conversations and its own analysis, in millionths
-    of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-    dollars). It starts no round that would take it past the cap, and is refused at
-    the start when one round of the simulation already costs more.
+    The limit on what it spends on its conversations and its own analysis, in
+    millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+    (2,000 dollars). It starts no round whose expected cost would take it past the
+    cap, and is refused at the start when one round of the simulation is already
+    expected to cost more. A round that has started is not cut short: a call is
+    expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+    plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+    cap. The next round is then expected to cost as much per conversation as that
+    one did.
     """
 
     capabilities: List[Literal["ADD_METRICS", "EDIT_METRICS", "ADD_FLOWS", "EDIT_FLOWS"]]
@@ -696,10 +717,15 @@ class StartAutoOptimizationFromConfigKey(TypedDict, total=False):
 
     spend_cap_usd_micros: Required[Annotated[int, PropertyInfo(alias="spendCapUsdMicros")]]
     """
-    The most it may spend on its conversations and its own analysis, in millionths
-    of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-    dollars). It starts no round that would take it past the cap, and is refused at
-    the start when one round of the simulation already costs more.
+    The limit on what it spends on its conversations and its own analysis, in
+    millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+    (2,000 dollars). It starts no round whose expected cost would take it past the
+    cap, and is refused at the start when one round of the simulation is already
+    expected to cost more. A round that has started is not cut short: a call is
+    expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+    plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+    cap. The next round is then expected to cost as much per conversation as that
+    one did.
     """
 
     capabilities: List[Literal["ADD_METRICS", "EDIT_METRICS", "ADD_FLOWS", "EDIT_FLOWS"]]
@@ -739,10 +765,15 @@ class StartAutoOptimizationFromTemplate(TypedDict, total=False):
 
     spend_cap_usd_micros: Required[Annotated[int, PropertyInfo(alias="spendCapUsdMicros")]]
     """
-    The most it may spend on its conversations and its own analysis, in millionths
-    of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000 (2,000
-    dollars). It starts no round that would take it past the cap, and is refused at
-    the start when one round of the simulation already costs more.
+    The limit on what it spends on its conversations and its own analysis, in
+    millionths of a dollar: a whole number from 10,000 (one cent) to 2,000,000,000
+    (2,000 dollars). It starts no round whose expected cost would take it past the
+    cap, and is refused at the start when one round of the simulation is already
+    expected to cost more. A round that has started is not cut short: a call is
+    expected to last 2.5 minutes and is charged for as long as it lasts, up to the
+    plan's `maxSimulationDurationSeconds`, so a round of long calls can end past the
+    cap. The next round is then expected to cost as much per conversation as that
+    one did.
     """
 
     template: Required[str]

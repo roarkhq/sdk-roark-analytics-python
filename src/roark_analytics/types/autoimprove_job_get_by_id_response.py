@@ -8,6 +8,7 @@ from pydantic import Field as FieldInfo
 from .._models import BaseModel
 from .autoimprove_log_entry import AutoimproveLogEntry
 from .autoimprove_job_effect import AutoimproveJobEffect
+from .autoimprove_job_pull_request import AutoimproveJobPullRequest
 
 __all__ = [
     "AutoimproveJobGetByIDResponse",
@@ -124,13 +125,14 @@ class Data(BaseModel):
     nothing.
     """
 
-    dismiss_reason: Optional[Literal["NOT_A_REAL_PROBLEM", "FIX_IS_WRONG", "WANTED_BEHAVIOUR", "OTHER"]] = FieldInfo(
-        alias="dismissReason"
-    )
+    dismiss_reason: Optional[
+        Literal["NOT_A_REAL_PROBLEM", "FIX_IS_WRONG", "WANTED_BEHAVIOUR", "OTHER", "PULL_REQUEST_CLOSED"]
+    ] = FieldInfo(alias="dismissReason")
     """
     Why the job was dismissed: NOT_A_REAL_PROBLEM, FIX_IS_WRONG, WANTED_BEHAVIOUR
-    (the agent should keep doing this) or OTHER. Null unless it was dismissed with a
-    reason.
+    (the agent should keep doing this), OTHER, or PULL_REQUEST_CLOSED (its pull
+    request on GitHub was closed without merging). Null unless it was dismissed with
+    a reason.
     """
 
     dismissed_at: Optional[str] = FieldInfo(alias="dismissedAt")
@@ -194,6 +196,12 @@ class Data(BaseModel):
     """
     For an agent hosted on Roark: the version that promoting the job published. Null
     until then.
+    """
+
+    pull_request: Optional[AutoimproveJobPullRequest] = FieldInfo(alias="pullRequest")
+    """
+    The GitHub pull request that makes the fix live, for an agent managed by config
+    as code whose repository is connected. Null when there is none.
     """
 
     rolled_back_at: Optional[str] = FieldInfo(alias="rolledBackAt")

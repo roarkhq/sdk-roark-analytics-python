@@ -61,7 +61,9 @@ class AutoimproveLogEntry(BaseModel):
     QUESTION entries carry the quick-reply options Roark is waiting on, and
     questionKind FACT when Roark asks for a fact about the business that no source
     states (answer it in your own words: the answer goes into the agent's prompt
-    through the job's next change); CHANGE entries carry the facts they wrote.
+    through the job's next change) or TOOL_TEST_MODE when it asks whether tests mock
+    tools that change data or really call them (the answer is saved as the `inTests`
+    of those tools); CHANGE entries carry the facts they wrote.
     """
 
     id: str
@@ -107,7 +109,7 @@ class AutoimproveLogEntry(BaseModel):
     question_default: Optional[str] = FieldInfo(alias="questionDefault")
     """QUESTION entries: the option the job goes ahead with if nobody answers."""
 
-    question_kind: Optional[Literal["FACT"]] = FieldInfo(alias="questionKind")
+    question_kind: Optional[Literal["FACT", "TOOL_TEST_MODE"]] = FieldInfo(alias="questionKind")
 
     question_options: Optional[List[str]] = FieldInfo(alias="questionOptions")
 

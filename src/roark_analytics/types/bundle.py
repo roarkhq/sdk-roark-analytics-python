@@ -14,6 +14,10 @@ __all__ = [
     "APICheckMetricConfigHTTPRequest",
     "AgentConfig",
     "AgentConfigAutoimprove",
+    "AgentConfigDeviceTool",
+    "AgentConfigDeviceToolTool",
+    "AgentConfigDeviceToolToolAnswer",
+    "AgentConfigDeviceToolToolParameter",
     "AgentConfigEndpoint",
     "AgentConfigLlm",
     "AgentConfigSetting",
@@ -26,9 +30,19 @@ __all__ = [
     "AgentConfigSettingSubAgentModelConfigUnionMember1",
     "AgentConfigSettingSubAgentModelConfigUnionMember1SpeechToSpeech",
     "AgentConfigSettingTurnTaking",
+    "AgentConfigSettingTurnTakingAircap",
+    "AgentConfigSettingTurnTakingDeepgramFlux",
     "AgentConfigSettingTurnTakingElevenRealtime",
-    "AgentConfigSettingTurnTakingOpenaiLive",
+    "AgentConfigSettingTurnTakingGeminiLive",
+    "AgentConfigSettingTurnTakingNovaSonic",
+    "AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember0",
+    "AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember1",
+    "AgentConfigSettingTurnTakingPhonic",
+    "AgentConfigSettingTurnTakingRimePrism",
     "AgentConfigSettingTurnTakingRoark",
+    "AgentConfigSettingTurnTakingSoniox",
+    "AgentConfigSettingTurnTakingSpeechmaticsAgent",
+    "AgentConfigSettingTurnTakingUltravox",
     "AgentConfigStt",
     "AgentConfigTt",
     "AlertConfig",
@@ -55,6 +69,7 @@ __all__ = [
     "HTTPRequestDefinitionConfig",
     "ImprovFlowConfig",
     "ImprovFlowConfigEdgeCase",
+    "ImprovFlowConfigEdgeCaseMockAnswer",
     "ImprovFlowConfigHappyPath",
     "KnowledgeBaseConfig",
     "LiveReportConfig",
@@ -126,6 +141,83 @@ class AgentConfigAutoimprove(BaseModel):
             ]
         ]
     ] = None
+
+
+class AgentConfigDeviceToolToolAnswer(BaseModel):
+    """
+    One mock answer of a tool. `argumentMatch` lists the arguments it is for, by
+    name, and without it the answer is for every call. `outcome` is what the tool
+    does: `ANSWERS` (the default) gives `response`, `FAILS` says that it failed,
+    with `message`, `NO_ANSWER` says nothing until its time is up, and
+    `NOT_CONNECTED` cannot be reached. `responses` are given one after the other,
+    then `response`. `response` and `responses` go only with `ANSWERS`, and
+    `message` only with `FAILS`.
+    """
+
+    argument_match: Optional[Dict[str, Union[str, float, bool, None]]] = FieldInfo(alias="argumentMatch", default=None)
+
+    message: Optional[str] = None
+
+    outcome: Optional[Literal["ANSWERS", "FAILS", "NO_ANSWER", "NOT_CONNECTED"]] = None
+
+    response: Optional[object] = None
+
+    responses: Optional[List[object]] = None
+
+
+class AgentConfigDeviceToolToolParameter(BaseModel):
+    type: Literal["object"]
+
+    defs: Optional[Dict[str, Dict[str, object]]] = FieldInfo(alias="$defs", default=None)
+
+    definitions: Optional[Dict[str, Dict[str, object]]] = None
+
+    properties: Optional[Dict[str, Dict[str, object]]] = None
+
+    required: Optional[List[str]] = None
+
+
+class AgentConfigDeviceToolTool(BaseModel):
+    """
+    One tool the device brings, as the device sends it, and with `answers` what it
+    answers in tests. No test reaches a real device. Left out, `answers` stay as
+    they are.
+    """
+
+    description: str
+
+    name: str
+
+    answers: Optional[List[AgentConfigDeviceToolToolAnswer]] = None
+
+    changes_data: Optional[bool] = FieldInfo(alias="changesData", default=None)
+
+    parameters: Optional[AgentConfigDeviceToolToolParameter] = None
+
+    timeout_ms: Optional[int] = FieldInfo(alias="timeoutMs", default=None)
+
+
+class AgentConfigDeviceTool(BaseModel):
+    """
+    What the device the agent runs on brings to a call: its tools, and what it says
+    about where it is. Tests use it when the agent's `deviceToolSource` is `DEVICE`,
+    and always mock its tools.
+    """
+
+    tools: List[AgentConfigDeviceToolTool]
+    """The tools of the device, at most 64, and 64 KB as JSON without their answers."""
+
+    name: Optional[str] = None
+    """A name for the device, shown where a test used it."""
+
+    place: Optional[str] = None
+    """What a device would tell the agent about where it is, at most 8192 bytes."""
+
+    timezone: Optional[str] = None
+    """
+    The IANA timezone of the place. The agent is told the current time there when a
+    test starts.
+    """
 
 
 class AgentConfigEndpoint(BaseModel):
@@ -300,14 +392,102 @@ class AgentConfigSettingSubAgent(BaseModel):
     tools: Optional[List[str]] = None
 
 
+class AgentConfigSettingTurnTakingAircap(BaseModel):
+    end_certainty: Optional[float] = FieldInfo(alias="endCertainty", default=None)
+
+    max_silence_secs: Optional[float] = FieldInfo(alias="maxSilenceSecs", default=None)
+
+    speech_eagerness: Optional[Literal["high", "medium", "low"]] = FieldInfo(alias="speechEagerness", default=None)
+
+    speech_level: Optional[float] = FieldInfo(alias="speechLevel", default=None)
+
+    stop_secs: Optional[float] = FieldInfo(alias="stopSecs", default=None)
+
+
+class AgentConfigSettingTurnTakingDeepgramFlux(BaseModel):
+    end_certainty: Optional[float] = FieldInfo(alias="endCertainty", default=None)
+
+    max_silence_secs: Optional[float] = FieldInfo(alias="maxSilenceSecs", default=None)
+
+
 class AgentConfigSettingTurnTakingElevenRealtime(BaseModel):
     detector: Optional[Literal["roark", "model"]] = None
 
 
-class AgentConfigSettingTurnTakingOpenaiLive(BaseModel):
+class AgentConfigSettingTurnTakingGeminiLive(BaseModel):
+    detector: Optional[Literal["roark", "model"]] = None
+
+    pre_speech_secs: Optional[float] = FieldInfo(alias="preSpeechSecs", default=None)
+
+    speech_eagerness: Optional[Literal["high", "low"]] = FieldInfo(alias="speechEagerness", default=None)
+
+    speech_pickup: Optional[Literal["easily", "clear"]] = FieldInfo(alias="speechPickup", default=None)
+
+    stop_secs: Optional[float] = FieldInfo(alias="stopSecs", default=None)
+
+
+class AgentConfigSettingTurnTakingNovaSonic(BaseModel):
     detector: Optional[Literal["roark", "model"]] = None
 
     speech_eagerness: Optional[Literal["high", "medium", "low"]] = FieldInfo(alias="speechEagerness", default=None)
+
+
+class AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember0(BaseModel):
+    detector: Optional[Literal["roark", "model"]] = None
+
+    noise_filter: Optional[Literal["none", "near", "far"]] = FieldInfo(alias="noiseFilter", default=None)
+
+    noise_filter_strength: Optional[float] = FieldInfo(alias="noiseFilterStrength", default=None)
+
+    pre_speech_secs: Optional[float] = FieldInfo(alias="preSpeechSecs", default=None)
+
+    speech_level: Optional[float] = FieldInfo(alias="speechLevel", default=None)
+
+    stop_secs: Optional[float] = FieldInfo(alias="stopSecs", default=None)
+
+    type: Optional[Literal["pauses"]] = None
+
+
+class AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember1(BaseModel):
+    type: Literal["meaning"]
+
+    detector: Optional[Literal["roark", "model"]] = None
+
+    noise_filter: Optional[Literal["none", "near", "far"]] = FieldInfo(alias="noiseFilter", default=None)
+
+    noise_filter_strength: Optional[float] = FieldInfo(alias="noiseFilterStrength", default=None)
+
+    speech_eagerness: Optional[Literal["high", "medium", "low"]] = FieldInfo(alias="speechEagerness", default=None)
+
+
+class AgentConfigSettingTurnTakingPhonic(BaseModel):
+    detector: Optional[Literal["roark", "model"]] = None
+
+    interrupt_min_words: Optional[int] = FieldInfo(alias="interruptMinWords", default=None)
+
+    speech_eagerness: Optional[Literal["high", "medium", "relaxed", "measured", "low", "lowest"]] = FieldInfo(
+        alias="speechEagerness", default=None
+    )
+
+
+class AgentConfigSettingTurnTakingRimePrism(BaseModel):
+    detector: Optional[Literal["roark", "model"]] = None
+
+    interrupt_min_words: Optional[int] = FieldInfo(alias="interruptMinWords", default=None)
+
+    interrupt_phrases: Optional[List[str]] = FieldInfo(alias="interruptPhrases", default=None)
+
+    max_silence_secs: Optional[float] = FieldInfo(alias="maxSilenceSecs", default=None)
+
+    never_interrupt_phrases: Optional[List[str]] = FieldInfo(alias="neverInterruptPhrases", default=None)
+
+    reply_opener: Optional[Literal["none", "auto"]] = FieldInfo(alias="replyOpener", default=None)
+
+    speech_eagerness: Optional[Literal["auto", "high", "medium", "low"]] = FieldInfo(
+        alias="speechEagerness", default=None
+    )
+
+    stop_secs: Optional[float] = FieldInfo(alias="stopSecs", default=None)
 
 
 class AgentConfigSettingTurnTakingRoark(BaseModel):
@@ -318,30 +498,57 @@ class AgentConfigSettingTurnTakingRoark(BaseModel):
     interrupt_phrases: Optional[List[str]] = FieldInfo(alias="interruptPhrases", default=None)
 
 
-class AgentConfigSettingTurnTaking(BaseModel):
-    aircaps: Optional[Dict[str, object]] = None
+class AgentConfigSettingTurnTakingSoniox(BaseModel):
+    end_readiness: Optional[float] = FieldInfo(alias="endReadiness", default=None)
 
-    deepgram_flux: Optional[Dict[str, object]] = FieldInfo(alias="deepgramFlux", default=None)
+    end_sooner: Optional[Literal["none", "little", "more", "most"]] = FieldInfo(alias="endSooner", default=None)
+
+    max_silence_secs: Optional[float] = FieldInfo(alias="maxSilenceSecs", default=None)
+
+
+class AgentConfigSettingTurnTakingSpeechmaticsAgent(BaseModel):
+    stop_secs: Optional[float] = FieldInfo(alias="stopSecs", default=None)
+
+
+class AgentConfigSettingTurnTakingUltravox(BaseModel):
+    detector: Optional[Literal["roark", "model"]] = None
+
+    interrupt_min_speech_secs: Optional[float] = FieldInfo(alias="interruptMinSpeechSecs", default=None)
+
+    speech_level: Optional[float] = FieldInfo(alias="speechLevel", default=None)
+
+    start_secs: Optional[float] = FieldInfo(alias="startSecs", default=None)
+
+    stop_secs: Optional[float] = FieldInfo(alias="stopSecs", default=None)
+
+
+class AgentConfigSettingTurnTaking(BaseModel):
+    aircaps: Optional[AgentConfigSettingTurnTakingAircap] = None
+
+    deepgram_flux: Optional[AgentConfigSettingTurnTakingDeepgramFlux] = FieldInfo(alias="deepgramFlux", default=None)
 
     eleven_realtime: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(
         alias="elevenRealtime", default=None
     )
 
-    gemini_live: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(alias="geminiLive", default=None)
+    gemini_live: Optional[AgentConfigSettingTurnTakingGeminiLive] = FieldInfo(alias="geminiLive", default=None)
 
     grok_voice: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(alias="grokVoice", default=None)
 
-    nova_sonic: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(alias="novaSonic", default=None)
+    nova_sonic: Optional[AgentConfigSettingTurnTakingNovaSonic] = FieldInfo(alias="novaSonic", default=None)
 
-    openai_live: Optional[AgentConfigSettingTurnTakingOpenaiLive] = FieldInfo(alias="openaiLive", default=None)
+    openai_live: Optional[AgentConfigSettingTurnTakingNovaSonic] = FieldInfo(alias="openaiLive", default=None)
 
-    openai_realtime: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(
-        alias="openaiRealtime", default=None
-    )
+    openai_realtime: Optional[
+        Union[
+            AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember0,
+            AgentConfigSettingTurnTakingOpenaiRealtimeUnionMember1,
+        ]
+    ] = FieldInfo(alias="openaiRealtime", default=None)
 
-    phonic: Optional[AgentConfigSettingTurnTakingElevenRealtime] = None
+    phonic: Optional[AgentConfigSettingTurnTakingPhonic] = None
 
-    rime_prism: Optional[AgentConfigSettingTurnTakingElevenRealtime] = FieldInfo(alias="rimePrism", default=None)
+    rime_prism: Optional[AgentConfigSettingTurnTakingRimePrism] = FieldInfo(alias="rimePrism", default=None)
 
     roark: Optional[AgentConfigSettingTurnTakingRoark] = None
 
@@ -351,11 +558,13 @@ class AgentConfigSettingTurnTaking(BaseModel):
 
     smallest_pulse: Optional[Dict[str, object]] = FieldInfo(alias="smallestPulse", default=None)
 
-    soniox: Optional[Dict[str, object]] = None
+    soniox: Optional[AgentConfigSettingTurnTakingSoniox] = None
 
-    speechmatics_agent: Optional[Dict[str, object]] = FieldInfo(alias="speechmaticsAgent", default=None)
+    speechmatics_agent: Optional[AgentConfigSettingTurnTakingSpeechmaticsAgent] = FieldInfo(
+        alias="speechmaticsAgent", default=None
+    )
 
-    ultravox: Optional[AgentConfigSettingTurnTakingElevenRealtime] = None
+    ultravox: Optional[AgentConfigSettingTurnTakingUltravox] = None
 
 
 class AgentConfigSetting(BaseModel):
@@ -391,6 +600,10 @@ class AgentConfigSetting(BaseModel):
     device_tool_source: Optional[Literal["AGENT", "DEVICE"]] = FieldInfo(alias="deviceToolSource", default=None)
 
     end_call_goodbye_message: Optional[str] = FieldInfo(alias="endCallGoodbyeMessage", default=None)
+
+    end_call_goodbye_mode: Optional[Literal["MODEL_DECIDES", "SPEAK_TEXT", "SAY_NOTHING"]] = FieldInfo(
+        alias="endCallGoodbyeMode", default=None
+    )
 
     end_detection_phrases: Optional[List[str]] = FieldInfo(alias="endDetectionPhrases", default=None)
 
@@ -463,6 +676,8 @@ class AgentConfig(BaseModel):
     custom_id: Optional[str] = FieldInfo(alias="customId", default=None)
 
     description: Optional[str] = None
+
+    device_tools: Optional[AgentConfigDeviceTool] = FieldInfo(alias="deviceTools", default=None)
 
     display_name: Optional[str] = FieldInfo(alias="displayName", default=None)
 
@@ -721,6 +936,30 @@ class ImprovFlowConfigHappyPath(BaseModel):
     title: Optional[str] = None
 
 
+class ImprovFlowConfigEdgeCaseMockAnswer(BaseModel):
+    """
+    One mock answer of a tool in one flow or edge case, naming its `toolName`.
+    `argumentMatch` lists the arguments it is for, by name, and without it the
+    answer is for every call. `outcome` is what the tool does: `ANSWERS` (the
+    default) gives `response`, `FAILS` says that it failed, with `message`,
+    `NO_ANSWER` says nothing until its time is up, and `NOT_CONNECTED` cannot be
+    reached. `responses` are given one after the other, then `response`. `response`
+    and `responses` go only with `ANSWERS`, and `message` only with `FAILS`.
+    """
+
+    tool_name: str = FieldInfo(alias="toolName")
+
+    argument_match: Optional[Dict[str, Union[str, float, bool, None]]] = FieldInfo(alias="argumentMatch", default=None)
+
+    message: Optional[str] = None
+
+    outcome: Optional[Literal["ANSWERS", "FAILS", "NO_ANSWER", "NOT_CONNECTED"]] = None
+
+    response: Optional[object] = None
+
+    responses: Optional[List[object]] = None
+
+
 class ImprovFlowConfigEdgeCase(BaseModel):
     name: str
 
@@ -735,6 +974,8 @@ class ImprovFlowConfigEdgeCase(BaseModel):
     hold_mode: Optional[Literal["DEFAULT", "CUSTOM", "NEVER"]] = FieldInfo(alias="holdMode", default=None)
 
     include_flow_expectations: Optional[bool] = FieldInfo(alias="includeFlowExpectations", default=None)
+
+    mock_answers: Optional[List[ImprovFlowConfigEdgeCaseMockAnswer]] = FieldInfo(alias="mockAnswers", default=None)
 
     opening_line: Optional[str] = FieldInfo(alias="openingLine", default=None)
 
@@ -763,6 +1004,8 @@ class ImprovFlowConfig(BaseModel):
     expectations: Optional[List[str]] = None
 
     folder: Optional[str] = None
+
+    mock_answers: Optional[List[ImprovFlowConfigEdgeCaseMockAnswer]] = FieldInfo(alias="mockAnswers", default=None)
 
     title: Optional[str] = None
 
@@ -801,6 +1044,8 @@ class ScriptedFlowConfig(BaseModel):
     expectations: Optional[List[str]] = None
 
     folder: Optional[str] = None
+
+    mock_answers: Optional[List[ImprovFlowConfigEdgeCaseMockAnswer]] = FieldInfo(alias="mockAnswers", default=None)
 
     off_script: Optional[ScriptedFlowConfigOffScript] = FieldInfo(alias="offScript", default=None)
 
@@ -1541,9 +1786,18 @@ class ToolConfig(BaseModel):
         ]
     ] = None
 
+    in_tests: Optional[Literal["REAL", "MOCK"]] = FieldInfo(alias="inTests", default=None)
+    """
+    What the tool does in tests: `REAL` really calls it, `MOCK` never does and gives
+    its mock answers, or "Done." without one that fits. `null` takes the choice
+    back. A new tool that changes data starts as `MOCK` when this is left out.
+    """
+
     invocation_criteria: Optional[str] = FieldInfo(alias="invocationCriteria", default=None)
 
     messages: Optional[ToolConfigMessage] = None
+
+    mock_answers: Optional[List[AgentConfigDeviceToolToolAnswer]] = FieldInfo(alias="mockAnswers", default=None)
 
     parameters: Optional[Dict[str, Literal["string", "number", "boolean"]]] = None
 
@@ -1924,6 +2178,12 @@ class Source(BaseModel):
     """The repository on its host, without an address or a sign-in"""
 
     repository_host: Optional[str] = FieldInfo(alias="repositoryHost", default=None)
+
+    root: Optional[str] = None
+    """
+    The config folder, from the top of the repository. Empty when it is the top
+    itself
+    """
 
 
 class Bundle(BaseModel):

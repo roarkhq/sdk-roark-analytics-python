@@ -113,6 +113,7 @@ class TestSimulationRunPlan:
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "runs_on_flows": "SYSTEM",
                     "settings": {
                         "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
                     },
@@ -363,6 +364,7 @@ class TestSimulationRunPlan:
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "runs_on_flows": "SYSTEM",
                     "settings": {
                         "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
                     },
@@ -625,6 +627,7 @@ class TestAsyncSimulationRunPlan:
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "runs_on_flows": "SYSTEM",
                     "settings": {
                         "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
                     },
@@ -875,6 +878,7 @@ class TestAsyncSimulationRunPlan:
                     "id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
                     "metric_id": "x",
                     "min_pass_rate": 80,
+                    "runs_on_flows": "SYSTEM",
                     "settings": {
                         "pronunciation": {"list_id": "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e", "strictness": "STRICT"}
                     },

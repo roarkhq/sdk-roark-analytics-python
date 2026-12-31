@@ -59,6 +59,7 @@ class TestTool:
                 "timeout_ms": 1000,
             },
             expected_result="expectedResult",
+            in_tests="REAL",
             inputs=[{"name": "date", "type": "string", "description": "description", "required": True}],
             invocation_criteria="invocationCriteria",
             mcp={
@@ -150,6 +151,7 @@ class TestTool:
                 "timeout_ms": 1000,
             },
             expected_result="expectedResult",
+            in_tests="REAL",
             inputs=[{"name": "date", "type": "string", "description": "description", "required": True}],
             invocation_criteria="invocationCriteria",
             mcp={
@@ -365,6 +367,7 @@ class TestAsyncTool:
                 "timeout_ms": 1000,
             },
             expected_result="expectedResult",
+            in_tests="REAL",
             inputs=[{"name": "date", "type": "string", "description": "description", "required": True}],
             invocation_criteria="invocationCriteria",
             mcp={
@@ -456,6 +459,7 @@ class TestAsyncTool:
                 "timeout_ms": 1000,
             },
             expected_result="expectedResult",
+            in_tests="REAL",
             inputs=[{"name": "date", "type": "string", "description": "description", "required": True}],
             invocation_criteria="invocationCriteria",
             mcp={
