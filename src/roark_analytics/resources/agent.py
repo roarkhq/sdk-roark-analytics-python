@@ -420,8 +420,8 @@ class AgentResource(SyncAPIResource):
               example en. Null uses the default.
 
           llm: For an agent Roark runs only. The text model the main agent thinks with, and the
-              one chats run on. On the same provider its tuning stays. Null is taken only
-              where it is what you read.
+              one chats run on. Another model keeps the tuning it supports: see
+              `update.modelSwitch`. Null is taken only where it is what you read.
 
           modalities: For an agent Roark runs only. Whether the agent talks by voice, in chats, or
               both: `voice`, `chat`. Null is taken only where it is what you read.
@@ -453,8 +453,9 @@ class AgentResource(SyncAPIResource):
               them, `main` included. A setting with a field of its own above can be sent in
               either place; two different changes to it are refused.
 
-          stt: For an agent Roark runs only. The transcriber the main agent hears with. On the
-              same provider its tuning stays. Null is taken only where it is what you read.
+          stt: For an agent Roark runs only. The transcriber the main agent hears with. Another
+              model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+              where it is what you read.
 
           summary: For an agent Roark runs only. What changed, kept on the new version.
 
@@ -463,8 +464,9 @@ class AgentResource(SyncAPIResource):
               agent already has of it, and starts a new one on the latest. Null is taken only
               where it is what you read.
 
-          tts: For an agent Roark runs only. The voice the main agent speaks with. On the same
-              provider its tuning stays. Null is taken only where it is what you read.
+          tts: For an agent Roark runs only. The voice the main agent speaks with. Another
+              model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+              where it is what you read.
 
           website_url: The business's website. Simulation setup reads it.
 
@@ -1079,8 +1081,8 @@ class AsyncAgentResource(AsyncAPIResource):
               example en. Null uses the default.
 
           llm: For an agent Roark runs only. The text model the main agent thinks with, and the
-              one chats run on. On the same provider its tuning stays. Null is taken only
-              where it is what you read.
+              one chats run on. Another model keeps the tuning it supports: see
+              `update.modelSwitch`. Null is taken only where it is what you read.
 
           modalities: For an agent Roark runs only. Whether the agent talks by voice, in chats, or
               both: `voice`, `chat`. Null is taken only where it is what you read.
@@ -1112,8 +1114,9 @@ class AsyncAgentResource(AsyncAPIResource):
               them, `main` included. A setting with a field of its own above can be sent in
               either place; two different changes to it are refused.
 
-          stt: For an agent Roark runs only. The transcriber the main agent hears with. On the
-              same provider its tuning stays. Null is taken only where it is what you read.
+          stt: For an agent Roark runs only. The transcriber the main agent hears with. Another
+              model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+              where it is what you read.
 
           summary: For an agent Roark runs only. What changed, kept on the new version.
 
@@ -1122,8 +1125,9 @@ class AsyncAgentResource(AsyncAPIResource):
               agent already has of it, and starts a new one on the latest. Null is taken only
               where it is what you read.
 
-          tts: For an agent Roark runs only. The voice the main agent speaks with. On the same
-              provider its tuning stays. Null is taken only where it is what you read.
+          tts: For an agent Roark runs only. The voice the main agent speaks with. Another
+              model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+              where it is what you read.
 
           website_url: The business's website. Simulation setup reads it.
 

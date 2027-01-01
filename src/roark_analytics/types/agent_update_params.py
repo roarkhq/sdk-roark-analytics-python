@@ -153,8 +153,8 @@ class Autoimprove(TypedDict, total=False):
 class Llm(TypedDict, total=False):
     """
     For an agent Roark runs only. The text model the main agent thinks with, and the
-    one chats run on. On the same provider its tuning stays. Null is taken only
-    where it is what you read.
+    one chats run on. Another model keeps the tuning it supports: see
+    `update.modelSwitch`. Null is taken only where it is what you read.
     """
 
     model: Required[str]
@@ -854,8 +854,9 @@ class Setting(TypedDict, total=False):
 
 class Stt(TypedDict, total=False):
     """
-    For an agent Roark runs only. The transcriber the main agent hears with. On the
-    same provider its tuning stays. Null is taken only where it is what you read.
+    For an agent Roark runs only. The transcriber the main agent hears with. Another
+    model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+    where it is what you read.
     """
 
     model: Required[str]
@@ -871,8 +872,9 @@ class Stt(TypedDict, total=False):
 
 class Tt(TypedDict, total=False):
     """
-    For an agent Roark runs only. The voice the main agent speaks with. On the same
-    provider its tuning stays. Null is taken only where it is what you read.
+    For an agent Roark runs only. The voice the main agent speaks with. Another
+    model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+    where it is what you read.
     """
 
     provider: Required[
@@ -995,8 +997,8 @@ class AgentUpdateParams(TypedDict, total=False):
     llm: Optional[Llm]
     """
     For an agent Roark runs only. The text model the main agent thinks with, and the
-    one chats run on. On the same provider its tuning stays. Null is taken only
-    where it is what you read.
+    one chats run on. Another model keeps the tuning it supports: see
+    `update.modelSwitch`. Null is taken only where it is what you read.
     """
 
     modalities: Optional[List[Literal["voice", "chat", "call"]]]
@@ -1066,8 +1068,9 @@ class AgentUpdateParams(TypedDict, total=False):
 
     stt: Optional[Stt]
     """
-    For an agent Roark runs only. The transcriber the main agent hears with. On the
-    same provider its tuning stays. Null is taken only where it is what you read.
+    For an agent Roark runs only. The transcriber the main agent hears with. Another
+    model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+    where it is what you read.
     """
 
     summary: Optional[str]
@@ -1083,8 +1086,9 @@ class AgentUpdateParams(TypedDict, total=False):
 
     tts: Optional[Tt]
     """
-    For an agent Roark runs only. The voice the main agent speaks with. On the same
-    provider its tuning stays. Null is taken only where it is what you read.
+    For an agent Roark runs only. The voice the main agent speaks with. Another
+    model keeps the tuning it supports: see `update.modelSwitch`. Null is taken only
+    where it is what you read.
     """
 
     website_url: Annotated[Optional[str], PropertyInfo(alias="websiteUrl")]

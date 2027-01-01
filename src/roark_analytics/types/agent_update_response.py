@@ -45,6 +45,9 @@ __all__ = [
     "DataTt",
     "DataUpdate",
     "DataUpdateDraft",
+    "DataUpdateModelSwitch",
+    "DataUpdateModelSwitchSetting",
+    "DataUpdateModelSwitchSettingKeep",
 ]
 
 
@@ -168,6 +171,56 @@ class DataUpdateDraft(BaseModel):
     """
 
 
+class DataUpdateModelSwitchSettingKeep(BaseModel):
+    path: str
+    """Where it goes in an update"""
+
+    value: Union[str, float, bool, List[str], None]
+    """Null when the new model has a scale of its own: choose the value."""
+
+
+class DataUpdateModelSwitchSetting(BaseModel):
+    after: Optional[str]
+    """The value in use now. Null when there is none."""
+
+    before: Optional[str]
+    """The value before. Null when there was none."""
+
+    group: Literal["STAYS", "NOW_DONE_BY", "NOT_ON"]
+    """
+    STAYS: works the same. NOW_DONE_BY: something else does it now. NOT_ON: the new
+    model does not have it as it was.
+    """
+
+    keep: List[DataUpdateModelSwitchSettingKeep]
+    """What to send to keep the setting. Empty when there is nothing to send."""
+
+    model: Optional[str]
+    """The new model this is about. Null when it is about none."""
+
+    outcome: Literal["KEPT", "MOVED_TO_LIMIT", "DONE_BY_OTHER", "APPLIES_AGAIN", "NOT_USED", "DROPPED"]
+    """
+    KEPT: the same value. MOVED_TO_LIMIT: the nearest value the new model takes.
+    DONE_BY_OTHER: done another way now, see `after`. APPLIES_AGAIN: a value saved
+    earlier is in use again. NOT_USED: saved, with no effect. DROPPED: removed.
+    """
+
+    replaces: Optional[str]
+    """The value saved for the new model before, when this one replaced it."""
+
+    setting: str
+    """The name of the setting"""
+
+
+class DataUpdateModelSwitch(BaseModel):
+    model: str
+    """
+    The new model, or all of them, joined with " + "
+    """
+
+    settings: List[DataUpdateModelSwitchSetting]
+
+
 class DataUpdate(BaseModel):
     """What the update did."""
 
@@ -182,6 +235,9 @@ class DataUpdate(BaseModel):
     What happened to the agent's draft. Null when it has none, or it was not
     involved.
     """
+
+    model_switch: Optional[DataUpdateModelSwitch] = FieldInfo(alias="modelSwitch")
+    """What changing the model did to the other settings. Null when no model changed."""
 
     outcome: Literal["PUBLISHED", "SAVED_AS_DRAFT", "UPDATED", "UNCHANGED"]
     """
