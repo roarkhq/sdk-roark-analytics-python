@@ -667,7 +667,8 @@ class AgentResource(SyncAPIResource):
         """
         Returns the models, transcribers and voices an agent Roark runs can use in this
         project: what you can send as `llm`, `stt` and `tts` when you create an agent
-        with `provider: roark`.
+        with `provider: roark`. Also returns what can isolate the voice of the caller,
+        with its delay, price and quality.
 
         Args:
           extra_headers: Send extra headers
@@ -1325,7 +1326,8 @@ class AsyncAgentResource(AsyncAPIResource):
         """
         Returns the models, transcribers and voices an agent Roark runs can use in this
         project: what you can send as `llm`, `stt` and `tts` when you create an agent
-        with `provider: roark`.
+        with `provider: roark`. Also returns what can isolate the voice of the caller,
+        with its delay, price and quality.
 
         Args:
           extra_headers: Send extra headers

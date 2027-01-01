@@ -7,7 +7,16 @@ from pydantic import Field as FieldInfo
 
 from .._models import BaseModel
 
-__all__ = ["CallListResponse", "Data", "DataAgent", "DataAgentEndpoint", "DataAgentModel", "DataCustomer", "Pagination"]
+__all__ = [
+    "CallListResponse",
+    "Data",
+    "DataAgent",
+    "DataAgentEndpoint",
+    "DataAgentModel",
+    "DataAgentVoiceIsolation",
+    "DataCustomer",
+    "Pagination",
+]
 
 
 class DataAgentEndpoint(BaseModel):
@@ -41,6 +50,37 @@ class DataAgentModel(BaseModel):
     """The voice of a `TTS` or `SPEECH_TO_SPEECH` model"""
 
 
+class DataAgentVoiceIsolation(BaseModel):
+    provider: Optional[str]
+    """The provider that isolated the voice. Null when none did."""
+
+    removed_speech_ms: Optional[int] = FieldInfo(alias="removedSpeechMs")
+    """
+    How much speech in the call as it came in had nothing left of it once isolated,
+    in milliseconds. It counts background voices, and the caller if they were lost.
+    Null when it was not measured, which is not the same as 0.
+    """
+
+    status: Literal["OFF", "ON", "STEPPED_ASIDE"]
+    """
+    `ON`: the agent listened to the isolated voice for the whole call.
+    `STEPPED_ASIDE`: it started so, then heard the rest of the call as it came in.
+    `OFF`: it heard the call as it came in throughout.
+    """
+
+    stepped_aside_at_ms: Optional[int] = FieldInfo(alias="steppedAsideAtMs")
+    """
+    With `STEPPED_ASIDE`, where in the recording the agent started to hear the call
+    as it came in, in milliseconds. Null otherwise.
+    """
+
+    stepped_aside_reason: Optional[str] = FieldInfo(alias="steppedAsideReason")
+    """
+    With `STEPPED_ASIDE`, why: `ERROR` when isolating failed, `TOO_SLOW` when it
+    fell behind the call. Others may be added. Null otherwise.
+    """
+
+
 class DataAgent(BaseModel):
     id: str
 
@@ -68,6 +108,13 @@ class DataAgent(BaseModel):
     `VERSION`: nothing was reported, so these are the models the agent version is
     configured with, which a failover or a test of unsaved changes can differ from.
     Null when neither is known.
+    """
+
+    voice_isolation: Optional[DataAgentVoiceIsolation] = FieldInfo(alias="voiceIsolation", default=None)
+    """
+    For an agent hosted on Roark, what voice isolation did on the call. The
+    recording keeps the call as it came in either way. Null on a chat, while the
+    call is in progress, and on a call nothing was reported for.
     """
 
 

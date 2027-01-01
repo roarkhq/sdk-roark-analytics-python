@@ -18,6 +18,8 @@ __all__ = [
     "DataTt",
     "DataTtModel",
     "DataTtModelSpeed",
+    "DataVoiceIsolation",
+    "DataVoiceIsolationProvider",
 ]
 
 
@@ -137,6 +139,35 @@ class DataTt(BaseModel):
     """Voices to choose from. Your own voices with the provider work too, by their id."""
 
 
+class DataVoiceIsolationProvider(BaseModel):
+    added_delay_ms: int = FieldInfo(alias="addedDelayMs")
+    """How much later each answer comes, in milliseconds"""
+
+    description: str
+    """What it does"""
+
+    label: str
+    """Its name as people know it"""
+
+    limitation: str
+    """Who it can leave out, in one short sentence"""
+
+    price_per_minute_usd_micros: int = FieldInfo(alias="pricePerMinuteUsdMicros")
+    """
+    What a minute of a call costs on top, in millionths of a dollar. 0 is no extra
+    charge.
+    """
+
+    provider: str
+    """Sent as `settings.voiceIsolationProvider`"""
+
+
+class DataVoiceIsolation(BaseModel):
+    """What can isolate the caller's voice while `settings.voiceIsolationMode` is `ON`"""
+
+    providers: List[DataVoiceIsolationProvider]
+
+
 class Data(BaseModel):
     """What an agent Roark runs can be made of in this project."""
 
@@ -148,6 +179,9 @@ class Data(BaseModel):
 
     tts: List[DataTt]
     """The voices an agent can speak with"""
+
+    voice_isolation: DataVoiceIsolation = FieldInfo(alias="voiceIsolation")
+    """What can isolate the caller's voice while `settings.voiceIsolationMode` is `ON`"""
 
 
 class AgentListOptionsResponse(BaseModel):
