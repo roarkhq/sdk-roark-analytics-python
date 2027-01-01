@@ -641,6 +641,10 @@ class AgentConfigSetting(BaseModel):
 
     vad_stop_secs: Optional[float] = FieldInfo(alias="vadStopSecs", default=None)
 
+    voice_isolation_mode: Optional[Literal["OFF", "ON"]] = FieldInfo(alias="voiceIsolationMode", default=None)
+
+    voice_isolation_provider: Optional[Literal["NEARFIELD"]] = FieldInfo(alias="voiceIsolationProvider", default=None)
+
     while_tool_runs_after_seconds: Optional[int] = FieldInfo(alias="whileToolRunsAfterSeconds", default=None)
 
     while_tool_runs_message: Optional[str] = FieldInfo(alias="whileToolRunsMessage", default=None)
