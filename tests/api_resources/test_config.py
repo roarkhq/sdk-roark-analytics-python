@@ -219,6 +219,7 @@ class TestConfig:
                 "repository": "acme/voice-agents",
                 "repository_host": "github.com",
                 "root": "roark",
+                "when_unchanged": "SAVE_BRANCH",
             },
         )
         assert_matches_type(ConfigApplyResponse, config, path=["response"])
@@ -446,6 +447,7 @@ class TestConfig:
                 "repository": "acme/voice-agents",
                 "repository_host": "github.com",
                 "root": "roark",
+                "when_unchanged": "SAVE_BRANCH",
             },
         )
         assert_matches_type(ConfigDiffResponse, config, path=["response"])
@@ -679,6 +681,7 @@ class TestAsyncConfig:
                 "repository": "acme/voice-agents",
                 "repository_host": "github.com",
                 "root": "roark",
+                "when_unchanged": "SAVE_BRANCH",
             },
         )
         assert_matches_type(ConfigApplyResponse, config, path=["response"])
@@ -906,6 +909,7 @@ class TestAsyncConfig:
                 "repository": "acme/voice-agents",
                 "repository_host": "github.com",
                 "root": "roark",
+                "when_unchanged": "SAVE_BRANCH",
             },
         )
         assert_matches_type(ConfigDiffResponse, config, path=["response"])

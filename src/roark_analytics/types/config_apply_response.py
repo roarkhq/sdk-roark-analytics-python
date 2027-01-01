@@ -7,7 +7,7 @@ from pydantic import Field as FieldInfo
 
 from .._models import BaseModel
 
-__all__ = ["ConfigApplyResponse", "Data", "DataChange", "DataSummary"]
+__all__ = ["ConfigApplyResponse", "Data", "DataChange", "DataKeptSource", "DataSummary"]
 
 
 class DataChange(BaseModel):
@@ -61,10 +61,23 @@ class DataSummary(BaseModel):
     update: int
 
 
+class DataKeptSource(BaseModel):
+    branch: Optional[str]
+    """Null when no apply named it"""
+
+    repository: str
+
+
 class Data(BaseModel):
     changes: List[DataChange]
 
     summary: DataSummary
+
+    kept_sources: Optional[List[DataKeptSource]] = FieldInfo(alias="keptSources", default=None)
+    """
+    Set when the apply changed nothing and ran from another repository or branch
+    than the one Roark has for its agents: the ones Roark keeps
+    """
 
 
 class ConfigApplyResponse(BaseModel):
