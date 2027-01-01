@@ -647,6 +647,10 @@ class AgentConfigSetting(TypedDict, total=False):
 
     vad_stop_secs: Annotated[Optional[float], PropertyInfo(alias="vadStopSecs")]
 
+    voice_isolation_mode: Annotated[Optional[Literal["OFF", "ON"]], PropertyInfo(alias="voiceIsolationMode")]
+
+    voice_isolation_provider: Annotated[Optional[Literal["NEARFIELD"]], PropertyInfo(alias="voiceIsolationProvider")]
+
     while_tool_runs_after_seconds: Annotated[Optional[int], PropertyInfo(alias="whileToolRunsAfterSeconds")]
 
     while_tool_runs_message: Annotated[Optional[str], PropertyInfo(alias="whileToolRunsMessage")]
