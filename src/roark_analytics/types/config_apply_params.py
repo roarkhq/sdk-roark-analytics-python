@@ -2195,6 +2195,15 @@ class Source(TypedDict, total=False):
     ran in. Empty when it is the top itself
     """
 
+    when_unchanged: Annotated[Literal["SAVE", "SAVE_BRANCH", "KEEP"], PropertyInfo(alias="whenUnchanged")]
+    """
+    What an apply that changes nothing does with the repository and branch Roark
+    already has for an agent. `SAVE`, also when left out: this apply takes their
+    place. `SAVE_BRANCH`: its branch does, in the same repository only. `KEEP`: both
+    stay. What stayed is in `keptSources`. An apply that changes something always
+    takes their place
+    """
+
 
 class ConfigApplyParams(TypedDict, total=False):
     resources: Required[
