@@ -2190,6 +2190,15 @@ class Source(BaseModel):
     ran in. Empty when it is the top itself
     """
 
+    when_unchanged: Optional[Literal["SAVE", "SAVE_BRANCH", "KEEP"]] = FieldInfo(alias="whenUnchanged", default=None)
+    """
+    What an apply that changes nothing does with the repository and branch Roark
+    already has for an agent. `SAVE`, also when left out: this apply takes their
+    place. `SAVE_BRANCH`: its branch does, in the same repository only. `KEEP`: both
+    stay. What stayed is in `keptSources`. An apply that changes something always
+    takes their place
+    """
+
 
 class Bundle(BaseModel):
     resources: List[
