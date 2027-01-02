@@ -186,10 +186,10 @@ class DataUpdateModelSwitchSetting(BaseModel):
     before: Optional[str]
     """The value before. Null when there was none."""
 
-    group: Literal["STAYS", "NOW_DONE_BY", "NOT_ON"]
+    group: Literal["STAYS", "CHANGES", "NOT_ON"]
     """
-    STAYS: works the same. NOW_DONE_BY: something else does it now. NOT_ON: the new
-    model does not have it as it was.
+    STAYS: works the same. CHANGES: the new model has the setting, and runs with
+    something else, see `after`. NOT_ON: the new model does not have the setting.
     """
 
     keep: List[DataUpdateModelSwitchSettingKeep]
